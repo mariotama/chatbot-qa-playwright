@@ -8,7 +8,17 @@ Feature 001 is being implemented. Tasks 1 to 10 of 13 are done. The server answe
 
 ## Next step
 
-The owner reviews tasks 4 to 10. After that, tasks 11 to 13: page, README and the full manual check.
+1. The owner reviews tasks 4 to 10 and says whether to continue. They are not approved yet.
+2. Then do tasks 11 to 13 of `docs/tasks/001.md` (page, README and full manual check) and stop after task 13.
+
+Rules the owner set for implementing 001:
+
+- One local commit per task, without pushing. No need to ask between tasks, only at the agreed stops.
+- Run the checks of each task before its commit, and never report one that was not run.
+- Install only the dependencies in the plan. If something contradicts the spec or the plan, stop and propose a change.
+- Remove temporary changes and stop every server before each commit.
+- At each stop, report the commits, the real results, what could not be checked and any decision taken.
+- The owner also checks the page (AC10) in a browser. At the last stop, give the exact steps and leave that part pending in the results table.
 
 ## Pending
 
@@ -102,3 +112,4 @@ Dates show when each decision was recorded.
 - The owner installed Node.js 26.15.0 and approved the task list, with the README and the full manual check as separate tasks.
 - Completed tasks 1 to 3, with every check in the list run and passed. Corrected the `git check-ignore` command in task 1, which needs a final slash for folders that do not exist yet.
 - Completed tasks 4 to 10, with every check in the list run and passed. Extended the matcher after the first try, because it declined "Do you have a tent?" and answered only part of questions about several facts.
+- Closed the session after task 10. No server was left running.
