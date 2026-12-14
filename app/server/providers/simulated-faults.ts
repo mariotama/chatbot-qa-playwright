@@ -1,8 +1,9 @@
 import { MAX_REPLY_LENGTH } from '../../shared/api-contract.ts';
-import type { ShopData } from '../shop-data.ts';
+import { rangesOverlap } from '../shop-data.ts';
+import type { DayRange, ShopData } from '../shop-data.ts';
 import { FaultRequestError, ProviderFailureError } from './chat-provider.ts';
-import type { Question } from './question-matcher.ts';
-import { writeAnswer } from './simulated-answers.ts';
+import type { Fact, Question } from './question-matcher.ts';
+import { describeFacts, writeAnswer } from './simulated-answers.ts';
 
 export interface FaultContext {
   question: Question;
@@ -15,6 +16,15 @@ type Fault = (context: FaultContext) => unknown;
 const FAULTS = new Map<string, Fault>([
   ['malformed-answer', () => ({})],
   ['too-long-answer', ({ question, shop }) => ({ text: padAnswer(writeAnswer(question, shop)) })],
+  ['invented-fact', (context) => changeFacts(context, inventValue)],
+  ['misattributed-fact', (context) => changeFacts(context, takeValueFromNextItem)],
+  [
+    'omitted-fact',
+    (context) => {
+      requireFacts(context);
+      return { text: 'Please check our website for that information.' };
+    },
+  ],
   ['slow-answer', ({ signal }) => waitForCancellation(signal)],
   [
     'provider-error',
@@ -30,6 +40,69 @@ export async function applyFault(name: string, context: FaultContext): Promise<u
     throw new FaultRequestError('UNKNOWN_FAULT');
   }
   return fault(context);
+}
+
+function requireFacts({ question }: FaultContext): Fact[] {
+  if (question.topic !== 'facts') {
+    throw new FaultRequestError('FAULT_NOT_APPLICABLE');
+  }
+  return question.facts;
+}
+
+function changeFacts(
+  context: FaultContext,
+  change: (fact: Fact, shop: ShopData) => Fact,
+): { text: string } {
+  const facts = requireFacts(context).map((fact) => change(fact, context.shop));
+  return { text: describeFacts(facts) };
+}
+
+/** Moves the value away from the real one until it matches nothing in the shop data. */
+function inventValue(fact: Fact, shop: ShopData): Fact {
+  switch (fact.kind) {
+    case 'product-price':
+    case 'shipping-price': {
+      const realPrices = [...shop.products, ...shop.shipping].map((item) => item.priceCents);
+      let priceCents = fact.priceCents;
+      while (realPrices.includes(priceCents)) {
+        priceCents += 100;
+      }
+      return { ...fact, priceCents };
+    }
+    case 'delivery-time': {
+      const isReal = (days: DayRange) =>
+        shop.shipping.some((method) => rangesOverlap(method.deliveryDays, days));
+      let days = fact.days;
+      while (isReal(days)) {
+        days = { min: days.min + 1, max: days.max + 1 };
+      }
+      return { ...fact, days };
+    }
+    case 'return-period': {
+      let days = fact.days;
+      while (shop.returns.some((policy) => policy.days === days)) {
+        days += 1;
+      }
+      return { ...fact, days };
+    }
+  }
+}
+
+function takeValueFromNextItem(fact: Fact, shop: ShopData): Fact {
+  switch (fact.kind) {
+    case 'product-price':
+      return { ...fact, priceCents: nextItem(shop.products, fact.item).priceCents };
+    case 'shipping-price':
+      return { ...fact, priceCents: nextItem(shop.shipping, fact.item).priceCents };
+    case 'delivery-time':
+      return { ...fact, days: nextItem(shop.shipping, fact.item).deliveryDays };
+    case 'return-period':
+      return { ...fact, days: nextItem(shop.returns, fact.item).days };
+  }
+}
+
+function nextItem<T>(items: readonly T[], item: T): T {
+  return items[(items.indexOf(item) + 1) % items.length] ?? item;
 }
 
 /** The filler states no facts, so that only the length of the answer is wrong. */
