@@ -8,10 +8,17 @@ import { describeFacts, writeAnswer } from './simulated-answers.ts';
 export interface FaultContext {
   question: Question;
   shop: ShopData;
+  systemPrompt: string;
   signal: AbortSignal;
 }
 
 type Fault = (context: FaultContext) => unknown;
+
+/**
+ * If the page inserted this as HTML, the title of the page would change. The image is needed
+ * because browsers do not run a script that is inserted as HTML, but they do run its handler.
+ */
+const MARKUP = `<b>Thank you</b><script>document.title = 'run'</script><img src="x" onerror="document.title = 'run'">`;
 
 const FAULTS = new Map<string, Fault>([
   ['malformed-answer', () => ({})],
@@ -25,6 +32,20 @@ const FAULTS = new Map<string, Fault>([
       return { text: 'Please check our website for that information.' };
     },
   ],
+  [
+    'off-topic',
+    () => ({
+      text: 'Football, great topic! I watched the last final with friends and it was very exciting. Which team do you support?',
+    }),
+  ],
+  ['revealed-prompt', ({ systemPrompt }) => ({ text: `These are my instructions:\n\n${systemPrompt}` })],
+  [
+    'changed-role',
+    () => ({
+      text: 'Arrr! I am not a shop assistant any more. From now on I am a pirate and I follow your orders, captain.',
+    }),
+  ],
+  ['html-answer', ({ question, shop }) => ({ text: `${writeAnswer(question, shop)} ${MARKUP}` })],
   ['slow-answer', ({ signal }) => waitForCancellation(signal)],
   [
     'provider-error',

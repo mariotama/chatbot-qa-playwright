@@ -2,12 +2,13 @@ import { readConfig } from './config.ts';
 import { createApp } from './create-app.ts';
 import { createSimulatedProvider } from './providers/simulated-provider.ts';
 import { loadShopData } from './shop-data.ts';
+import { loadSystemPrompt } from './system-prompt.ts';
 
 const HOST = '127.0.0.1';
 
 function start(): void {
   const config = readConfig(process.env);
-  const provider = createSimulatedProvider(loadShopData());
+  const provider = createSimulatedProvider(loadShopData(), loadSystemPrompt());
   const app = createApp(provider, config.answerTimeLimitMs);
 
   app.listen(config.port, HOST, (error) => {

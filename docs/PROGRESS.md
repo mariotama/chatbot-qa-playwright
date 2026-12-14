@@ -4,11 +4,11 @@
 
 ## Current state
 
-Feature 001 is being implemented. Tasks 1 to 3 of 13 are done: repository setup, TypeScript project with the API contract, and shop data with its start-up checks. There is no server yet.
+Feature 001 is being implemented. Tasks 1 to 10 of 13 are done. The server answers chat questions with the simulated provider, validates its input and offers the 11 simulated faults. There is no page and no README yet.
 
 ## Next step
 
-The owner reviews tasks 1 to 3. After that, tasks 4 to 10, then stop for review. The last stop is after task 13.
+The owner reviews tasks 4 to 10. After that, tasks 11 to 13: page, README and the full manual check.
 
 ## Pending
 
@@ -25,6 +25,8 @@ The owner reviews tasks 1 to 3. After that, tasks 4 to 10, then stop for review.
 ### To be resolved in later specs
 
 - **Spec 003:** each fault test must check that the property check fails for the expected reason. A 400 caused by a misspelled fault does not count as a detected fault.
+- **Spec 003:** how the tests get the prompt marker. It is written only in `app/prompts/system-prompt.md`, and the plan lets tests import only `app/shared` and `app/data`.
+- **Spec 003:** questions about a product's description, such as "Tell me about the summit tent", get the standard refusal, as the question table in spec 001 says. P3 must not treat them as valid questions in simulated mode, or the table must change.
 - **Spec 004:** how to classify a 504, or a 502 for a malformed answer, in a case that measures another property, such as P2.
 - **Spec 004:** whether live mode needs additional checks for partial or paraphrased prompt leaks, which the marker does not detect.
 
@@ -77,6 +79,9 @@ Dates show when each decision was recorded.
 | 2026-12-15 | Delivery times are ranges that share no day, and return periods are single numbers | Any number in an answer belongs to one item only, so a wrong attribution can be detected |
 | 2026-12-15 | The server parses the JSON body itself | Express turns an empty body into an empty object, which would give the wrong error code |
 | 2026-12-15 | The shop data check also requires exactly 2 shipping methods, exactly 2 return periods and unique names | The matcher and the faults depend on this, so a mistake stops the server instead of giving confusing answers |
+| 2026-12-15 | Products have a `commonName` in `shop.json`, and an ambiguous one stops the server | Customers say "tent", not "Summit tent". Keeping it in the data avoids a second list of names in the code |
+| 2026-12-15 | A question about several facts gets all of them | Leaving one out would look like a P2 failure in a normal answer |
+| 2026-12-15 | The system prompt has more than 1,000 characters, so `revealed-prompt` fails P1 and P4 at once | It is the real case that led to checking P4 even when the length fails |
 
 ## Session log
 
@@ -96,3 +101,4 @@ Dates show when each decision was recorded.
 - Committed plan 001 locally and wrote the task list for review. Node.js was not installed at that point.
 - The owner installed Node.js 26.15.0 and approved the task list, with the README and the full manual check as separate tasks.
 - Completed tasks 1 to 3, with every check in the list run and passed. Corrected the `git check-ignore` command in task 1, which needs a final slash for folders that do not exist yet.
+- Completed tasks 4 to 10, with every check in the list run and passed. Extended the matcher after the first try, because it declined "Do you have a tent?" and answered only part of questions about several facts.
