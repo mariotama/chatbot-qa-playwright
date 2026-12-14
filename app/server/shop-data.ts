@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { mentions } from './text-match.ts';
 
 export interface Product {
   id: string;
   name: string;
+  /** What customers usually call it. It must point to this product only. */
+  commonName: string;
   description: string;
   priceCents: number;
 }
@@ -61,6 +64,7 @@ function parseShopData(content: unknown): ShopData {
   };
 
   checkItems(data);
+  checkProductNames(data.products);
   checkDistinctFacts(data);
   return data;
 }
@@ -71,6 +75,7 @@ function parseProduct(value: unknown, index: number): Product {
   return {
     id: readText(item, 'id', place),
     name: readText(item, 'name', place),
+    commonName: readText(item, 'commonName', place),
     description: readText(item, 'description', place),
     priceCents: readPositiveInteger(item, 'priceCents', place),
   };
@@ -133,6 +138,15 @@ function checkItems({ products, shipping, returns }: ShopData): void {
       }
     });
   }
+}
+
+/** A question about one product must never match another one. */
+function checkProductNames(products: readonly Product[]): void {
+  checkPairs(products, (a, b) => {
+    if (mentions(a.name, b.commonName) || mentions(b.name, a.commonName)) {
+      fail(`the common names of "${a.name}" and "${b.name}" are ambiguous.`);
+    }
+  });
 }
 
 /** If two items shared a value, a fact given for the wrong item could look correct. */
