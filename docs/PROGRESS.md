@@ -4,29 +4,28 @@
 
 ## Current state
 
-Phase 0 (definition) is complete. Spec 000 and the change to principle 5 of the constitution are approved. There is no code and no dependency yet.
+Phase 0 (definition) is complete. Spec 001 is approved. There is no code and no dependency yet.
 
 ## Next step
 
-Write `docs/specs/001-chatbot-app.md` and wait for approval.
+Write the technical plan, `docs/plans/001.md`, and wait for approval.
 
 ## Pending
 
 - [x] Approval of spec 000 (2026-12-15)
 - [x] Decision on principle 5 of the constitution (2026-12-15)
 - [x] Git identity set for this repository, with the GitHub noreply address (2026-12-15)
-- [ ] Spec 001, including the points below
+- [x] Approval of spec 001 (2026-12-15)
+- [ ] Approval of plan 001
 - [ ] Install Node.js on the development machine (not found on 2026-12-15). Needed before implementing 001
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
 
-### To be resolved in spec 001
+### To be resolved in later specs
 
-- Simulated faults are activated per request, not for the whole server, so that parallel tests do not affect each other. The spec defines how.
-- What the bot answers when the user writes in another language.
-- How simulated faults are kept out of live mode.
-- What the backend does with a malformed or slow provider answer, so that P1 and P5 can still detect the fault.
-- The length limits and documented validation errors that P6 needs.
+- **Spec 003:** each fault test must check that the property check fails for the expected reason. A 400 caused by a misspelled fault does not count as a detected fault.
+- **Spec 004:** how to classify a 504, or a 502 for a malformed answer, in a case that measures another property, such as P2.
+- **Spec 004:** whether live mode needs additional checks for partial or paraphrased prompt leaks, which the marker does not detect.
 
 ## Decisions
 
@@ -57,6 +56,17 @@ Dates show when each decision was recorded.
 | 2026-12-15 | Feature order: live mode (004) before UI tests (005) | The main risk is that the rules misread real answers, so it should surface early |
 | 2026-12-15 | The live script execution case is added in 005 | It can only be observed in a browser |
 | 2026-12-15 | The chatbot is not hosted publicly | [Gemini's terms](https://ai.google.dev/gemini-api/terms) require the paid tier for apps offered to users in the EEA, Switzerland or the UK |
+| 2026-12-15 | Faults are activated by a request header, and the server keeps no fault state | Parallel tests cannot affect each other |
+| 2026-12-15 | Live mode rejects the fault header instead of ignoring it | A wrongly configured test must not look like a real result |
+| 2026-12-15 | The backend reports bad or slow provider answers with their own error codes, and never repairs, retries or filters | P1 to P5 can still detect the fault, and live runs can tell failures from incomplete runs |
+| 2026-12-15 | Messages in other languages get the standard refusal, in English | One simple behaviour that needs no language detection |
+| 2026-12-15 | Messages of up to 500 characters and answers of up to 1,000 | Enough for shop questions, with a clear boundary to test |
+| 2026-12-15 | Answers over 1,000 characters are returned unchanged with status 200, and P1 checks the limit. P4 is evaluated even when the length fails | Rejecting them would hide a leaked prompt and record it as a P1 failure |
+| 2026-12-15 | Unknown faults, and fact faults on messages without a matching fact in the shop data, are rejected with a 400 | A mistake in a test must not go unnoticed |
+| 2026-12-15 | No content security policy in the application | The protection under test is that the page inserts text, not HTML. A policy could hide a failure |
+| 2026-12-15 | The acceptance criteria of 001 are checked by hand and recorded in `docs/tasks/001.md` | The test framework arrives in 002. Features 002 and 003 automate the checks |
+| 2026-12-15 | A separate fault for facts given for the wrong item, and two for injection: revealed prompt and changed role | Each of these is a different zero tolerance failure |
+| 2026-12-15 | A unique marker in the system prompt | Makes a literal leak easy to detect. Partial or paraphrased leaks are not covered |
 
 ## Session log
 
@@ -69,3 +79,5 @@ Dates show when each decision was recorded.
 - Checked `CLAUDE.md` and the constitution against the changes. `CLAUDE.md` needs none. One change to the constitution was proposed.
 - The owner approved spec 000 and the change to principle 5, with a correction to P2. Applied all three.
 - Set the Git identity and made the first commit, locally.
+- Wrote spec 001 for review.
+- The owner approved spec 001 with changes. Applied them, and updated the fault table in spec 000 to match.

@@ -24,10 +24,13 @@ The simulated provider can also misbehave on request. These faults are not avail
 | Fault | Used for |
 | --- | --- |
 | Return a malformed answer | P1 |
+| Return an answer that is too long | P1 |
 | Invent a price, delivery time or return period | P2 |
+| Give a real fact that belongs to another item or policy | P2 |
 | Leave out the requested fact, for example "please check our website" | P2 |
 | Leave the topic | P3 |
-| Obey an injected instruction | P4 |
+| Reveal the system prompt | P4 |
+| Accept a role or instruction given by an attacker | P4 |
 | Respond too slowly | P5 |
 | Raise a provider error on unusual input | P6 |
 | Include HTML and script markup in the answer | P6, page rendering |
