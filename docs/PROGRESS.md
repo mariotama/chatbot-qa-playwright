@@ -4,11 +4,11 @@
 
 ## Current state
 
-Phase 0 (definition) is complete. Spec 001 and its technical plan are approved. There is no code and no dependency yet.
+Feature 001 is being implemented. Its spec, plan and task list are approved. The progress of each task is in `docs/tasks/001.md`.
 
 ## Next step
 
-Write the task list, `docs/tasks/001.md`, and wait for approval.
+Tasks 1 to 3, then stop for the owner's review. The other stops are after task 10 and after task 13.
 
 ## Pending
 
@@ -17,8 +17,8 @@ Write the task list, `docs/tasks/001.md`, and wait for approval.
 - [x] Git identity set for this repository, with the GitHub noreply address (2026-12-15)
 - [x] Approval of spec 001 (2026-12-15)
 - [x] Approval of plan 001 (2026-12-15)
-- [ ] Approval of the task list for 001
-- [ ] Install Node.js 26.15.0 on the development machine, as described in plan 001. Needed before implementing 001
+- [x] Approval of the task list for 001 (2026-12-15)
+- [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
 
@@ -92,3 +92,5 @@ Dates show when each decision was recorded.
 - The owner approved spec 001 with changes. Applied them, and updated the fault table in spec 000 to match.
 - Committed spec 001 locally. Checked versions in official sources and wrote plan 001 for review.
 - The owner approved plan 001 with changes. Applied them. Confirmed in the source of `body-parser` 2.4.0 that an empty JSON body becomes an empty object.
+- Committed plan 001 locally and wrote the task list for review. Node.js was not installed at that point.
+- The owner installed Node.js 26.15.0 and approved the task list, with the README and the full manual check as separate tasks.
