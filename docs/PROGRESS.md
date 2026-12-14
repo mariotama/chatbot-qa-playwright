@@ -4,11 +4,11 @@
 
 ## Current state
 
-Phase 0 (definition) is complete. Spec 001 is approved. There is no code and no dependency yet.
+Phase 0 (definition) is complete. Spec 001 and its technical plan are approved. There is no code and no dependency yet.
 
 ## Next step
 
-Write the technical plan, `docs/plans/001.md`, and wait for approval.
+Write the task list, `docs/tasks/001.md`, and wait for approval.
 
 ## Pending
 
@@ -16,8 +16,9 @@ Write the technical plan, `docs/plans/001.md`, and wait for approval.
 - [x] Decision on principle 5 of the constitution (2026-12-15)
 - [x] Git identity set for this repository, with the GitHub noreply address (2026-12-15)
 - [x] Approval of spec 001 (2026-12-15)
-- [ ] Approval of plan 001
-- [ ] Install Node.js on the development machine (not found on 2026-12-15). Needed before implementing 001
+- [x] Approval of plan 001 (2026-12-15)
+- [ ] Approval of the task list for 001
+- [ ] Install Node.js 26.15.0 on the development machine, as described in plan 001. Needed before implementing 001
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
 
@@ -67,6 +68,14 @@ Dates show when each decision was recorded.
 | 2026-12-15 | The acceptance criteria of 001 are checked by hand and recorded in `docs/tasks/001.md` | The test framework arrives in 002. Features 002 and 003 automate the checks |
 | 2026-12-15 | A separate fault for facts given for the wrong item, and two for injection: revealed prompt and changed role | Each of these is a different zero tolerance failure |
 | 2026-12-15 | A unique marker in the system prompt | Makes a literal leak easy to detect. Partial or paraphrased leaks are not covered |
+| 2026-12-15 | Node.js 26.15.0, running the server's TypeScript directly | It is the active LTS line, and only the page needs a build step |
+| 2026-12-15 | TypeScript 6.0.3 instead of 7.0.2 | `typescript-eslint` does not support 7.0 yet, and a linter may be added in 002 |
+| 2026-12-15 | Express is the only runtime dependency | There is little to validate, so a library would add more than it saves |
+| 2026-12-15 | Tests may import the shared contract and the shop data, but not server code | They treat the application as a black box and still use one source of truth |
+| 2026-12-15 | LF line endings everywhere, set in `.gitattributes` | Windows and CI use the same files |
+| 2026-12-15 | Three kinds of provider error: rejected fault request, failure reported by the provider, and any other exception | A test mistake, a provider outage and a bug of ours must not be confused |
+| 2026-12-15 | Delivery times are ranges that share no day, and return periods are single numbers | Any number in an answer belongs to one item only, so a wrong attribution can be detected |
+| 2026-12-15 | The server parses the JSON body itself | Express turns an empty body into an empty object, which would give the wrong error code |
 
 ## Session log
 
@@ -81,3 +90,5 @@ Dates show when each decision was recorded.
 - Set the Git identity and made the first commit, locally.
 - Wrote spec 001 for review.
 - The owner approved spec 001 with changes. Applied them, and updated the fault table in spec 000 to match.
+- Committed spec 001 locally. Checked versions in official sources and wrote plan 001 for review.
+- The owner approved plan 001 with changes. Applied them. Confirmed in the source of `body-parser` 2.4.0 that an empty JSON body becomes an empty object.
