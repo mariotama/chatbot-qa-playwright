@@ -5,7 +5,7 @@ import { ApiError, handleError } from './api-error.ts';
 import { createChatRoute } from './chat-route.ts';
 import type { ChatProvider } from './providers/chat-provider.ts';
 
-export function createApp(provider: ChatProvider): Express {
+export function createApp(provider: ChatProvider, answerTimeLimitMs: number): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -13,7 +13,7 @@ export function createApp(provider: ChatProvider): Express {
     response.json({ status: 'ok', mode: provider.mode } satisfies HealthResponse);
   });
 
-  app.use('/api/chat', createChatRoute(provider));
+  app.use('/api/chat', createChatRoute(provider, answerTimeLimitMs));
 
   app.use('/api', () => {
     throw new ApiError('NOT_FOUND');

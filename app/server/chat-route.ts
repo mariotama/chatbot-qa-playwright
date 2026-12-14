@@ -3,18 +3,22 @@ import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { ChatResponse } from '../shared/api-contract.ts';
 import { ApiError } from './api-error.ts';
 import { parseChatRequest } from './message-validation.ts';
+import { FaultRequestError, ProviderFailureError } from './providers/chat-provider.ts';
 import type { ChatProvider } from './providers/chat-provider.ts';
 
 const MAX_BODY_SIZE = '16kb';
 
-export function createChatRoute(provider: ChatProvider): Router {
+export function createChatRoute(provider: ChatProvider, timeLimitMs: number): Router {
   const router = Router();
 
   router.post('/', requireJson, text({ type: () => true, limit: MAX_BODY_SIZE }), translateBodyError);
 
   router.post('/', async (request, response) => {
     const { message } = parseChatRequest(request.body);
-    const reply = readReply(await provider.answer({ message }));
+    const answer = await withTimeLimit(timeLimitMs, (signal) =>
+      provider.answer({ message, signal }),
+    ).catch(translateProviderError);
+    const reply = readReply(answer);
     response.json({ reply, mode: provider.mode } satisfies ChatResponse);
   });
 
@@ -42,6 +46,37 @@ const translateBodyError: ErrorRequestHandler = (error: unknown, _request, _resp
       next(error);
   }
 };
+
+/** Stops waiting at the limit, even if the work ignores the signal. */
+async function withTimeLimit<T>(
+  limitMs: number,
+  work: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new ApiError('PROVIDER_TIMEOUT'));
+      controller.abort();
+    }, limitMs);
+  });
+
+  try {
+    return await Promise.race([work(controller.signal), limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function translateProviderError(error: unknown): never {
+  if (error instanceof FaultRequestError) {
+    throw new ApiError(error.code);
+  }
+  if (error instanceof ProviderFailureError) {
+    throw new ApiError('PROVIDER_ERROR');
+  }
+  throw error;
+}
 
 /** The length is not checked, so that a long answer reaches the tests unchanged. */
 function readReply(answer: unknown): string {

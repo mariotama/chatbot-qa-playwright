@@ -7,7 +7,8 @@ const HOST = '127.0.0.1';
 
 function start(): void {
   const config = readConfig(process.env);
-  const app = createApp(createSimulatedProvider(loadShopData()));
+  const provider = createSimulatedProvider(loadShopData());
+  const app = createApp(provider, config.answerTimeLimitMs);
 
   app.listen(config.port, HOST, (error) => {
     if (error) {
