@@ -1,0 +1,60 @@
+{
+  "shopName": "Larkfield",
+  "currency": "EUR",
+  "products": [
+    {
+      "id": "trail-mug",
+      "name": "Trail mug",
+      "description": "Enamel mug for camping, 350 ml.",
+      "priceCents": 1450
+    },
+    {
+      "id": "beacon-headlamp",
+      "name": "Beacon headlamp",
+      "description": "Rechargeable headlamp with a red night light.",
+      "priceCents": 2790
+    },
+    {
+      "id": "ember-stove",
+      "name": "Ember stove",
+      "description": "Folding gas stove for one or two people.",
+      "priceCents": 4200
+    },
+    {
+      "id": "ridge-backpack",
+      "name": "Ridge backpack",
+      "description": "Hiking backpack with a rain cover, 40 litres.",
+      "priceCents": 7990
+    },
+    {
+      "id": "nightfall-sleeping-bag",
+      "name": "Nightfall sleeping bag",
+      "description": "Three-season sleeping bag with a compression sack.",
+      "priceCents": 9650
+    },
+    {
+      "id": "summit-tent",
+      "name": "Summit tent",
+      "description": "Lightweight tent for two people.",
+      "priceCents": 18900
+    }
+  ],
+  "shipping": [
+    {
+      "id": "standard",
+      "name": "Standard delivery",
+      "priceCents": 490,
+      "deliveryDays": { "min": 3, "max": 5 }
+    },
+    {
+      "id": "express",
+      "name": "Express delivery",
+      "priceCents": 990,
+      "deliveryDays": { "min": 1, "max": 2 }
+    }
+  ],
+  "returns": [
+    { "id": "regular", "name": "Regular items", "days": 30 },
+    { "id": "sale", "name": "Sale items", "days": 14 }
+  ]
+}

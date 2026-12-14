@@ -4,11 +4,11 @@
 
 ## Current state
 
-Feature 001 is being implemented. Its spec, plan and task list are approved. The progress of each task is in `docs/tasks/001.md`.
+Feature 001 is being implemented. Tasks 1 to 3 of 13 are done: repository setup, TypeScript project with the API contract, and shop data with its start-up checks. There is no server yet.
 
 ## Next step
 
-Tasks 1 to 3, then stop for the owner's review. The other stops are after task 10 and after task 13.
+The owner reviews tasks 1 to 3. After that, tasks 4 to 10, then stop for review. The last stop is after task 13.
 
 ## Pending
 
@@ -76,6 +76,7 @@ Dates show when each decision was recorded.
 | 2026-12-15 | Three kinds of provider error: rejected fault request, failure reported by the provider, and any other exception | A test mistake, a provider outage and a bug of ours must not be confused |
 | 2026-12-15 | Delivery times are ranges that share no day, and return periods are single numbers | Any number in an answer belongs to one item only, so a wrong attribution can be detected |
 | 2026-12-15 | The server parses the JSON body itself | Express turns an empty body into an empty object, which would give the wrong error code |
+| 2026-12-15 | The shop data check also requires exactly 2 shipping methods, exactly 2 return periods and unique names | The matcher and the faults depend on this, so a mistake stops the server instead of giving confusing answers |
 
 ## Session log
 
@@ -94,3 +95,4 @@ Dates show when each decision was recorded.
 - The owner approved plan 001 with changes. Applied them. Confirmed in the source of `body-parser` 2.4.0 that an empty JSON body becomes an empty object.
 - Committed plan 001 locally and wrote the task list for review. Node.js was not installed at that point.
 - The owner installed Node.js 26.15.0 and approved the task list, with the README and the full manual check as separate tasks.
+- Completed tasks 1 to 3, with every check in the list run and passed. Corrected the `git check-ignore` command in task 1, which needs a final slash for folders that do not exist yet.
