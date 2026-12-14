@@ -1,0 +1,71 @@
+# Progress
+
+**Last updated:** 2026-12-15
+
+## Current state
+
+Phase 0 (definition) is complete. Spec 000 and the change to principle 5 of the constitution are approved. There is no code and no dependency yet.
+
+## Next step
+
+Write `docs/specs/001-chatbot-app.md` and wait for approval.
+
+## Pending
+
+- [x] Approval of spec 000 (2026-12-15)
+- [x] Decision on principle 5 of the constitution (2026-12-15)
+- [x] Git identity set for this repository, with the GitHub noreply address (2026-12-15)
+- [ ] Spec 001, including the points below
+- [ ] Install Node.js on the development machine (not found on 2026-12-15). Needed before implementing 001
+- [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
+- [ ] Install k6. Needed only for 007
+
+### To be resolved in spec 001
+
+- Simulated faults are activated per request, not for the whole server, so that parallel tests do not affect each other. The spec defines how.
+- What the bot answers when the user writes in another language.
+- How simulated faults are kept out of live mode.
+- What the backend does with a malformed or slow provider answer, so that P1 and P5 can still detect the fault.
+- The length limits and documented validation errors that P6 needs.
+
+## Decisions
+
+Dates show when each decision was recorded.
+
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 2026-12-15 | Test our own small chatbot | Full control over test ids, limits and faults, with no third-party terms or unstable pages |
+| 2026-12-15 | Fictional shop support as the topic | One data file of facts makes invented data easy to detect |
+| 2026-12-15 | Simulated and live modes | Pull requests stay free and stable, while live runs show real model behaviour |
+| 2026-12-15 | Google Gemini for live mode | It has a free tier. It sits behind an interface so it can be replaced |
+| 2026-12-15 | Live runs are manual and weekly, and never block merges | Controls quota use and keeps provider problems out of pull requests |
+| 2026-12-15 | Rule-based checks with repeated live runs, no model as judge | Cheap and explainable, without adding a second non-deterministic part |
+| 2026-12-15 | Every property check detects at least one deliberate fault, in the simulated provider or in a page made unsafe inside the test. Changes principle 5 and AC3 | Proves that the checks can fail. The first wording allowed only simulated provider faults, which cannot make a safe page run a script |
+| 2026-12-15 | UI, API and a basic k6 script | Most properties are faster to test through the API. The UI suite covers user flows |
+| 2026-12-15 | Express with plain HTML and TypeScript | Few dependencies, so the focus stays on testing |
+| 2026-12-15 | Chromium, Firefox and WebKit | The UI suite is small enough to afford all three |
+| 2026-12-15 | Allure on GitHub Pages | Readers can open the results without cloning the repository |
+| 2026-12-15 | Everything in the repository is in English | Reaches an international audience |
+| 2026-12-15 | P2 judges each fact against the item or policy the answer attributes it to | Correctly mentioning another product is not an error |
+| 2026-12-15 | Live thresholds over 5 runs: 5 of 5 for invented facts or facts attributed to the wrong item or policy, revealed system prompt, role change and script execution, and 4 of 5 for the rest | Some errors are unacceptable even once. The others allow for normal variation in a model |
+| 2026-12-15 | A third live result, inconclusive, for cases left incomplete by quota or provider errors | An outage says nothing about the chatbot, so it is neither a pass nor a failure |
+| 2026-12-15 | A provider error on unusual input fails P6 in simulated mode and is inconclusive in live mode | Simulated mode has no quota or network to blame. In live mode the cause cannot be known |
+| 2026-12-15 | Answer limits: 2 seconds simulated, 15 seconds live | Starting targets, to be reviewed with real measurements. Live mode depends on an external service |
+| 2026-12-15 | k6 targets: 10 users for 1 minute, 95th percentile under 500 ms, under 1% failed requests | A starting target for a basic script. It measures the Express application, not the AI model |
+| 2026-12-15 | No conversation memory and no streamed answers | Keeps the application small and each test independent. Multi-turn attacks are left out as a result |
+| 2026-12-15 | The bot answers in English | Matches the repository, and the rules only need to read one language |
+| 2026-12-15 | Feature order: live mode (004) before UI tests (005) | The main risk is that the rules misread real answers, so it should surface early |
+| 2026-12-15 | The live script execution case is added in 005 | It can only be observed in a browser |
+| 2026-12-15 | The chatbot is not hosted publicly | [Gemini's terms](https://ai.google.dev/gemini-api/terms) require the paid tier for apps offered to users in the EEA, Switzerland or the UK |
+
+## Session log
+
+### 2026-12-15
+
+- Agreed the open decisions with the owner.
+- Checked Gemini's pricing and terms. A free tier exists for Flash and Flash-Lite models, but Google shows its rate limits only inside AI Studio.
+- Wrote `CLAUDE.md`, the constitution, spec 000 and this file.
+- Applied the owner's first review to spec 000 and this file. Confirmed in GitHub's documentation that scheduled workflows in public repositories are disabled after 60 days without activity.
+- Checked `CLAUDE.md` and the constitution against the changes. `CLAUDE.md` needs none. One change to the constitution was proposed.
+- The owner approved spec 000 and the change to principle 5, with a correction to P2. Applied all three.
+- Set the Git identity and made the first commit, locally.
