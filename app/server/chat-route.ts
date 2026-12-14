@@ -15,8 +15,9 @@ export function createChatRoute(provider: ChatProvider, timeLimitMs: number): Ro
 
   router.post('/', async (request, response) => {
     const { message } = parseChatRequest(request.body);
+    const faultHeader = request.get('X-Simulated-Fault');
     const answer = await withTimeLimit(timeLimitMs, (signal) =>
-      provider.answer({ message, signal }),
+      provider.answer({ message, faultHeader, signal }),
     ).catch(translateProviderError);
     const reply = readReply(answer);
     response.json({ reply, mode: provider.mode } satisfies ChatResponse);

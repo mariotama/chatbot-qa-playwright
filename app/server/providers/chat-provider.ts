@@ -2,6 +2,8 @@ import type { ChatMode, ErrorCode } from '../../shared/api-contract.ts';
 
 export interface ProviderRequest {
   message: string;
+  /** Raw value of the X-Simulated-Fault header. Each provider decides what to do with it. */
+  faultHeader: string | undefined;
   /** Fires when the time limit passes, so that the provider can stop working. */
   signal: AbortSignal;
 }

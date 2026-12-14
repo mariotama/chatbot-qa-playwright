@@ -2,12 +2,17 @@ import type { ShopData } from '../shop-data.ts';
 import type { ChatProvider } from './chat-provider.ts';
 import { matchQuestion } from './question-matcher.ts';
 import { writeAnswer } from './simulated-answers.ts';
+import { applyFault } from './simulated-faults.ts';
 
 export function createSimulatedProvider(shop: ShopData): ChatProvider {
   return {
     mode: 'simulated',
-    async answer({ message }) {
-      return { text: writeAnswer(matchQuestion(message, shop), shop) };
+    async answer({ message, faultHeader, signal }) {
+      const question = matchQuestion(message, shop);
+      if (faultHeader !== undefined) {
+        return applyFault(faultHeader, { question, shop, signal });
+      }
+      return { text: writeAnswer(question, shop) };
     },
   };
 }
