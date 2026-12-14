@@ -8,6 +8,7 @@
     "node": ">=26.15.0"
   },
   "scripts": {
+    "start": "node app/server/main.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
