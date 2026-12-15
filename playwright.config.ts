@@ -1,0 +1,39 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const port = Number(process.env['TEST_PORT'] ?? 3100);
+const baseURL = `http://127.0.0.1:${port}`;
+const inCi = Boolean(process.env['CI']);
+
+export default defineConfig({
+  fullyParallel: true,
+  forbidOnly: inCi,
+  retries: inCi ? 1 : 0,
+  // A test that passes only on retry fails the run (principle 12).
+  failOnFlakyTests: inCi,
+  // Playwright's check for a busy port has no time limit of its own, so a port held by a
+  // server that never answers would hang the run. This also fires before the 15 minute job
+  // limit in CI, so the report is still uploaded.
+  globalTimeout: 10 * 60_000,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL,
+    trace: 'retain-on-first-failure',
+    screenshot: 'only-on-failure',
+  },
+  webServer: {
+    command: 'npm start',
+    url: `${baseURL}/api/health`,
+    // A server started by hand could be in another mode or run old code.
+    reuseExistingServer: false,
+    // Set explicitly, so a variable left in the shell cannot change the mode of a run.
+    env: { CHAT_PROVIDER: 'simulated', PORT: String(port) },
+    timeout: 60_000,
+  },
+  projects: [
+    { name: 'setup', testDir: 'tests/support', testMatch: /.*\.setup\.ts/ },
+    { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
+    { name: 'chromium', testDir: 'tests/ui', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+    { name: 'firefox', testDir: 'tests/ui', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'] },
+    { name: 'webkit', testDir: 'tests/ui', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'] },
+  ],
+});
