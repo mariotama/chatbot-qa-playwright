@@ -19,7 +19,7 @@ test('answers a price question with the price from the shop data', async ({ chat
 });
 
 test('rejects an unknown fault name', async ({ chatApi }) => {
-  const result = await chatApi.send('How much is the trail mug?', { fault: 'no-such-fault' });
+  const result = await chatApi.send(`How much is the ${firstProduct().name.toLowerCase()}?`, { fault: 'no-such-fault' });
 
   expect(result.status).toBe(400);
   expect(readErrorCode(result.body)).toBe('UNKNOWN_FAULT');
