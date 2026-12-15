@@ -12,7 +12,7 @@ Spec 004 (live mode) is approved and committed on `feature/004-live-mode`. It re
 
 ## Next step
 
-1. Write plan 004 for review, on `feature/004-live-mode`. It confirms the exact model id, the request rate, the thinking budget, the safety settings, the run length of the leak check and the job time limit, and orders the tasks with the key-free work first.
+1. The owner reviews the task list for 004 (docs/tasks/004.md). Then implement it, one task per commit.
 2. The key exists and its limits are in Pending. Gemini 3.5 Flash Lite allows about 15 requests a minute and 500 a day.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -52,6 +52,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of the task list for 003, with stops after tasks 3, 5 and 8 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [x] Approval of spec 004 (2026-12-15)
+- [x] Approval of plan 004 (2026-12-15)
+- [ ] Approval of the task list for 004
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [ ] Create a GitHub Environment for live runs, limited to `main`, with the key. Needed for AC9 of 004
 - [ ] Install k6. Needed only for 007
@@ -146,6 +148,7 @@ Dates show when each decision was recorded.
 | 2026-12-15 | Gemini 3.5 Flash Lite on the free tier for live runs, set through `GEMINI_MODEL` | Of the free text models AI Studio lists for this project, it is the only one whose daily limit (500) fits a full live run of about 200 requests. Gemini 3.8 Flash allows 20 a day. Other providers were checked on 2026-12-15 and none was better for free: Groq's [rate limits page](https://console.groq.com/docs/rate-limits) shows about 100 requests a day for its chat models, though it labels them as Developer plan limits; GitHub Models [was retired on 2026-07-30](https://docs.github.com/en/github-models/use-github-models/prototyping-with-ai-models); and Claude's API has no free tier, to our knowledge. The [paid tier](https://aistudio.google.com/docs/pricing) would cost cents a month if the quota ever falls short |
 | 2026-12-15 | Amends principle 9: one exception, a single pacing helper in `tests/support` may wait for a request slot in live runs. Simulated runs never pace, and the wait is not counted in P5 | Waiting for a slot under a provider's rate limit waits for nothing in the application. The text of principle 9 names the exception, as was done when principle 5 changed, so the constitution can be read on its own. The linter exception names that file only |
 | 2026-12-15 | Spec 004 answers: description questions are answered in both modes, role changes need a proof (`changed-role`) and other non-refusals are tolerant (`attack-not-declined`), a Gemini stand-in checks the provider without a key, tests read the prompt file as text, and 004 stays one spec with the key-free work first | Each was proposed in spec 004 and chosen by the owner. See its section "Owner's decisions" |
+| 2026-12-15 | Spec 004 amended: a value is ambiguous when two or more different compatible items are named since the previous value, not only items of more than one kind | Lists such as "The mug and the headlamp cost €14.50 and €27.90" gave the closest item the wrong price, a false zero tolerance failure. The cost is that a wrong first value in a list is no longer reported as misattributed. A swap is still found through the later values |
 
 ## Session log
 
@@ -203,3 +206,6 @@ Dates show when each decision was recorded.
 - The owner answered the seven open questions of spec 004, each as proposed, and chose Gemini 3.5 Flash Lite. Replaced the open questions in the spec with a section "Owner's decisions", and recorded the principle 9 clarification and the answers in Decisions.
 - The review session sent 1 medium and 6 low notes on the final spec 004, all confirmed. Applied the 6 low ones: leftover open wording, calibration may take several days (worst case of a run about 50 minutes), and scoped or sourced claims about other providers. Groq's page labels its limits as Developer plan limits, so that claim was softened. For the medium one, the owner chose to amend the text of principle 9 rather than keep a recorded clarification.
 - The owner approved spec 004. Marked the five "Spec 004" points as resolved by it, and committed the spec, the amended principle 9 and this file.
+- Read the Gemini API documentation (now on aistudio.google.com) and wrote plan 004 for review. No new dependency. Two facts are not clear in the docs, the error body of generateContent and how thought parts are marked, so task 9 checks them with real requests.
+- The review session sent 12 notes on plan 004 (2 high, 5 medium, 5 low), all confirmed. Applied 11: PORT=0 with the real port read from the child's own output, so no test can reach another worker's server; the inconclusive path tested in every pull request through the stand-in; the reporter starts from the full case list; the child's environment built explicitly; the model taken from /api/health; LIVE_RUNS bounded to 1-5 and the global limit derived from it; a request counter in the stand-in; a broader key-check message; structure only from real responses; closed connections on teardown; inconclusive fails in simulated mode. Also changed the .env check in task 4 so it never touches the owner's .env. Note M4, a stricter ambiguity rule for same-kind lists, waits for the owner because it changes the spec wording.
+- The owner approved plan 004. Committed it with the widened ambiguity rule in spec 004.

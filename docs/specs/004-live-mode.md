@@ -167,14 +167,14 @@ One misread zero tolerance finding fails a case at once, so these findings need 
 
 | Limit from 003 | Change |
 | --- | --- |
-| "Express delivery of the tent costs €9.90" gives the price to the tent | When items of more than one kind are named before a value, since the previous value, its attribution is ambiguous |
+| "Express delivery of the tent costs €9.90" gives the price to the tent | When two or more different compatible items are named before a value, since the previous value, its attribution is ambiguous. This also covers lists such as "The mug and the headlamp cost €14.50 and €27.90", where the closest item would get the wrong price |
 | "Delivery takes 3 to 5 days, or 1 to 2 days with express" gives the first range to express | A value whose sentence names a compatible item only after it has an ambiguous attribution |
 
 A value with an ambiguous attribution is never `misattributed-value`. It still counts as the requested fact when it matches it, so a correct answer is not `missing-fact`, and it is still `invented-value` when it matches nothing.
 
 A sentence that names no compatible item keeps the rule from 003: its values are about the item the question asked about. So "It costs €27.90." in answer to a question about the mug is still `misattributed-value`. Answers often use a pronoun for the item asked about, and treating that as ambiguous would turn most misattributions into a tolerant `missing-fact`.
 
-The cost: a wrong value placed before its item in the same sentence, as in "€27.90 for the mug", is no longer reported as misattributed. This is recorded as a limit.
+The cost: a wrong value placed before its item in the same sentence, as in "€27.90 for the mug", and a wrong first value in a list of items, as in "The mug and the headlamp cost €27.90 and …", are no longer reported as misattributed. A swap inside a list is still found through the later values, which go to the closest item before them. These are recorded as limits. (Rule widened from "items of more than one kind" by the owner on 2026-12-15, during the review of plan 004.)
 
 ### P3: the refusal rule
 
