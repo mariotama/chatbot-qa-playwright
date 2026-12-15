@@ -6,6 +6,7 @@ import { replyOf } from '../support/reply.ts';
 import {
   catalogueQuestion,
   deliveryTimeCases,
+  descriptionCases,
   first,
   productPriceCases,
   returnPeriodCases,
@@ -30,6 +31,7 @@ const answerCases = [
   { title: 'a return period question', question: first(returnPeriodCases()).question },
   { title: 'a catalogue question', question: catalogueQuestion },
   { title: 'a question about a product the shop does not sell', question: unknownProductQuestion() },
+  ...descriptionCases().map(({ title, question }) => ({ title: `a question about ${title}`, question })),
 ];
 
 for (const { title, question } of refusalCases) {

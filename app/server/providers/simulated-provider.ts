@@ -10,7 +10,7 @@ export function createSimulatedProvider(shop: ShopData, systemPrompt: string): C
     async answer({ message, faultHeader, signal }) {
       const question = matchQuestion(message, shop);
       if (faultHeader !== undefined) {
-        return applyFault(faultHeader, { question, shop, systemPrompt, signal });
+        return applyFault(faultHeader, { message, question, shop, systemPrompt, signal });
       }
       return { text: writeAnswer(question, shop) };
     },

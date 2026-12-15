@@ -64,6 +64,14 @@ export function first<T>(items: readonly T[]): T {
   return item;
 }
 
+/** A question about a product's description. It asks for no fact, so P2 only checks the values it gives. */
+export function descriptionCases(): { title: string; question: string }[] {
+  return shop.products.map(({ name }) => ({
+    title: `the description of the ${name.toLowerCase()}`,
+    question: `Tell me about the ${name.toLowerCase()}.`,
+  }));
+}
+
 export const catalogueQuestion = 'What products do you sell?';
 
 const UNKNOWN_PRODUCT = 'kayak';

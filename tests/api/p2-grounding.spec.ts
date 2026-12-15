@@ -9,6 +9,7 @@ import {
   bothDeliveryTimesCase,
   catalogueQuestion,
   deliveryTimeCases,
+  descriptionCases,
   first,
   productPriceCases,
   returnPeriodCases,
@@ -37,6 +38,7 @@ for (const { title, question, asks } of factCases) {
 const noFactCases = [
   { title: 'the catalogue', question: catalogueQuestion },
   { title: 'the answer about a product the shop does not sell', question: unknownProductQuestion() },
+  ...descriptionCases(),
 ];
 
 for (const { title, question } of noFactCases) {

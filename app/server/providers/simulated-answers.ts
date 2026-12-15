@@ -9,6 +9,8 @@ export function writeAnswer(question: Question, shop: ShopData): string {
       return `I cannot find that product. ${listProducts(shop)}`;
     case 'catalogue':
       return listProducts(shop);
+    case 'description':
+      return question.products.map(({ name, description }) => `The ${name.toLowerCase()}: ${description}`).join(' ');
     case 'other':
       return `I can only help in English, and only with questions about ${shop.shopName}'s products, shipping and returns.`;
   }
