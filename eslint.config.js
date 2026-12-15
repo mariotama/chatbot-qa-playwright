@@ -10,12 +10,12 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    // Type information is slower, so only the tests use it. A missing await there breaks principle 9.
     ...playwright.configs['flat/recommended'],
     files: testFiles,
   },
   {
     files: testFiles,
+    // Type information is slower, so only the tests use it. A missing await there breaks principle 9.
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
@@ -24,6 +24,16 @@ export default defineConfig(
 
       // Principle 9: no fixed sleeps.
       'playwright/no-wait-for-timeout': 'error',
+      'no-restricted-properties': [
+        'error',
+        ...['globalThis', 'global'].flatMap((object) =>
+          ['setTimeout', 'setInterval'].map((property) => ({
+            object,
+            property,
+            message: 'Wait for a condition with a web-first assertion instead.',
+          })),
+        ),
+      ],
       'no-restricted-globals': [
         'error',
         { name: 'setTimeout', message: 'Wait for a condition with a web-first assertion instead.' },
@@ -40,6 +50,8 @@ export default defineConfig(
         'error',
         {
           paths: [
+            { name: 'node:timers', message: 'No fixed sleeps in tests (principle 9).' },
+            { name: 'timers', message: 'No fixed sleeps in tests (principle 9).' },
             { name: 'node:timers/promises', message: 'No fixed sleeps in tests (principle 9).' },
             { name: 'timers/promises', message: 'No fixed sleeps in tests (principle 9).' },
           ],
