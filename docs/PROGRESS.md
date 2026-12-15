@@ -6,12 +6,12 @@
 
 Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is done and reviewed, and every check, AC1 to AC8, passed. AC1 to AC6 ran on a clone of commit 9a59bf2, and AC7 and AC8 on GitHub, with pull requests #1 and #2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes.
 
-Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Plan 003 is approved, and the task list is being written.
+Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Plan 003 and its task list are approved, and the tasks are being implemented.
 
 ## Next step
 
-1. The owner reviews the task list for 003.
-2. Then the implementation on `feature/003-api-properties`.
+1. Tasks 1 to 3 of 003, then a stop for review. Further stops after tasks 5 and 8.
+2. Then the rest of the implementation on `feature/003-api-properties`.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -47,6 +47,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of the task list for 002, with stops after tasks 3, 5 and 8 (2026-12-15)
 - [x] Approval of spec 003 (2026-12-15)
 - [x] Approval of plan 003 (2026-12-15)
+- [x] Approval of the task list for 003, with stops after tasks 3, 5 and 8 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
@@ -180,3 +181,4 @@ Dates show when each decision was recorded.
 - Checked AC7 and AC8 of 002 on GitHub. Pull request #1, which carries this record, passed in 1 min 50 s and kept the report. Pull request #2 added a test that fails on purpose: the check failed, the ruleset blocked the merge and the report was still kept. It was closed without merging and its branch deleted. Feature 002 is complete.
 - Wrote spec 003. The review session sent four notes on P2 and P3, and all four were applied: in a sentence about returns a number of days is a return period, whole euro amounts and en dash ranges are read, and the unknown-product limit of the refusal rule is recorded for 004. Its optional idea to move the fault names to `app/shared` was not applied. The owner approved the spec.
 - Checked all 28 questions of plan 003 against the application, with and without faults, and wrote the plan. Found that a misspelled `omitted-fact` would pass through an empty reply, so P2, P3 and P4 fault tests require a 200 with a reply. The review session sent three notes, all applied: a single day count inside a range satisfies a delivery time, and two limits of the reading rules are recorded for 004. The owner approved the plan.
+- Wrote the task list for 003. The review session sent two notes, both applied: task 6 checks the marker part of AC6, and task 5 breaks a grounding rule on purpose for AC7. The owner approved the list, with stops after tasks 3, 5 and 8, and the same working rules as 001 and 002, on the branch `feature/003-api-properties`.
