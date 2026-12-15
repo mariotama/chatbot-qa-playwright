@@ -4,12 +4,12 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. The task list for 002 is approved. No task is done yet.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Tasks 1 to 3 of 8 are done and committed locally, with nothing pushed. The setup, the linter and the Playwright configuration with its mode check work. There are no tests besides the mode check yet.
 
 ## Next step
 
-1. Do tasks 1 to 3 of `docs/tasks/002.md` and stop after task 3.
-2. After the owner's review, tasks 4 and 5, and stop after task 5.
+1. The owner reviews tasks 1 to 3.
+2. Then tasks 4 and 5 of `docs/tasks/002.md`, and stop after task 5.
 3. After the owner's review, tasks 6 to 8, and stop after task 8.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
@@ -125,6 +125,7 @@ Dates show when each decision was recorded.
 | 2026-12-15 | `missing-playwright-await` with `includePageLocatorMethods`, and type-aware `no-floating-promises` in the tests only | Without the option the rule misses `goto`, `click` and `fill`, and it never sees our own helpers. Type information is slower, so only the tests use it |
 | 2026-12-15 | One `no-restricted-imports` entry for the timers ban and the `app` import rule | In a flat configuration, a second entry for the same rule and files replaces the first |
 | 2026-12-15 | CI on `ubuntu-24.04`, with actions pinned to commit hashes and browsers not cached | Nothing changes without a commit. Playwright advises against caching browsers |
+| 2026-12-15 | The `app` import ban in tests is a regular expression, not a glob with `!` | A negated glob cannot re-include `app/shared` inside the excluded `app` folder, so it banned the allowed imports too |
 
 ## Session log
 
@@ -155,3 +156,4 @@ Dates show when each decision was recorded.
 - At the owner's request, the review session ("Revisión", in the desktop app) reviewed plan 002 and sent three warnings. Confirmed and applied all three: `missing-playwright-await` needs `includePageLocatorMethods`, with a type-aware `no-floating-promises` for the tests; a `globalTimeout` of 10 minutes, because a test port that never answers hangs the run; and one `no-restricted-imports` entry, because a second one would replace the first.
 - The owner approved plan 002. Committed it and wrote the task list for review.
 - The owner approved the task list for 002, with stops after tasks 3, 5 and 8, and the same working rules as 001. Implementation will run on Sonnet, with a return to Opus if the work contradicts the spec or the plan.
+- Did tasks 1 to 3 of 002, with every check in each task run and passed. The first glob for the `app` import ban also blocked `app/shared` and `app/data`, so it became a regular expression. A first attempt at the never-answering port server failed because of quoting and proved nothing, so it was repeated from a script file. The `AC4` check cannot show that the other projects are skipped until they have tests, so it is repeated in task 8. No server was left running.
