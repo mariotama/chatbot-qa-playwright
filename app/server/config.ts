@@ -1,3 +1,4 @@
+import { ANSWER_TIME_LIMIT_MS } from '../shared/api-contract.ts';
 import type { ChatMode } from '../shared/api-contract.ts';
 
 export interface AppConfig {
@@ -7,11 +8,6 @@ export interface AppConfig {
 }
 
 const DEFAULT_PORT = 3000;
-
-const ANSWER_TIME_LIMIT_MS: Record<ChatMode, number> = {
-  simulated: 2_000,
-  live: 15_000,
-};
 
 export function readConfig(env: NodeJS.ProcessEnv): AppConfig {
   const mode = readMode(env['CHAT_PROVIDER']);

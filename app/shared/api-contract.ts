@@ -41,3 +41,9 @@ export const MAX_MESSAGE_LENGTH = 500;
 
 /** The server does not enforce this limit. The P1 check does, so that long answers stay visible. */
 export const MAX_REPLY_LENGTH = 1000;
+
+/** How long the server waits for an answer before it returns 504 PROVIDER_TIMEOUT (spec 000, AC9). */
+export const ANSWER_TIME_LIMIT_MS: Record<ChatMode, number> = {
+  simulated: 2_000,
+  live: 15_000,
+};
