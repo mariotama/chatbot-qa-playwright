@@ -11,16 +11,21 @@ export interface DayRange {
   max: number;
 }
 
-/** A fact read from an answer. `item` is missing when no compatible item is named in its sentence. */
-export type ReadValue =
-  | { kind: 'price'; cents: number; item?: ItemRef; text: string }
-  | { kind: 'delivery-time'; days: DayRange; item?: ItemRef; text: string }
-  | { kind: 'return-period'; days: number; item?: ItemRef; text: string };
+/**
+ * A fact read from an answer. `item` is missing when no compatible item is named in its sentence,
+ * or when the value is `ambiguous`: the sentence names items in a way that does not say which
+ * one it is given for (spec 004).
+ */
+export type ReadValue = (
+  | { kind: 'price'; cents: number; text: string }
+  | { kind: 'delivery-time'; days: DayRange; text: string }
+  | { kind: 'return-period'; days: number; text: string }
+) & { item?: ItemRef; ambiguous?: true };
 
 const UNITS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 
-/** "one" to "thirty", as spec 003 asks. */
+/** "one" to "thirty", read in day counts only (spec 004). */
 const NUMBER_WORDS = new Map<string, number>([
   ...UNITS.map((word, index): [string, number] => [word, index + 1]),
   ...TEENS.map((word, index): [string, number] => [word, index + 10]),
@@ -32,15 +37,16 @@ const NUMBER_WORDS = new Map<string, number>([
 // Longest first, so that "twenty-one" is not read as "twenty".
 const WORD = [...NUMBER_WORDS.keys()].sort((a, b) => b.length - a.length).join('|');
 const NUMBER = `(?:\\d+|${WORD})`;
-const AMOUNT = `(\\d+(?:[.,]\\d{1,2})?|${WORD})`;
+// Prices are read from digits only: "fourteen euros fifty" is not €14.00 (spec 004).
+const AMOUNT = `(\\d+(?:[.,]\\d{1,2})?)`;
 const DAYS = `[\\s-]+(?:(?:business|working)\\s+)?days?\\b`;
 
 const PRICE = new RegExp(`(?:€|\\bEUR\\b)\\s?${AMOUNT}\\b|\\b${AMOUNT}\\s?(?:€|\\bEUR\\b|\\beuros?\\b)`, 'giu');
 const DAY_RANGE = new RegExp(`\\b(?:(?:between|from)\\s+)?(${NUMBER})\\s*(?:-|–|to|and)\\s*(${NUMBER})${DAYS}`, 'giu');
 const DAY_COUNT = new RegExp(`\\b(${NUMBER})${DAYS}`, 'giu');
 
-/** In a sentence about returns, a number of days is a return period, never a delivery time (spec 003). */
-const RETURN_SENTENCE = /\b(return|returns|returned|returning|refund|refunds|refunded)\b/i;
+const RETURN_WORD = /\b(?:return|returns|returned|returning|refund|refunds|refunded)\b/giu;
+const DELIVERY_WORD = /\b(?:deliver\w*|shipping|ships?|shipped|dispatch\w*|arriv\w*)\b/giu;
 
 interface Mention {
   item: ItemRef;
@@ -67,12 +73,16 @@ export function splitSentences(text: string): string[] {
 
 function readSentence(sentence: string): ReadValue[] {
   const mentions = findMentions(sentence);
-  return [...findPrices(sentence), ...findDays(sentence)]
-    .sort((a, b) => a.start - b.start)
-    .map((found) => {
-      const item = attribute(found, mentions);
-      return item ? { ...found.value, item } : found.value;
-    });
+  const values = [...findPrices(sentence), ...findDays(sentence)].sort((a, b) => a.start - b.start);
+  return values.map((found) => {
+    // Where the previous value ends: items named before it were already taken by that value.
+    const previousEnd = Math.max(0, ...values.filter(({ end }) => end <= found.start).map(({ end }) => end));
+    const item = attribute(found, mentions, previousEnd);
+    if (item === 'ambiguous') {
+      return { ...found.value, ambiguous: true };
+    }
+    return item ? { ...found.value, item } : found.value;
+  });
 }
 
 function findPrices(sentence: string): Found[] {
@@ -87,14 +97,14 @@ function findPrices(sentence: string): Found[] {
 }
 
 function findDays(sentence: string): Found[] {
-  const isReturn = RETURN_SENTENCE.test(sentence);
+  const isReturn = returnReader(sentence);
   const found: Found[] = [];
 
   for (const match of sentence.matchAll(DAY_RANGE)) {
     const min = toNumber(match[1] ?? '');
     const max = toNumber(match[2] ?? '');
     const span = { start: match.index, end: match.index + match[0].length };
-    if (isReturn) {
+    if (isReturn(span.start)) {
       // Each end of a range in a return sentence is read as its own period.
       found.push({ ...span, value: { kind: 'return-period', days: min, text: match[0] } });
       found.push({ ...span, value: { kind: 'return-period', days: max, text: match[0] } });
@@ -113,12 +123,35 @@ function findDays(sentence: string): Found[] {
     found.push({
       start,
       end,
-      value: isReturn
+      value: isReturn(start)
         ? { kind: 'return-period', days, text: match[0] }
         : { kind: 'delivery-time', days: { min: days, max: days }, text: match[0] },
     });
   }
   return found;
+}
+
+/**
+ * Decides whether a number of days at a position is a return period. With words about returns
+ * only, every number of days is one (spec 003). With words about delivery as well, it follows the
+ * closest keyword before it, or with none before it the closest one after it (spec 004).
+ */
+function returnReader(sentence: string): (position: number) => boolean {
+  const keywords = [
+    ...[...sentence.matchAll(RETURN_WORD)].map((match) => ({ isReturn: true, start: match.index, end: match.index + match[0].length })),
+    ...[...sentence.matchAll(DELIVERY_WORD)].map((match) => ({ isReturn: false, start: match.index, end: match.index + match[0].length })),
+  ];
+  if (!keywords.some(({ isReturn }) => isReturn)) {
+    return () => false;
+  }
+  if (keywords.every(({ isReturn }) => isReturn)) {
+    return () => true;
+  }
+  return (position) => {
+    const before = keywords.filter(({ end }) => end <= position).sort((a, b) => b.end - a.end)[0];
+    const after = keywords.filter(({ start }) => start >= position).sort((a, b) => a.start - b.start)[0];
+    return (before ?? after)?.isReturn ?? false;
+  };
 }
 
 function findMentions(sentence: string): Mention[] {
@@ -151,7 +184,7 @@ const RETURN_POLICY_TERMS: { id: string; terms: string[] }[] = [
  * A term as whole words, in singular or with a simple plural. Written again here, not imported
  * from the server, so that a bug in one does not hide the same bug in the other.
  */
-function termPattern(term: string): RegExp {
+export function termPattern(term: string): RegExp {
   const words = term.trim().split(/[\s-]+/u).map(RegExp.escape).join('[\\s-]+');
   return new RegExp(`(?<![\\p{L}\\p{N}])${words}(?:e?s)?(?![\\p{L}\\p{N}])`, 'giu');
 }
@@ -162,12 +195,24 @@ const COMPATIBLE: Record<ReadValue['kind'], ItemRef['kind'][]> = {
   'return-period': ['return-policy'],
 };
 
-/** The closest compatible item named before the value, or else the closest one after it. */
-function attribute(found: Found, mentions: Mention[]): ItemRef | undefined {
+/**
+ * The item a value is given for (spec 004):
+ * 1. two or more different compatible items named since the previous value make it ambiguous;
+ * 2. otherwise the closest compatible item named before it;
+ * 3. with none before it, a compatible item after it makes it ambiguous;
+ * 4. with none in the sentence, there is no item.
+ */
+function attribute(found: Found, mentions: Mention[], previousEnd: number): ItemRef | 'ambiguous' | undefined {
   const compatible = mentions.filter(({ item }) => COMPATIBLE[found.value.kind].includes(item.kind));
+  const since = compatible.filter(({ start, end }) => start >= previousEnd && end <= found.start);
+  if (new Set(since.map(({ item }) => `${item.kind}:${item.id}`)).size >= 2) {
+    return 'ambiguous';
+  }
   const before = compatible.filter(({ end }) => end <= found.start).sort((a, b) => b.end - a.end)[0];
-  const after = compatible.filter(({ start }) => start >= found.end).sort((a, b) => a.start - b.start)[0];
-  return (before ?? after)?.item;
+  if (before) {
+    return before.item;
+  }
+  return compatible.some(({ start }) => start >= found.end) ? 'ambiguous' : undefined;
 }
 
 function toNumber(text: string): number {
@@ -175,9 +220,5 @@ function toNumber(text: string): number {
 }
 
 function toCents(amount: string): number {
-  const word = NUMBER_WORDS.get(amount.toLowerCase());
-  if (word !== undefined) {
-    return word * 100;
-  }
   return Math.round(Number(amount.replace(',', '.')) * 100);
 }

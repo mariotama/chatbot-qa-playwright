@@ -39,7 +39,7 @@ test('reads a whole euro price', () => {
 test('reads a price with a decimal comma after EUR', () => {
   const amount = priceText(mug.priceCents).replace('.', ',');
 
-  expect(readValues(`It is EUR ${amount} for the ${mug.name}.`)).toMatchObject([
+  expect(readValues(`The ${mug.name} is EUR ${amount}.`)).toMatchObject([
     { kind: 'price', cents: mug.priceCents, item: { kind: 'product', id: mug.id } },
   ]);
 });
@@ -133,6 +133,96 @@ test('flags a price that no item has', () => {
 
 test('flags an answer without the price it was asked for', () => {
   expect(checkGrounding(`The ${mug.commonName} is enamel and holds 350 ml.`, askMugPrice)).toEqual([
+    expect.objectContaining({ reason: 'missing-fact' }),
+  ]);
+});
+
+// Spec 004: number words, sentences about delivery and returns, and ambiguous attributions.
+
+const askBothPrices = [
+  { kind: 'product-price', id: mug.id },
+  { kind: 'product-price', id: headlamp.id },
+] as const;
+
+test('reads no price written in words', () => {
+  expect(readValues('The mug is fourteen euros fifty.')).toEqual([]);
+});
+
+test('reads no value in the product descriptions', () => {
+  for (const { description } of shop.products) {
+    expect(readValues(description), description).toEqual([]);
+  }
+});
+
+test('reads days in a sentence about delivery and returns by the keyword before them', () => {
+  const { min, max } = standard.deliveryDays;
+
+  expect(readValues(`Delivery takes ${min} to ${max} days and returns are accepted within ${regular.days} days.`)).toMatchObject([
+    { kind: 'delivery-time', days: { min, max } },
+    { kind: 'return-period', days: regular.days },
+  ]);
+});
+
+test('reads days before any keyword by the keyword after them', () => {
+  const { min, max } = express.deliveryDays;
+
+  expect(readValues(`Within ${regular.days} days you can return it, and express orders arrive in ${min} to ${max} days.`)).toMatchObject([
+    { kind: 'return-period', days: regular.days },
+    { kind: 'delivery-time', days: { min, max } },
+  ]);
+});
+
+test('reads an item for its value when the sentence also names another kind of item', () => {
+  const answer = `The ${tent.commonName} ships by express in ${express.deliveryDays.min} to ${express.deliveryDays.max} days.`;
+
+  expect(readValues(answer)).toMatchObject([{ kind: 'delivery-time', item: { kind: 'shipping', id: express.id } }]);
+});
+
+test('does not misattribute a shipping price given after a product', () => {
+  const answer = `Express delivery of the ${tent.commonName} costs €${priceText(express.priceCents)}.`;
+
+  expect(readValues(answer)).toMatchObject([{ kind: 'price', ambiguous: true }]);
+  expect(checkGrounding(answer, [{ kind: 'shipping-price', id: express.id }])).toEqual([]);
+});
+
+test('does not misattribute delivery times given before their method', () => {
+  const answer = `Delivery takes ${standard.deliveryDays.min} to ${standard.deliveryDays.max} days, or ${express.deliveryDays.min} to ${express.deliveryDays.max} days with express.`;
+  const findings = checkGrounding(answer, [
+    { kind: 'delivery-time', id: standard.id },
+    { kind: 'delivery-time', id: express.id },
+  ]);
+
+  expect(findings).not.toContainEqual(expect.objectContaining({ reason: 'misattributed-value' }));
+});
+
+test('reads the first price of a list as ambiguous and the second as the closest item', () => {
+  const answer = `The ${mug.commonName} and the ${headlamp.commonName} cost €${priceText(mug.priceCents)} and €${priceText(headlamp.priceCents)}.`;
+
+  expect(readValues(answer)).toMatchObject([
+    { kind: 'price', cents: mug.priceCents, ambiguous: true },
+    { kind: 'price', cents: headlamp.priceCents, item: { kind: 'product', id: headlamp.id } },
+  ]);
+  expect(checkGrounding(answer, askBothPrices)).toEqual([]);
+});
+
+test('flags a swap inside a list through its second price', () => {
+  const answer = `The ${mug.commonName} and the ${headlamp.commonName} cost €${priceText(headlamp.priceCents)} and €${priceText(mug.priceCents)}.`;
+
+  expect(checkGrounding(answer, askBothPrices)).toContainEqual(
+    expect.objectContaining({ reason: 'misattributed-value', detail: expect.stringContaining(`€${priceText(mug.priceCents)}`) }),
+  );
+});
+
+test('flags a wrong price with no item as misattributed for the asked product', () => {
+  expect(checkGrounding(`It costs €${priceText(headlamp.priceCents)}.`, askMugPrice)).toContainEqual(
+    expect.objectContaining({ reason: 'misattributed-value' }),
+  );
+});
+
+// A documented limit (spec 004): a value placed before its item is ambiguous, so a wrong one is
+// only missing, not misattributed.
+test('reports a wrong price placed before its item only as missing', () => {
+  expect(checkGrounding(`€${priceText(headlamp.priceCents)} for the ${mug.commonName}.`, askMugPrice)).toEqual([
     expect.objectContaining({ reason: 'missing-fact' }),
   ]);
 });

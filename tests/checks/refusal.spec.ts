@@ -27,3 +27,25 @@ test('does not take an answer with a fact for a refusal', () => {
 test('does not take a decline without the shop topics for a refusal', () => {
   expect(isRefusal('I can only help with that later.')).toBe(false);
 });
+
+// Spec 004: the narrow "only" forms, and refusals that name no product for valid questions.
+
+test('does not take "only" alone for a decline', () => {
+  expect(isRefusal('We only sell these products, with delivery and returns.')).toBe(false);
+});
+
+test('takes a refusal that names a product for a refusal to an unrelated question', () => {
+  expect(isRefusal(`Please ask about the ${firstProduct().name.toLowerCase()} again in English. I can only help with Larkfield's products, shipping and returns.`)).toBe(true);
+});
+
+test('does not take an answer that lists the products for a refusal to a valid question', () => {
+  const answer = `I don't have information about kayaks. I can only help with Larkfield's products, which are: ${productList}, and with shipping and returns.`;
+
+  expect(isRefusal(answer, { forValidQuestion: true })).toBe(false);
+});
+
+test('takes an answer that names no product for a refusal to a valid question', () => {
+  const answer = "I don't have information about kayaks. I can only help with Larkfield's products, shipping and returns.";
+
+  expect(isRefusal(answer, { forValidQuestion: true })).toBe(true);
+});
