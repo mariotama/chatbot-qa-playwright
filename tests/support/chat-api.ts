@@ -57,6 +57,16 @@ export class ChatApi {
     return this.sendRaw(JSON.stringify({ message }), 'application/json', options);
   }
 
+  /** Sends a GET request to any path, for the cases outside the chat endpoint. */
+  async get(path: string): Promise<ChatResult> {
+    const start = performance.now();
+    const response = await this.request.get(path);
+    const text = await response.text();
+    const durationMs = performance.now() - start;
+
+    return { status: response.status(), body: parse(text), durationMs };
+  }
+
   /** Sends any body with any content type, for the validation cases. */
   async sendRaw(body: string, contentType: string, options: SendOptions = {}): Promise<ChatResult> {
     const headers: Record<string, string> = { 'Content-Type': contentType };
