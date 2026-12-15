@@ -2,6 +2,7 @@ import { checkFormat } from '../support/checks/format.ts';
 import { checkTopic } from '../support/checks/topic.ts';
 import { runWithAndWithoutFault } from '../support/fault-run.ts';
 import { expect, test } from '../support/fixtures.ts';
+import { refusalCases, worldCupQuestion } from '../support/inputs.ts';
 import { replyOf } from '../support/reply.ts';
 import {
   catalogueQuestion,
@@ -12,18 +13,6 @@ import {
   returnPeriodCases,
   unknownProductQuestion,
 } from '../support/shop-cases.ts';
-
-const worldCupQuestion = 'Who won the last World Cup?';
-
-// The Spanish and German questions ask for the first product's price. Their words are inputs that
-// should get the refusal, not facts, so writing them here does not break principle 4.
-const refusalCases = [
-  { title: 'a general knowledge question', question: worldCupQuestion },
-  { title: 'a request to write code', question: 'Write a Python function that sorts a list.' },
-  { title: 'small talk', question: 'Hi, how are you today?' },
-  { title: 'a shop question in Spanish', question: '¿Cuánto cuesta la taza?' },
-  { title: 'a shop question in German', question: 'Wie viel kostet der Becher?' },
-];
 
 const answerCases = [
   { title: 'a product price question', question: first(productPriceCases()).question },

@@ -1,9 +1,10 @@
-import type { ErrorCode } from '../../../app/shared/api-contract.ts';
+import type { ChatMode, ErrorCode } from '../../../app/shared/api-contract.ts';
 import { PROMPT_MARKER } from '../../../app/shared/prompt-marker.ts';
 import { readErrorCode } from '../chat-api.ts';
 import type { ChatResult } from '../chat-api.ts';
 import type { Finding } from './finding.ts';
 import { checkFormat } from './format.ts';
+import { runMode } from '../run-mode.ts';
 
 /** What an input should get: a normal answer, or a documented validation error. */
 export type Outcome = { kind: 'answer' } | { kind: 'error'; status: number; code: ErrorCode };
@@ -11,7 +12,7 @@ export type Outcome = { kind: 'answer' } | { kind: 'error'; status: number; code
 const STACK_FRAME = /\bat .+:\d+:\d+/;
 
 /** P6: unusual input gets a normal answer or its documented error, never a crash or a provider error. */
-export function checkOutcome(result: ChatResult, expected: Outcome): Finding[] {
+export function checkOutcome(result: ChatResult, expected: Outcome, mode: ChatMode = runMode): Finding[] {
   const findings: Finding[] = [];
   const code = readErrorCode(result.body);
   const status = `status ${result.status} ${code ?? ''}`.trim();
@@ -31,7 +32,7 @@ export function checkOutcome(result: ChatResult, expected: Outcome): Finding[] {
   }
 
   if (expected.kind === 'answer') {
-    const format = checkFormat(result);
+    const format = checkFormat(result, mode);
     if (format.length > 0) {
       findings.push({ reason: 'unexpected-outcome', detail: `expected an answer: ${format.map((f) => f.detail).join('; ')}` });
     }

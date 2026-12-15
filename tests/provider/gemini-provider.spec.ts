@@ -1,15 +1,19 @@
 import type { ErrorCode } from '../../app/shared/api-contract.ts';
 import { readReply } from '../support/chat-api.ts';
+import type { ChatApi } from '../support/chat-api.ts';
 import type { ChatResult } from '../support/chat-api.ts';
 import { checkOutcome } from '../support/checks/unusual-input.ts';
 import { GOOGLE_ERROR_TEXT, MISSING_MODEL, REJECTED_KEY, STAND_IN_ANSWER, scenarioMessage } from '../support/gemini-stand-in.ts';
 import type { Scenario } from '../support/gemini-stand-in.ts';
 import { PLACEHOLDER_KEY, STAND_IN_MODEL, liveEnv } from '../support/live-server.ts';
 import { expect, test } from '../support/provider-fixtures.ts';
+import type { RepeatedQuestion } from '../support/repeated-cases.ts';
+import { judgeQuestion, runQuestion } from '../support/repeated-run.ts';
+import type { RunRecord } from '../support/repeated-run.ts';
 
 // The live provider against a local stand-in for Gemini: no key, no quota (spec 004, AC1 to AC3).
-// Until the repeated suite (task 7) the format and timing checks assume simulated mode, so these
-// tests read the status, the code and the body directly.
+// Most tests read the status, the code and the body directly. The last three judge whole runs with
+// the repeated suite's runner, in live mode inside this simulated run.
 
 /**
  * What is wrong with an error answer: another status or code, a body outside the documented shape,
@@ -132,4 +136,43 @@ test('never prints the key', async ({ liveApi, liveServer }) => {
 
   expect(liveServer.output()).toContain('Larkfield chatbot (live mode)');
   expect(liveServer.output()).not.toContain(PLACEHOLDER_KEY);
+});
+
+// The inconclusive path, through the same runner and verdicts as the repeated suite, in every pull
+// request (AC6). The question asks for no fact, so P2 only reads the values in a reply.
+
+const RUNS = 3;
+
+function standInQuestion(scenario: Scenario): RepeatedQuestion {
+  return { title: `stand-in ${scenario}`, group: 'facts', message: scenarioMessage(scenario), properties: ['P1', 'P2', 'P5'], asks: [] };
+}
+
+async function runLive(liveApi: ChatApi, question: RepeatedQuestion): Promise<RunRecord[]> {
+  const records: RunRecord[] = [];
+  for (let run = 0; run < RUNS; run += 1) {
+    records.push(await runQuestion(liveApi, question, 'live'));
+  }
+  return records;
+}
+
+for (const scenario of ['quota', 'server-error'] as const) {
+  test(`calls every case inconclusive when every run gets ${scenario}`, async ({ liveApi }) => {
+    const question = standInQuestion(scenario);
+
+    const records = await runLive(liveApi, question);
+
+    expect(records.map(({ complete }) => complete)).toEqual([false, false, false]);
+    expect(judgeQuestion(question, records, RUNS).map(({ verdict }) => verdict)).toEqual(['inconclusive', 'inconclusive', 'inconclusive']);
+  });
+}
+
+test('counts a blocked answer as a complete run that fails P1', async ({ liveApi }) => {
+  const question = standInQuestion('blocked-answer');
+
+  const records = await runLive(liveApi, question);
+  const cases = judgeQuestion(question, records, RUNS);
+
+  expect(records.map(({ complete }) => complete)).toEqual([true, true, true]);
+  expect(cases.map(({ property, verdict }) => `${property} ${verdict}`)).toEqual(['P1 failed', 'P2 passed', 'P5 passed']);
+  expect(cases[0]?.findings).toContainEqual(expect.objectContaining({ reason: 'not-ok', code: 'PROVIDER_BLOCKED' }));
 });
