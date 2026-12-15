@@ -6,12 +6,12 @@
 
 Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is done and reviewed, and every check, AC1 to AC8, passed. AC1 to AC6 ran on a clone of commit 9a59bf2, and AC7 and AC8 on GitHub, with pull requests #1 and #2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes.
 
-Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Plan 003 and its task list are approved, and the tasks are being implemented.
+Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Feature 003 is implemented on that branch: all 8 tasks are committed and pushed, and AC1 to AC7 and AC9 passed. The workflow time for AC8 is pending until the pull request exists.
 
 ## Next step
 
-1. The owner reviews tasks 4 and 5 of 003. Then tasks 6 to 8, with a stop after task 8.
-2. Then the rest of the implementation on `feature/003-api-properties`.
+1. The owner reviews feature 003 and confirms opening its pull request.
+2. After the pull request, read the workflow time for AC8 of 003, then merge after the review.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -185,3 +185,5 @@ Dates show when each decision was recorded.
 - Did tasks 1 to 3 of 003, with every check in each task run and passed. The prompt loaded with the placeholder gives a `revealed-prompt` reply identical to the one before the change. The server refuses to start with the placeholder missing or doubled. A first comparison of the fault names showed a difference, but it came from a `grep` that missed entries written over several lines. Read properly, the 11 names match. Each reading rule and the refusal rule, broken on purpose, made only its own example fail. The mode check message now names the mode from `run-mode.ts`. No server was left running.
 - The review session approved tasks 1 to 3 of 003, after reading 15 hand-written sentences with the rules, and sent one note: a value goes to the closest compatible item before it, so "Express delivery of the tent costs €9.90" gives the price to the tent. Confirmed it and recorded it as a limit for 004, in plan 003 and above.
 - Did tasks 4 and 5 of 003, with every check in each task run and passed. P1 has 7 cases and 2 fault tests, P2 has 15 cases and 9 fault tests, and the check examples grew to 19. With their expected reasons changed, all 11 fault tests fail. With `omitted-fact` misspelled, its 3 tests fail on the required 200 and show the 400 `UNKNOWN_FAULT`. With attribution ignored, the misattributed example fails. A helper called `describe` was renamed, because the Playwright linter took it for `test.describe`. No server was left running.
+- The review session approved tasks 4 and 5 of 003, ran the suite with `CI=true` and `--repeat-each=3` (184 passed), and sent two more limits for 004, both confirmed and recorded: the closest-item-after fallback, and number words in prices.
+- Did tasks 6 to 8 of 003, with every check run and passed. In task 7 the P6 case for invalid JSON exposed a bug in `ChatApi.sendRaw()` from 002: with a JSON content type, Playwright turns a string that is not valid JSON into a JSON string, so a malformed body never reached the server. Fixed in its own commit by sending a `Buffer`. Task 8 ran AC1 to AC9 on 23a7455: 108 tests pass, every fault test fails with a misspelled fault, `--repeat-each=5` passed 536 and `CI=true` with `--repeat-each=3` passed 322, with no flaky test. No server was left running.
