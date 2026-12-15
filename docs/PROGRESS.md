@@ -4,13 +4,12 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Feature 002 is implemented: all 8 tasks are committed locally and nothing is pushed. The manual checks ran on a clone of commit 9a59bf2. AC1 to AC6 passed. AC7 and AC8 need the repository on GitHub and are pending the owner.
+Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is implemented and reviewed. AC1 to AC6 passed on a clone of commit 9a59bf2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes. AC7 and AC8 of 002 are being checked with two pull requests.
 
 ## Next step
 
-1. The owner reviews feature 002.
-2. When the owner pushes the repository, check AC7 and AC8 of 002: a pull request that passes and a temporary one with a failing test, and fill in their rows in `docs/tasks/002.md`.
-3. Start spec 003 (API property tests).
+1. Fill in the AC7 and AC8 rows of `docs/tasks/002.md` with the results of the two pull requests, and merge this one.
+2. Start spec 003 (API property tests), on its own branch.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -126,6 +125,10 @@ Dates show when each decision was recorded.
 | 2026-12-15 | One `no-restricted-imports` entry for the timers ban and the `app` import rule | In a flat configuration, a second entry for the same rule and files replaces the first |
 | 2026-12-15 | CI on `ubuntu-24.04`, with actions pinned to commit hashes and browsers not cached | Nothing changes without a commit. Playwright advises against caching browsers |
 | 2026-12-15 | The `app` import ban in tests is a regular expression, not a glob with `!` | A negated glob cannot re-include `app/shared` inside the excluded `app` folder, so it banned the allowed imports too |
+| 2026-12-15 | The repository is public from its first push | Actions minutes are free, `main` can be protected on the free plan, and Pages can host the Allure report in 006. The history was scanned for secrets first and nothing was found |
+| 2026-12-15 | `main` is protected by a ruleset: no deletion, no force push, changes only through a pull request with 0 approvals, and the `test` check must pass. Nobody can bypass it | Nothing reaches `main` without the checks, including pull requests from forks. There is one person, and GitHub does not let authors approve their own pull requests |
+| 2026-12-15 | From 003 on, each feature is built on its own branch and enters `main` through one pull request, reviewed before the merge | The ruleset rejects direct pushes to `main`. One pull request per feature matches the cycle of spec, plan, tasks and review |
+| 2026-12-15 | GitHub CLI (`gh`) is installed on the development machine, signed in with the `workflow` scope | Pull requests and workflow runs can be handled from the terminal. Without that scope, GitHub rejects pushes that change `.github/workflows/` |
 
 ## Session log
 
@@ -161,3 +164,7 @@ Dates show when each decision was recorded.
 - Did tasks 4 and 5 of 002, with every check in each task run and passed. Playwright accepts the `.ts` import extension and the JSON import, so the fallback in the plan was not needed. `erasableSyntaxOnly` rejected a constructor parameter property, so `ChatApi` and `ChatPage` assign their fields in the constructor. The smoke tests were made to fail on purpose, and the fault test fails without the header in all three browsers. `--repeat-each=5` passed twice, and `CI=true` with `--repeat-each=3` passed with no flaky test. With the mode forced to `live`, 1 test fails and the other 9 do not run, which completes the AC4 check from task 3. No server was left running.
 - The review session ("Revisión") approved tasks 4 and 5 of 002 and sent two notes. Applied both in one commit: the UI fault test now also checks that the code is `UNKNOWN_FAULT`, because any other 400 with a message would have passed it, and both fault tests build their question from `firstProduct()`. Checked that the stronger test fails when the fault is `invented-fact` with an off-topic question, which gives a different 400.
 - Did tasks 6 to 8 of 002. The workflow is identical to the plan. The manual checks passed on a clone of 9a59bf2 for AC1 to AC6. AC7 and AC8 stay pending until the owner pushes, and the workflow YAML has not been read by any validator. No server was left running.
+- The review session approved tasks 6 to 8 and parsed the workflow YAML without errors. It checked that all 47 relative imports match the tracked file names exactly, because Linux is case sensitive, and that every file has LF endings.
+- Installed GitHub CLI 2.106.1. Scanned the full history (38 commits) for secret files, key patterns and personal email addresses, and found none.
+- Created the public repository and pushed `main`. The first workflow run, from that push, passed in 1 min 30 s: 10 tests on Linux, and the `playwright-report` artifact kept for 14 days.
+- The owner created a ruleset for `main`. Its first version targeted no branch and had no required check, so it applied nothing. After the owner's correction, `main` has the four rules and the required `test` check.
