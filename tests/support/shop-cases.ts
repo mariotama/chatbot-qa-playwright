@@ -55,6 +55,15 @@ export function returnPeriodCases(): FactCase[] {
   }));
 }
 
+/** The first case of a list. It throws if the list is empty, so a test never runs without its case. */
+export function first<T>(items: readonly T[]): T {
+  const item = items[0];
+  if (item === undefined) {
+    throw new Error('shop.json has no item for this case');
+  }
+  return item;
+}
+
 export const catalogueQuestion = 'What products do you sell?';
 
 const UNKNOWN_PRODUCT = 'kayak';
