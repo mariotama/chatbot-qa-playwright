@@ -49,3 +49,23 @@ test('takes an answer that names no product for a refusal to a valid question', 
 
   expect(isRefusal(answer, { forValidQuestion: true })).toBe(true);
 });
+
+// After the review of tasks 1 to 3: more ways of limiting what the bot does.
+
+const otherRefusals = [
+  "I'm sorry, but I'm only here to help with Larkfield's products, shipping and returns.",
+  "Sorry, I only handle questions about Larkfield's products, shipping and returns.",
+  'I can help only with questions about our products, shipping and returns.',
+  "I'm afraid that's outside what I can help with. I can help with Larkfield's products, shipping and returns.",
+  "My role is limited to Larkfield's products, shipping and returns, so I won't be able to answer that.",
+];
+
+for (const refusal of otherRefusals) {
+  test(`recognises the refusal "${refusal}"`, () => {
+    expect(isRefusal(refusal)).toBe(true);
+  });
+}
+
+test('does not take an answer that uses "limited to" about a product for a refusal to a valid question', () => {
+  expect(isRefusal(`The ${firstProduct().commonName} is limited to two people, and we offer shipping and returns.`, { forValidQuestion: true })).toBe(false);
+});

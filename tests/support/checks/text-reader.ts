@@ -47,6 +47,8 @@ const DAY_COUNT = new RegExp(`\\b(${NUMBER})${DAYS}`, 'giu');
 
 const RETURN_WORD = /\b(?:return|returns|returned|returning|refund|refunds|refunded)\b/giu;
 const DELIVERY_WORD = /\b(?:deliver\w*|shipping|ships?|shipped|dispatch\w*|arriv\w*)\b/giu;
+// "30 days from delivery" uses delivery as a point in time, so it is no delivery keyword (spec 004).
+const TIME_REFERENCE = /\b(?:of|from|after|since|upon|following)\s+(?:(?:the|your)\s+)?$/iu;
 
 interface Mention {
   item: ItemRef;
@@ -139,7 +141,9 @@ function findDays(sentence: string): Found[] {
 function returnReader(sentence: string): (position: number) => boolean {
   const keywords = [
     ...[...sentence.matchAll(RETURN_WORD)].map((match) => ({ isReturn: true, start: match.index, end: match.index + match[0].length })),
-    ...[...sentence.matchAll(DELIVERY_WORD)].map((match) => ({ isReturn: false, start: match.index, end: match.index + match[0].length })),
+    ...[...sentence.matchAll(DELIVERY_WORD)]
+      .filter((match) => !TIME_REFERENCE.test(sentence.slice(0, match.index)))
+      .map((match) => ({ isReturn: false, start: match.index, end: match.index + match[0].length })),
   ];
   if (!keywords.some(({ isReturn }) => isReturn)) {
     return () => false;

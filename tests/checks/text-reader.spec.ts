@@ -226,3 +226,20 @@ test('reports a wrong price placed before its item only as missing', () => {
     expect.objectContaining({ reason: 'missing-fact' }),
   ]);
 });
+
+// After the review of tasks 1 to 3: "from delivery" is a point in time, not a delivery keyword.
+
+const sale = pick(shop.returns, 1);
+
+const returnsFromDelivery = [
+  { sentence: `You have ${regular.days} days from delivery to return regular items.`, policy: regular },
+  { sentence: `Within ${regular.days} days of delivery, you can return regular items.`, policy: regular },
+  { sentence: `Within ${sale.days} days after delivery, sale items can be returned.`, policy: sale },
+];
+
+for (const { sentence, policy } of returnsFromDelivery) {
+  test(`reads "${sentence}" as a return period`, () => {
+    expect(readValues(sentence)).toMatchObject([{ kind: 'return-period', days: policy.days }]);
+    expect(checkGrounding(sentence, [{ kind: 'return-period', id: policy.id }])).toEqual([]);
+  });
+}
