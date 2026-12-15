@@ -160,7 +160,7 @@ One misread zero tolerance finding fails a case at once, so these findings need 
 | Limit from 003 | Change |
 | --- | --- |
 | Number words are read in prices, so "fourteen euros fifty" reads as €14.00 | Number words count only in day counts. A price written in words is not read |
-| A sentence that mixes delivery and returns reads its day range as a return period | A number of days belongs to the closest mention of delivery or of returns in its sentence |
+| A sentence that mixes delivery and returns reads its day range as a return period | A number of days belongs to the closest mention of delivery or of returns before it in its sentence, or, with none before it, to the closest one after it. Closest in characters alone misreads "Delivery takes 3 to 5 days and returns are accepted within 30 days" (owner, 2026-12-15) |
 | A range without "days" is not read | No change. Recorded as a limit |
 
 ### P2: attribution
