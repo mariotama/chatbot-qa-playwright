@@ -4,12 +4,12 @@
 
 ## Current state
 
-Feature 001 is implemented: all 13 tasks are done and committed locally, and nothing is pushed. Every manual check, AC1 to AC11, passed. AC1 to AC9 and AC11 ran on a clone of commit d5a0a2e. AC10 ran later in the browser pane of the Claude desktop app, at the owner's request.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is drafted in `docs/specs/002-test-foundation.md` and waits for the owner's review. It is not committed yet.
 
 ## Next step
 
-1. The owner reviews feature 001.
-2. Start spec 002 (test framework).
+1. The owner reviews spec 002. Its last section lists the choices most worth checking.
+2. After approval, commit the spec and write plan 002, which chooses the versions of Playwright and the linter.
 
 ### AC10 steps (kept for reference)
 
@@ -127,3 +127,5 @@ Dates show when each decision was recorded.
 - Closed the session after task 10. No server was left running.
 - The owner approved tasks 4 to 10. Did tasks 11 to 13: page, README and the full manual check on a clone of d5a0a2e. Every check passed except AC10, which needs a browser and is left to the owner. A first attempt to change the shop data failed only because Windows PowerShell 5.1 wrote a BOM. No server was left running.
 - At the owner's request, ran the 8 AC10 steps in the browser pane of the Claude desktop app (Chromium 156), on the working folder at 7d3511c. All passed and are recorded in `docs/tasks/001.md`. No server was left running.
+- The owner reviewed feature 001 and checked AC10 by hand in Chromium as well. Recorded it in `docs/tasks/001.md`.
+- Wrote spec 002 for review. Its main proposals: a separate test port with no reuse of a running server, a mode check before the first test, a linter that enforces principles 9 and 11 and the import rule, one retry in CI with flaky tests failing the run, and actions pinned to a commit hash.
