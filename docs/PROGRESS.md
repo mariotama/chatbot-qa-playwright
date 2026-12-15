@@ -4,12 +4,15 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. The task list for 002 is drafted in `docs/tasks/002.md` and waits for the owner's review.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. The task list for 002 is approved. No task is done yet.
 
 ## Next step
 
-1. The owner reviews the task list for 002.
-2. After approval, commit it and start task 1.
+1. Do tasks 1 to 3 of `docs/tasks/002.md` and stop after task 3.
+2. After the owner's review, tasks 4 and 5, and stop after task 5.
+3. After the owner's review, tasks 6 to 8, and stop after task 8.
+
+The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
 ### AC10 steps (kept for reference)
 
@@ -22,7 +25,7 @@ Feature 001 is done and reviewed by the owner: all 13 tasks are committed locall
 7. Reload, send `<img src=x onerror="document.title='run'">`: it shows as text and the title does not change.
 8. Send 501 characters: the server error "Messages can have up to 500 characters." is shown.
 
-Rules the owner set for implementing 001 (kept for reference):
+Rules the owner set for implementing 001, which also apply to 002:
 
 - One local commit per task, without pushing. No need to ask between tasks, only at the agreed stops.
 - Run the checks of each task before its commit, and never report one that was not run.
@@ -40,6 +43,7 @@ Rules the owner set for implementing 001 (kept for reference):
 - [x] Approval of the task list for 001 (2026-12-15)
 - [x] Approval of spec 002 (2026-12-15)
 - [x] Approval of plan 002 (2026-12-15)
+- [x] Approval of the task list for 002, with stops after tasks 3, 5 and 8 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
@@ -150,3 +154,4 @@ Dates show when each decision was recorded.
 - Checked versions in the npm registry and the actions' repositories, and read the rule names and Playwright options in the published packages. Wrote plan 002 for review: Playwright 1.66.0, ESLint 10.17.0, typescript-eslint 8.76.0 and eslint-plugin-playwright 2.12.3, with actions pinned to commit hashes.
 - At the owner's request, the review session ("Revisión", in the desktop app) reviewed plan 002 and sent three warnings. Confirmed and applied all three: `missing-playwright-await` needs `includePageLocatorMethods`, with a type-aware `no-floating-promises` for the tests; a `globalTimeout` of 10 minutes, because a test port that never answers hangs the run; and one `no-restricted-imports` entry, because a second one would replace the first.
 - The owner approved plan 002. Committed it and wrote the task list for review.
+- The owner approved the task list for 002, with stops after tasks 3, 5 and 8, and the same working rules as 001. Implementation will run on Sonnet, with a return to Opus if the work contradicts the spec or the plan.
