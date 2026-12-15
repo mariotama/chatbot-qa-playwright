@@ -64,4 +64,5 @@ Versions are chosen in the technical plans. Do not add a dependency that an appr
 - Imperative subject of at most 72 characters, for example `test: check quoted prices against the catalogue`.
 - One task per commit. Each commit leaves the checks passing.
 - Review the staged diff for secrets before every commit.
-- Push only when the owner asks.
+- Each feature is built on its own branch, `feature/NNN-name`. `main` is protected and receives changes only through a pull request whose `test` check passes.
+- Pushing a feature branch needs no confirmation. Opening the pull request needs the owner's confirmation first.
