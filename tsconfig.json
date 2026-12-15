@@ -4,11 +4,12 @@
     "target": "esnext",
     "module": "nodenext",
     "types": ["node"],
+    "resolveJsonModule": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["app/server", "app/shared"]
+  "include": ["app/server", "app/shared", "tests", "playwright.config.ts"]
 }

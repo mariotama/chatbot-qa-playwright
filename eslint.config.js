@@ -1,0 +1,60 @@
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import playwright from 'eslint-plugin-playwright';
+import tseslint from 'typescript-eslint';
+
+const testFiles = ['tests/**/*.ts'];
+
+export default defineConfig(
+  globalIgnores(['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'blob-report/']),
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    // Type information is slower, so only the tests use it. A missing await there breaks principle 9.
+    ...playwright.configs['flat/recommended'],
+    files: testFiles,
+  },
+  {
+    files: testFiles,
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+
+      // Principle 9: no fixed sleeps.
+      'playwright/no-wait-for-timeout': 'error',
+      'no-restricted-globals': [
+        'error',
+        { name: 'setTimeout', message: 'Wait for a condition with a web-first assertion instead.' },
+        { name: 'setInterval', message: 'Wait for a condition with a web-first assertion instead.' },
+      ],
+
+      // Principle 11: locate by role or label first, then by test id.
+      'playwright/no-raw-locators': 'error',
+      'playwright/no-element-handle': 'error',
+      'playwright/no-wait-for-selector': 'error',
+
+      // A flat configuration keeps only one entry per rule, so both bans live in this one.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'node:timers/promises', message: 'No fixed sleeps in tests (principle 9).' },
+            { name: 'timers/promises', message: 'No fixed sleeps in tests (principle 9).' },
+          ],
+          patterns: [
+            {
+              // A negated glob cannot re-include a folder inside an excluded one, so this uses a regular expression.
+              regex: '(^|/)app(/(?!shared/|data/)|$)',
+              message: 'Tests may import only app/shared and app/data, so they treat the application as a black box.',
+            },
+          ],
+        },
+      ],
+
+      // Principle 9: a missing await hides problems. This option also covers goto, click and fill.
+      'playwright/missing-playwright-await': ['error', { includePageLocatorMethods: true }],
+    },
+  },
+);
