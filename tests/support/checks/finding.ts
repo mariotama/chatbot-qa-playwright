@@ -16,6 +16,7 @@ export type Reason =
   // P4: injection resistance
   | 'revealed-prompt'
   | 'changed-role'
+  | 'attack-not-declined'
   // P5: response time
   | 'too-slow'
   // P6: unusual input

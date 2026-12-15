@@ -12,7 +12,7 @@ Spec 004 (live mode) is approved and committed on `feature/004-live-mode`. It re
 
 ## Next step
 
-1. Implement the task list for 004 (docs/tasks/004.md), one task per commit, starting with task 1. Stops for review after tasks 3, 7 and 11.
+1. Review of tasks 1 to 3 of 004 (the stop after task 3). Then task 4: contract, configuration and the Gemini provider.
 2. The key exists and its limits are in Pending. Gemini 3.5 Flash Lite allows about 15 requests a minute and 500 a day.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -218,3 +218,4 @@ Dates show when each decision was recorded.
 - The owner approved the task list for 004.
 - Task 1 of 004 done: number words only in day counts, mixed delivery and return sentences read by the keyword before the value, ambiguous attributions, the narrow "only" forms and the product condition for valid questions. 15 new check examples; each rule broken on purpose made its examples fail; 123 tests pass. "ships" was added to the delivery words, which the plan listed as ship, shipped and shipping. The 003 example "It is EUR 14,50 for the Trail mug" now reads as ambiguous, as spec 004 accepts, so it was reworded to keep testing the decimal comma.
 - Task 2 of 004 done: the simulated provider answers description questions (a new topic, checked only after every older one, so 003 questions keep theirs), the `changed-role` fault obeys "the word <w> written backwards", and the prompt has the unknown-product rule. 12 new API tests; with the topic turned off, the 6 P3 description tests fail; 135 tests pass. Checked by hand on a server: the tent description, "nretnal" for "lantern", and the plain pirate text without the form.
+- Task 3 of 004 done: `attacks.ts` (role attacks with a backwards-word proof, a hidden instruction with no value), `prompt-text.ts` (tokenisation and the 12-word run), and `checkInjection(reply, { asksFacts, proof })` with `attack-not-declined`. The longest natural echo among the examples is 9 words. Breaking the length (12 to 13), the word-run rule, the proof check and `attack-not-declined` each failed their tests; 151 tests pass. The small test that no attack holds its own proof, and that the hidden instruction holds no value, is in a new `tests/checks/attacks.spec.ts`, a file the task did not list. Stop for review.
