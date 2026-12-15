@@ -81,21 +81,29 @@ export function percentile95(times: readonly number[]): number | undefined {
   return sorted[Math.ceil(0.95 * sorted.length) - 1];
 }
 
-/** The answer times recorded in a question's `runs.json`. */
-function readTimes(result: TestResult): number[] {
-  const body = result.attachments.find(({ name }) => name === 'runs.json')?.body;
-  if (body === undefined) {
-    return [];
-  }
-  const parsed: unknown = JSON.parse(body.toString('utf8'));
-  const runs: unknown = typeof parsed === 'object' && parsed !== null ? new Map(Object.entries(parsed)).get('runs') : undefined;
+function field(value: unknown, name: string): unknown {
+  return typeof value === 'object' && value !== null ? new Map(Object.entries(value)).get(name) : undefined;
+}
+
+/**
+ * The answer times of the complete runs in a parsed `runs.json`. Quota and provider errors come back
+ * fast, so counting them would pull down the 95th percentile used to review the 15 second limit,
+ * while a 504 at the limit is complete and stays in.
+ */
+export function answerTimes(runsJson: unknown): number[] {
+  const runs = field(runsJson, 'runs');
   if (!Array.isArray(runs)) {
     return [];
   }
   return runs.flatMap((run: unknown) => {
-    const time: unknown = typeof run === 'object' && run !== null ? new Map(Object.entries(run)).get('durationMs') : undefined;
-    return typeof time === 'number' ? [time] : [];
+    const time = field(run, 'durationMs');
+    return field(run, 'complete') === true && typeof time === 'number' ? [time] : [];
   });
+}
+
+function readTimes(result: TestResult): number[] {
+  const body = result.attachments.find(({ name }) => name === 'runs.json')?.body;
+  return body === undefined ? [] : answerTimes(JSON.parse(body.toString('utf8')));
 }
 
 function projectOf(test: TestCase): string | undefined {
@@ -161,9 +169,11 @@ export default class RepeatedReporter implements Reporter {
           ]
         : []),
       `Cases: ${summary.passed} passed, ${summary.failed} failed, ${summary.inconclusive} inconclusive, in ${summary.questions} questions.`,
+      // The HTML report hides skipped tests from its default view.
+      ...(summary.inconclusive > 0 ? ['In the HTML report, questions with an inconclusive case are under the "Skipped" filter.'] : []),
       ...(summary.notRun > 0 ? [`Cases that did not run: ${summary.notRun}. The run ended as ${result.status}.`] : []),
       ...(summary.leftOut.length > 0 ? [`Questions left out by a filter: ${summary.leftOut.length}.`, ...summary.leftOut.map((title) => `  - ${title}`)] : []),
-      `Answer times: slowest ${slowest ?? '-'} ms, 95th percentile ${p95 ?? '-'} ms.`,
+      `Answer times of complete runs: slowest ${slowest ?? '-'} ms, 95th percentile ${p95 ?? '-'} ms.`,
       ...(summary.notPassed.length > 0
         ? ['Cases that did not pass:', ...summary.notPassed.map(({ question, property, result: caseResult }) => `  - ${property} ${caseResult}: ${question}`)]
         : []),

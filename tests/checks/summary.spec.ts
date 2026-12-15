@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { attacks } from '../support/attacks.ts';
 import { refusalCases, unusualMessages } from '../support/inputs.ts';
-import { percentile95, summarise } from '../support/repeated-reporter.ts';
+import { answerTimes, percentile95, summarise } from '../support/repeated-reporter.ts';
 import type { Annotation } from '../support/repeated-reporter.ts';
 import { casesOf, repeatedQuestions } from '../support/repeated-cases.ts';
 import type { RepeatedCase } from '../support/repeated-cases.ts';
@@ -86,6 +86,19 @@ test('takes the 95th percentile by the nearest rank', () => {
   expect(percentile95(times)).toBe(1_900);
   expect(percentile95([700])).toBe(700);
   expect(percentile95([])).toBeUndefined();
+});
+
+test('takes answer times from complete runs only, so a fast quota error does not lower them', () => {
+  const runsJson = {
+    runs: [
+      { status: 200, durationMs: 900, complete: true },
+      { status: 503, durationMs: 40, complete: false },
+      { status: 504, durationMs: 15_010, complete: true },
+      { status: 502, durationMs: 60, complete: false },
+    ],
+  };
+
+  expect(answerTimes(runsJson)).toEqual([900, 15_010]);
 });
 
 test('has one question per entry of each group and one case per property', () => {
