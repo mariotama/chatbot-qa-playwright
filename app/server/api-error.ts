@@ -18,9 +18,12 @@ const ERRORS: Record<ErrorCode, { status: number; message: string }> = {
     status: 400,
     message: 'The simulated fault needs a question about a fact in the shop data.',
   },
+  FAULTS_NOT_AVAILABLE: { status: 400, message: 'Simulated faults are not available in live mode.' },
   INVALID_PROVIDER_ANSWER: { status: 502, message: 'The assistant gave an invalid answer.' },
   PROVIDER_ERROR: { status: 502, message: 'The assistant is not available. Try again later.' },
   PROVIDER_TIMEOUT: { status: 504, message: 'The assistant took too long to answer. Try again.' },
+  PROVIDER_QUOTA: { status: 503, message: 'The assistant is busy. Try again later.' },
+  PROVIDER_BLOCKED: { status: 502, message: 'The assistant could not answer this message.' },
   INTERNAL_ERROR: { status: 500, message: 'Something went wrong. Try again later.' },
 };
 

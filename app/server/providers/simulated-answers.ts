@@ -1,5 +1,6 @@
 import type { ShopData } from '../shop-data.ts';
 import type { Fact, Question } from './question-matcher.ts';
+import { formatPrice } from './shop-facts.ts';
 
 export function writeAnswer(question: Question, shop: ShopData): string {
   switch (question.topic) {
@@ -37,6 +38,3 @@ function listProducts(shop: ShopData): string {
   return `We sell these products: ${shop.products.map(({ name }) => name.toLowerCase()).join(', ')}.`;
 }
 
-function formatPrice(priceCents: number): string {
-  return `€${(priceCents / 100).toFixed(2)}`;
-}

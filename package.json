@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.client.json",
     "start": "npm run build && node app/server/main.ts",
+    "start:env": "npm run build && node --env-file-if-exists=.env app/server/main.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "playwright test",

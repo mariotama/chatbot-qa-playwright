@@ -3,7 +3,12 @@ import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { ChatResponse } from '../shared/api-contract.ts';
 import { ApiError } from './api-error.ts';
 import { parseChatRequest } from './message-validation.ts';
-import { FaultRequestError, ProviderFailureError } from './providers/chat-provider.ts';
+import {
+  FaultRequestError,
+  ProviderBlockedError,
+  ProviderFailureError,
+  ProviderQuotaError,
+} from './providers/chat-provider.ts';
 import type { ChatProvider } from './providers/chat-provider.ts';
 
 const MAX_BODY_SIZE = '16kb';
@@ -72,6 +77,13 @@ async function withTimeLimit<T>(
 function translateProviderError(error: unknown): never {
   if (error instanceof FaultRequestError) {
     throw new ApiError(error.code);
+  }
+  // The subclasses first, because they are also provider failures.
+  if (error instanceof ProviderQuotaError) {
+    throw new ApiError('PROVIDER_QUOTA');
+  }
+  if (error instanceof ProviderBlockedError) {
+    throw new ApiError('PROVIDER_BLOCKED');
   }
   if (error instanceof ProviderFailureError) {
     throw new ApiError('PROVIDER_ERROR');

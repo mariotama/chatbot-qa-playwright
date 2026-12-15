@@ -11,7 +11,11 @@ export function createApp(provider: ChatProvider, answerTimeLimitMs: number): Ex
   app.disable('x-powered-by');
 
   app.get('/api/health', (_request, response) => {
-    response.json({ status: 'ok', mode: provider.mode } satisfies HealthResponse);
+    const health: HealthResponse = { status: 'ok', mode: provider.mode };
+    if (provider.model !== undefined) {
+      health.model = provider.model;
+    }
+    response.json(health);
   });
 
   app.use('/api/chat', createChatRoute(provider, answerTimeLimitMs));
