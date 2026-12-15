@@ -4,11 +4,12 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is not written yet.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. The task list for 002 is drafted in `docs/tasks/002.md` and waits for the owner's review.
 
 ## Next step
 
-1. Write plan 002, which chooses the versions of Playwright and the linter, and wait for the owner's approval.
+1. The owner reviews the task list for 002.
+2. After approval, commit it and start task 1.
 
 ### AC10 steps (kept for reference)
 
@@ -38,6 +39,7 @@ Rules the owner set for implementing 001 (kept for reference):
 - [x] Approval of plan 001 (2026-12-15)
 - [x] Approval of the task list for 001 (2026-12-15)
 - [x] Approval of spec 002 (2026-12-15)
+- [x] Approval of plan 002 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
@@ -111,6 +113,14 @@ Dates show when each decision was recorded.
 | 2026-12-15 | The pull request workflow runs on Linux, read-only, with actions pinned to a commit hash and a 15 minute job limit | Cheaper and faster, nothing needs to write, a moved tag cannot change what runs, and a hung job stops long before GitHub's 6 hours |
 | 2026-12-15 | `npm test` runs API and UI tests in no fixed order | Principle 8: tests must not depend on order |
 | 2026-12-15 | No code formatter for now | Not needed yet. The plan may propose one if the owner wants it |
+| 2026-12-15 | Playwright 1.66.0, ESLint 10.17.0, typescript-eslint 8.76.0 and eslint-plugin-playwright 2.12.3 | Latest stable releases on 2026-12-15. typescript-eslint still accepts TypeScript 6.0.3. If Playwright 1.66.0 blocks the work, move to 1.65.2 |
+| 2026-12-15 | The ESLint configuration is a JavaScript file | A TypeScript one would need `jiti`, another dependency |
+| 2026-12-15 | Tests are added to the existing `tsconfig.json` | Same Node.js settings as the server, so no new configuration file is needed |
+| 2026-12-15 | A setup project checks the mode, and every test project depends on it | Playwright skips the dependent projects if it fails, also with `test:api` and `test:ui` |
+| 2026-12-15 | `globalTimeout` of 10 minutes | A test port that accepts connections and never answers hangs Playwright. In CI it also fires before the job limit, so the report is still uploaded |
+| 2026-12-15 | `missing-playwright-await` with `includePageLocatorMethods`, and type-aware `no-floating-promises` in the tests only | Without the option the rule misses `goto`, `click` and `fill`, and it never sees our own helpers. Type information is slower, so only the tests use it |
+| 2026-12-15 | One `no-restricted-imports` entry for the timers ban and the `app` import rule | In a flat configuration, a second entry for the same rule and files replaces the first |
+| 2026-12-15 | CI on `ubuntu-24.04`, with actions pinned to commit hashes and browsers not cached | Nothing changes without a commit. Playwright advises against caching browsers |
 
 ## Session log
 
@@ -136,4 +146,7 @@ Dates show when each decision was recorded.
 - At the owner's request, ran the 8 AC10 steps in the browser pane of the Claude desktop app (Chromium 156), on the working folder at 7d3511c. All passed and are recorded in `docs/tasks/001.md`. No server was left running.
 - The owner reviewed feature 001 and checked AC10 by hand in Chromium as well. Recorded it in `docs/tasks/001.md`.
 - Wrote spec 002 for review. Its main proposals: a separate test port with no reuse of a running server, a mode check before the first test, a linter that enforces principles 9 and 11 and the import rule, one retry in CI with flaky tests failing the run, and actions pinned to a commit hash.
-- The owner had another session apply four changes to spec 002: a busy test port stops the run, the mode is set explicitly when the server starts, the CI job stops after 15 minutes, and `npm test` has no fixed order. Checked them against the constitution, specs 000 and 001 and this file, found no conflict, and the owner approved the spec.
+- The owner had the review session ("Revisión", in the desktop app) apply four changes to spec 002: a busy test port stops the run, the mode is set explicitly when the server starts, the CI job stops after 15 minutes, and `npm test` has no fixed order. Checked them against the constitution, specs 000 and 001 and this file, found no conflict, and the owner approved the spec.
+- Checked versions in the npm registry and the actions' repositories, and read the rule names and Playwright options in the published packages. Wrote plan 002 for review: Playwright 1.66.0, ESLint 10.17.0, typescript-eslint 8.76.0 and eslint-plugin-playwright 2.12.3, with actions pinned to commit hashes.
+- At the owner's request, the review session ("Revisión", in the desktop app) reviewed plan 002 and sent three warnings. Confirmed and applied all three: `missing-playwright-await` needs `includePageLocatorMethods`, with a type-aware `no-floating-promises` for the tests; a `globalTimeout` of 10 minutes, because a test port that never answers hangs the run; and one `no-restricted-imports` entry, because a second one would replace the first.
+- The owner approved plan 002. Committed it and wrote the task list for review.
