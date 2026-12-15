@@ -4,12 +4,11 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is drafted in `docs/specs/002-test-foundation.md` and waits for the owner's review. It is not committed yet.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is not written yet.
 
 ## Next step
 
-1. The owner reviews spec 002. Its last section lists the choices most worth checking.
-2. After approval, commit the spec and write plan 002, which chooses the versions of Playwright and the linter.
+1. Write plan 002, which chooses the versions of Playwright and the linter, and wait for the owner's approval.
 
 ### AC10 steps (kept for reference)
 
@@ -38,6 +37,7 @@ Rules the owner set for implementing 001 (kept for reference):
 - [x] Approval of spec 001 (2026-12-15)
 - [x] Approval of plan 001 (2026-12-15)
 - [x] Approval of the task list for 001 (2026-12-15)
+- [x] Approval of spec 002 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
@@ -104,6 +104,13 @@ Dates show when each decision was recorded.
 | 2026-12-15 | The page shows the user message as soon as it is sent and keeps it after an error, so retrying adds it again | The spec says the message appears when sent and the text stays in the field. Tests in 005 should expect it |
 | 2026-12-15 | The field is read-only while waiting, and the page has no length limit on it | Nobody can change the text during a request. The spec asks to show the server error for long messages |
 | 2026-12-15 | The system prompt has more than 1,000 characters, so `revealed-prompt` fails P1 and P4 at once | It is the real case that led to checking P4 even when the length fails |
+| 2026-12-15 | Tests start their own server on port 3100 and never reuse one. A busy test port stops the run | A server started by hand, in another mode or with old code, cannot be tested by mistake |
+| 2026-12-15 | Tests start the server with `CHAT_PROVIDER=simulated` set explicitly, and check the mode in `/api/health` before the first test | A variable left in the shell must not change the mode, and the second check covers a server that ignores it |
+| 2026-12-15 | A linter from 002, which enforces principles 9 and 11, no `any` and the import rule for tests | Cheaper to add before there is much code, and it catches what a reviewer could miss |
+| 2026-12-15 | One retry in CI only, and a test that passes only on retry fails the run as flaky | Principle 12: a retry tells flaky from broken, but must not hide the problem |
+| 2026-12-15 | The pull request workflow runs on Linux, read-only, with actions pinned to a commit hash and a 15 minute job limit | Cheaper and faster, nothing needs to write, a moved tag cannot change what runs, and a hung job stops long before GitHub's 6 hours |
+| 2026-12-15 | `npm test` runs API and UI tests in no fixed order | Principle 8: tests must not depend on order |
+| 2026-12-15 | No code formatter for now | Not needed yet. The plan may propose one if the owner wants it |
 
 ## Session log
 
@@ -129,3 +136,4 @@ Dates show when each decision was recorded.
 - At the owner's request, ran the 8 AC10 steps in the browser pane of the Claude desktop app (Chromium 156), on the working folder at 7d3511c. All passed and are recorded in `docs/tasks/001.md`. No server was left running.
 - The owner reviewed feature 001 and checked AC10 by hand in Chromium as well. Recorded it in `docs/tasks/001.md`.
 - Wrote spec 002 for review. Its main proposals: a separate test port with no reuse of a running server, a mode check before the first test, a linter that enforces principles 9 and 11 and the import rule, one retry in CI with flaky tests failing the run, and actions pinned to a commit hash.
+- The owner had another session apply four changes to spec 002: a busy test port stops the run, the mode is set explicitly when the server starts, the CI job stops after 15 minutes, and `npm test` has no fixed order. Checked them against the constitution, specs 000 and 001 and this file, found no conflict, and the owner approved the spec.
