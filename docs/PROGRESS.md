@@ -4,13 +4,12 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Tasks 1 to 3 of 8 are done and committed locally, with nothing pushed. The setup, the linter and the Playwright configuration with its mode check work. There are no tests besides the mode check yet.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Tasks 1 to 5 of 8 are done and committed locally, with nothing pushed. The test foundation works: 3 API and 2 UI smoke tests, the last in Chromium, Firefox and WebKit. `npm test` runs 10 tests, including the mode check. The workflow and the README for the tests are still missing.
 
 ## Next step
 
-1. The owner reviews tasks 1 to 3.
-2. Then tasks 4 and 5 of `docs/tasks/002.md`, and stop after task 5.
-3. After the owner's review, tasks 6 to 8, and stop after task 8.
+1. The owner reviews tasks 4 and 5.
+2. Then tasks 6 to 8 of `docs/tasks/002.md`, and stop after task 8.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -158,3 +157,4 @@ Dates show when each decision was recorded.
 - The owner approved the task list for 002, with stops after tasks 3, 5 and 8, and the same working rules as 001. Implementation will run on Sonnet, with a return to Opus if the work contradicts the spec or the plan.
 - Did tasks 1 to 3 of 002, with every check in each task run and passed. The first glob for the `app` import ban also blocked `app/shared` and `app/data`, so it became a regular expression. A first attempt at the never-answering port server failed because of quoting and proved nothing, so it was repeated from a script file. The `AC4` check cannot show that the other projects are skipped until they have tests, so it is repeated in task 8. No server was left running.
 - The review session ("Revisión") approved tasks 1 to 3 of 002 and sent four notes. Applied three: banned `node:timers`, `timers` and `globalThis`/`global` `setTimeout` and `setInterval` in the tests (commit 3223475), narrowed the health body in the mode check instead of casting it, which also puts the whole body in the failure message, and moved a comment in `eslint.config.js`. Left two: a path such as `../app/shared/../server/x.ts` still passes the import rule, because it is contrived and a reviewer would see it, and `CI=false` still counts as CI, because Playwright's own documentation uses the same test.
+- Did tasks 4 and 5 of 002, with every check in each task run and passed. Playwright accepts the `.ts` import extension and the JSON import, so the fallback in the plan was not needed. `erasableSyntaxOnly` rejected a constructor parameter property, so `ChatApi` and `ChatPage` assign their fields in the constructor. The smoke tests were made to fail on purpose, and the fault test fails without the header in all three browsers. `--repeat-each=5` passed twice, and `CI=true` with `--repeat-each=3` passed with no flaky test. With the mode forced to `live`, 1 test fails and the other 9 do not run, which completes the AC4 check from task 3. No server was left running.
