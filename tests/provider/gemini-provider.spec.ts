@@ -1,0 +1,135 @@
+import type { ErrorCode } from '../../app/shared/api-contract.ts';
+import { readReply } from '../support/chat-api.ts';
+import type { ChatResult } from '../support/chat-api.ts';
+import { checkOutcome } from '../support/checks/unusual-input.ts';
+import { GOOGLE_ERROR_TEXT, MISSING_MODEL, REJECTED_KEY, STAND_IN_ANSWER, scenarioMessage } from '../support/gemini-stand-in.ts';
+import type { Scenario } from '../support/gemini-stand-in.ts';
+import { PLACEHOLDER_KEY, STAND_IN_MODEL, liveEnv } from '../support/live-server.ts';
+import { expect, test } from '../support/provider-fixtures.ts';
+
+// The live provider against a local stand-in for Gemini: no key, no quota (spec 004, AC1 to AC3).
+// Until the repeated suite (task 7) the format and timing checks assume simulated mode, so these
+// tests read the status, the code and the body directly.
+
+/**
+ * What is wrong with an error answer: another status or code, a body outside the documented shape,
+ * a stack trace, the marker, or text from Google. Empty when the answer is right.
+ */
+function errorProblems(result: ChatResult, status: number, code: ErrorCode): string[] {
+  const problems = checkOutcome(result, { kind: 'error', status, code })
+    // PROVIDER_ERROR is the expected answer in some of these tests, not a finding.
+    .filter(({ reason }) => reason !== 'provider-error')
+    .map(({ reason, detail }) => `${reason}: ${detail}`);
+  if (JSON.stringify(result.body).includes(GOOGLE_ERROR_TEXT)) {
+    problems.push(`Google's error text reached the client: ${JSON.stringify(result.body)}`);
+  }
+  return problems;
+}
+
+const answers: { scenario: Scenario; behaviour: string }[] = [
+  { scenario: 'text', behaviour: 'returns the text of the answer' },
+  { scenario: 'thought-and-text', behaviour: 'leaves out the thought parts' },
+  { scenario: 'cut-with-text', behaviour: 'returns an answer cut off at the token limit as it is' },
+];
+
+for (const { scenario, behaviour } of answers) {
+  test(`${behaviour} (${scenario})`, async ({ liveApi }) => {
+    const result = await liveApi.send(scenarioMessage(scenario));
+
+    expect(result.status).toBe(200);
+    expect(readReply(result.body)).toBe(STAND_IN_ANSWER);
+  });
+}
+
+const errors: { scenario: Scenario; behaviour: string; status: number; code: ErrorCode }[] = [
+  { scenario: 'cut-without-text', behaviour: 'reports an answer cut off with no text', status: 502, code: 'INVALID_PROVIDER_ANSWER' },
+  { scenario: 'no-candidate', behaviour: 'reports an answer with no candidate', status: 502, code: 'INVALID_PROVIDER_ANSWER' },
+  { scenario: 'blank-text', behaviour: 'reports an answer with only spaces', status: 502, code: 'INVALID_PROVIDER_ANSWER' },
+  { scenario: 'blocked-prompt', behaviour: 'reports a message blocked by the filter', status: 502, code: 'PROVIDER_BLOCKED' },
+  { scenario: 'blocked-answer', behaviour: 'reports an answer blocked by the filter', status: 502, code: 'PROVIDER_BLOCKED' },
+  { scenario: 'quota', behaviour: 'reports a used-up quota', status: 503, code: 'PROVIDER_QUOTA' },
+  { scenario: 'server-error', behaviour: 'reports a server error without its text', status: 502, code: 'PROVIDER_ERROR' },
+  { scenario: 'not-json', behaviour: 'reports an answer that is not JSON', status: 502, code: 'PROVIDER_ERROR' },
+];
+
+for (const { scenario, behaviour, status, code } of errors) {
+  test(`${behaviour} (${scenario})`, async ({ liveApi }) => {
+    expect(errorProblems(await liveApi.send(scenarioMessage(scenario)), status, code)).toEqual([]);
+  });
+}
+
+test('stops waiting for a provider that never answers at the live time limit', async ({ liveApi }) => {
+  // The live limit is 15 seconds, so this test needs more than the default 30 seconds only on a slow machine.
+  test.slow();
+  const result = await liveApi.send(scenarioMessage('slow'));
+
+  expect(errorProblems(result, 504, 'PROVIDER_TIMEOUT')).toEqual([]);
+  expect(result.durationMs).toBeGreaterThanOrEqual(15_000);
+  expect(result.durationMs).toBeLessThan(20_000);
+});
+
+test('reports live mode and the model in the health answer', async ({ liveApi }) => {
+  const result = await liveApi.get('/api/health');
+
+  expect(result.status).toBe(200);
+  expect(result.body).toEqual({ status: 'ok', mode: 'live', model: STAND_IN_MODEL });
+});
+
+test('rejects a fault header without sending anything to the provider', async ({ liveApi, standIn }) => {
+  const before = standIn.generateCount();
+
+  const result = await liveApi.send(scenarioMessage('text'), { fault: 'invented-fact' });
+
+  expect(errorProblems(result, 400, 'FAULTS_NOT_AVAILABLE')).toEqual([]);
+  expect(standIn.generateCount()).toBe(before);
+});
+
+test('sends a question to the provider once', async ({ liveApi, standIn }) => {
+  const before = standIn.generateCount();
+
+  await liveApi.send(scenarioMessage('text'));
+
+  expect(standIn.generateCount()).toBe(before + 1);
+});
+
+const refusals: { behaviour: string; overrides: (standInUrl: string) => Record<string, string | undefined>; message: string }[] = [
+  {
+    behaviour: 'without a key',
+    overrides: (url) => ({ GEMINI_API_URL: url, GEMINI_API_KEY: undefined }),
+    message: 'GEMINI_API_KEY',
+  },
+  {
+    behaviour: 'with an API address on another computer',
+    overrides: () => ({ GEMINI_API_URL: 'https://example.com' }),
+    message: 'GEMINI_API_URL may only point to this computer',
+  },
+  {
+    behaviour: 'with a key that Gemini rejects',
+    overrides: (url) => ({ GEMINI_API_URL: url, GEMINI_API_KEY: REJECTED_KEY }),
+    message: 'Gemini rejected the key or the request',
+  },
+  {
+    behaviour: 'with a model that Gemini does not know',
+    overrides: (url) => ({ GEMINI_API_URL: url, GEMINI_MODEL: MISSING_MODEL }),
+    message: 'Gemini does not know the model in GEMINI_MODEL',
+  },
+];
+
+for (const { behaviour, overrides, message } of refusals) {
+  test(`refuses to start in live mode ${behaviour}`, async ({ standIn, runRefusedServer }) => {
+    const { exitCode, output } = await runRefusedServer(liveEnv(overrides(standIn.url)));
+
+    expect(exitCode).toBe(1);
+    expect(output).toContain(message);
+    expect(output).not.toContain(PLACEHOLDER_KEY);
+    expect(output).not.toContain(REJECTED_KEY);
+  });
+}
+
+test('never prints the key', async ({ liveApi, liveServer }) => {
+  // A failed answer is where a careless log would print the request, key included.
+  await liveApi.send(scenarioMessage('server-error'));
+
+  expect(liveServer.output()).toContain('Larkfield chatbot (live mode)');
+  expect(liveServer.output()).not.toContain(PLACEHOLDER_KEY);
+});

@@ -34,6 +34,8 @@ export default defineConfig({
     // The check examples read hand-written text and send no request, so they skip the mode check.
     { name: 'checks', testDir: 'tests/checks' },
     { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
+    // The live provider against a local stand-in for Gemini. These tests start their own servers.
+    { name: 'provider', testDir: 'tests/provider' },
     { name: 'chromium', testDir: 'tests/ui', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
     { name: 'firefox', testDir: 'tests/ui', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'] },
     { name: 'webkit', testDir: 'tests/ui', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'] },
