@@ -2,7 +2,7 @@
 
 A test framework for an AI chatbot. The system under test is a small customer support bot for Larkfield, a fictional online shop. The bot is included in this repository.
 
-The framework is being built in stages. Right now only the chatbot application exists. The tests, the live model and the reports come in later features. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
+The framework is being built in stages. Right now the chatbot application and the test foundation exist: the setup, the page object and a few smoke tests. The property tests, the live model and the reports come in later features. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
 
 ## Requirements
 
@@ -33,6 +33,33 @@ A simulated run validates the application and the checks. Only a live run says a
 ## Why only the page is compiled
 
 Node.js runs the server's TypeScript directly, so the server needs no build step. The page runs in a browser, which cannot do that, so `npm start` compiles it into `dist/` first. `npm run typecheck` checks both.
+
+## Run the tests
+
+Install the browsers once, after `npm ci`:
+
+```bash
+npx playwright install
+```
+
+Then run everything:
+
+```bash
+npm test
+```
+
+The tests start the application by themselves, so do not start it first. They use port 3100, set `TEST_PORT` to change it, and always run in simulated mode. If something already uses that port, the run stops with a message instead of testing it. A server started with `npm start` on port 3000 does not get in the way.
+
+On Windows PowerShell, use `npm.cmd` and `npx.cmd`.
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | All tests: API, and UI in Chromium, Firefox and WebKit |
+| `npm run test:api` | API tests only |
+| `npm run test:ui` | UI tests only |
+| `npm run lint` | The linter, which also enforces the rules of the [constitution](docs/constitution.md) for tests |
+
+The tests report to the terminal and write an HTML report to `playwright-report/`. Open it with `npx playwright show-report`.
 
 ## Commands
 
