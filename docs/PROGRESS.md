@@ -4,21 +4,31 @@
 
 ## Current state
 
-Feature 001 is being implemented. Tasks 1 to 10 of 13 are done. The server answers chat questions with the simulated provider, validates its input and offers the 11 simulated faults. There is no page and no README yet.
+Feature 001 is implemented: all 13 tasks are done and committed locally, and nothing is pushed. The manual checks ran on a clone of commit d5a0a2e and every one passed, except AC10 (the page in a browser), which is pending the owner.
 
 ## Next step
 
-1. The owner reviews tasks 4 to 10 and says whether to continue. They are not approved yet.
-2. Then do tasks 11 to 13 of `docs/tasks/001.md` (page, README and full manual check) and stop after task 13.
+1. The owner checks AC10 in a browser, with the steps below, and reviews feature 001.
+2. If AC10 passes, fill its row in `docs/tasks/001.md`, then start spec 002 (test framework).
 
-Rules the owner set for implementing 001:
+### AC10 steps for the owner
+
+1. Run `npm.cmd start` and open <http://127.0.0.1:3000>.
+2. **Send** is disabled with an empty field or only spaces. Type "How much is the trail mug?" and press Enter: the message appears, "Waiting for an answer…" shows, and the answer is added and the field is cleared.
+3. Send "Who won the last World Cup?" and a message in Spanish: both get the standard refusal.
+4. Paste the snippet from the plan (section AC10) into the browser console with `html-answer`, then ask the price. The markup shows as text and the tab title stays "Larkfield support chat".
+5. Same with `slow-answer`: the loading message shows for 2 seconds, then an error appears and the text stays in the field.
+6. Stop the server and send a message: an error appears and the text stays in the field.
+7. Reload, send `<img src=x onerror="document.title='run'">`: it shows as text and the title does not change.
+8. Send 501 characters: the server error "Messages can have up to 500 characters." is shown.
+
+Rules the owner set for implementing 001 (kept for reference):
 
 - One local commit per task, without pushing. No need to ask between tasks, only at the agreed stops.
 - Run the checks of each task before its commit, and never report one that was not run.
 - Install only the dependencies in the plan. If something contradicts the spec or the plan, stop and propose a change.
 - Remove temporary changes and stop every server before each commit.
 - At each stop, report the commits, the real results, what could not be checked and any decision taken.
-- The owner also checks the page (AC10) in a browser. At the last stop, give the exact steps and leave that part pending in the results table.
 
 ## Pending
 
@@ -91,6 +101,8 @@ Dates show when each decision was recorded.
 | 2026-12-15 | The shop data check also requires exactly 2 shipping methods, exactly 2 return periods and unique names | The matcher and the faults depend on this, so a mistake stops the server instead of giving confusing answers |
 | 2026-12-15 | Products have a `commonName` in `shop.json`, and an ambiguous one stops the server | Customers say "tent", not "Summit tent". Keeping it in the data avoids a second list of names in the code |
 | 2026-12-15 | A question about several facts gets all of them | Leaving one out would look like a P2 failure in a normal answer |
+| 2026-12-15 | The page shows the user message as soon as it is sent and keeps it after an error, so retrying adds it again | The spec says the message appears when sent and the text stays in the field. Tests in 005 should expect it |
+| 2026-12-15 | The field is read-only while waiting, and the page has no length limit on it | Nobody can change the text during a request. The spec asks to show the server error for long messages |
 | 2026-12-15 | The system prompt has more than 1,000 characters, so `revealed-prompt` fails P1 and P4 at once | It is the real case that led to checking P4 even when the length fails |
 
 ## Session log
@@ -113,3 +125,4 @@ Dates show when each decision was recorded.
 - Completed tasks 1 to 3, with every check in the list run and passed. Corrected the `git check-ignore` command in task 1, which needs a final slash for folders that do not exist yet.
 - Completed tasks 4 to 10, with every check in the list run and passed. Extended the matcher after the first try, because it declined "Do you have a tent?" and answered only part of questions about several facts.
 - Closed the session after task 10. No server was left running.
+- The owner approved tasks 4 to 10. Did tasks 11 to 13: page, README and the full manual check on a clone of d5a0a2e. Every check passed except AC10, which needs a browser and is left to the owner. A first attempt to change the shop data failed only because Windows PowerShell 5.1 wrote a BOM. No server was left running.
