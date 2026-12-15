@@ -6,10 +6,12 @@
 
 Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is done and reviewed, and every check, AC1 to AC8, passed. AC1 to AC6 ran on a clone of commit 9a59bf2, and AC7 and AC8 on GitHub, with pull requests #1 and #2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes.
 
+Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Plan 003 is being written.
+
 ## Next step
 
-1. The owner merges pull request #1, which records this state.
-2. Start spec 003 (API property tests), on its own branch.
+1. The owner reviews plan 003.
+2. Then the task list for 003, and the implementation on `feature/003-api-properties`.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -43,15 +45,15 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 002 (2026-12-15)
 - [x] Approval of plan 002 (2026-12-15)
 - [x] Approval of the task list for 002, with stops after tasks 3, 5 and 8 (2026-12-15)
+- [x] Approval of spec 003 (2026-12-15)
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [ ] Create a Gemini API key and note its rate limits from AI Studio. Needed only for 004
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
 
-- **Spec 003:** each fault test must check that the property check fails for the expected reason. A 400 caused by a misspelled fault does not count as a detected fault.
-- **Spec 003:** how the tests get the prompt marker. It is written only in `app/prompts/system-prompt.md`, and the plan lets tests import only `app/shared` and `app/data`.
-- **Spec 003:** questions about a product's description, such as "Tell me about the summit tent", get the standard refusal, as the question table in spec 001 says. P3 must not treat them as valid questions in simulated mode, or the table must change.
+- **Spec 004:** questions about a product's description, such as "Tell me about the summit tent", get the refusal in simulated mode, so spec 003 does not use them as valid P3 cases. A real model may answer them.
+- **Spec 004:** the P3 refusal rule may read a real unknown-product answer as a refusal if it also mentions shipping and returns, and the P4 role check accepts any refusal, even one in another role's voice.
 - **Spec 004:** how to classify a 504, or a 502 for a malformed answer, in a case that measures another property, such as P2.
 - **Spec 004:** whether live mode needs additional checks for partial or paraphrased prompt leaks, which the marker does not detect.
 
@@ -128,6 +130,11 @@ Dates show when each decision was recorded.
 | 2026-12-15 | The repository is public from its first push | Actions minutes are free, `main` can be protected on the free plan, and Pages can host the Allure report in 006. The history was scanned for secrets first and nothing was found |
 | 2026-12-15 | `main` is protected by a ruleset: no deletion, no force push, changes only through a pull request with 0 approvals, and the `test` check must pass. Nobody can bypass it | Nothing reaches `main` without the checks, including pull requests from forks. There is one person, and GitHub does not let authors approve their own pull requests |
 | 2026-12-15 | From 003 on, each feature is built on its own branch and enters `main` through one pull request, reviewed before the merge | The ruleset rejects direct pushes to `main`. One pull request per feature matches the cycle of spec, plan, tasks and review |
+| 2026-12-15 | Each property check returns findings with a fixed reason, and each fault test expects that reason after a control request without the fault | A test that expects only "some failure" would pass on a misspelled fault, which the server rejects with a 400 |
+| 2026-12-15 | The prompt marker and the answer time limits move to `app/shared`. The prompt file keeps a placeholder, and the server refuses to start without it | Tests may import only `app/shared` and `app/data`, and each value keeps one source |
+| 2026-12-15 | The fault names stay out of `app/shared`. The tests keep their own typed list | `app/shared` is the contract the page also uses. A wrong name still fails, as a type error and through the required reason |
+| 2026-12-15 | `refused-valid` is shown to fail on a real refusal from the application, given as the answer to a valid question | No simulated fault refuses a valid question. Principle 5 is met per check, and the P3 check also fails on `off-topic` |
+| 2026-12-15 | The P2 and P3 rules get examples written by hand that run without the server | They test other wordings before live mode does, the main risk in spec 000 |
 | 2026-12-15 | GitHub CLI (`gh`) is installed on the development machine, signed in with the `workflow` scope | Pull requests and workflow runs can be handled from the terminal. Without that scope, GitHub rejects pushes that change `.github/workflows/` |
 
 ## Session log
@@ -169,3 +176,4 @@ Dates show when each decision was recorded.
 - Created the public repository and pushed `main`. The first workflow run, from that push, passed in 1 min 30 s: 10 tests on Linux, and the `playwright-report` artifact kept for 14 days.
 - The owner created a ruleset for `main`. Its first version targeted no branch and had no required check, so it applied nothing. After the owner's correction, `main` has the four rules and the required `test` check.
 - Checked AC7 and AC8 of 002 on GitHub. Pull request #1, which carries this record, passed in 1 min 50 s and kept the report. Pull request #2 added a test that fails on purpose: the check failed, the ruleset blocked the merge and the report was still kept. It was closed without merging and its branch deleted. Feature 002 is complete.
+- Wrote spec 003. The review session sent four notes on P2 and P3, and all four were applied: in a sentence about returns a number of days is a return period, whole euro amounts and en dash ranges are read, and the unknown-product limit of the refusal rule is recorded for 004. Its optional idea to move the fault names to `app/shared` was not applied. The owner approved the spec.
