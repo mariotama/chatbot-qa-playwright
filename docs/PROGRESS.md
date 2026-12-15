@@ -4,11 +4,11 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is implemented and reviewed. AC1 to AC6 passed on a clone of commit 9a59bf2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes. AC7 and AC8 of 002 are being checked with two pull requests.
+Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is done and reviewed, and every check, AC1 to AC8, passed. AC1 to AC6 ran on a clone of commit 9a59bf2, and AC7 and AC8 on GitHub, with pull requests #1 and #2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes.
 
 ## Next step
 
-1. Fill in the AC7 and AC8 rows of `docs/tasks/002.md` with the results of the two pull requests, and merge this one.
+1. The owner merges pull request #1, which records this state.
 2. Start spec 003 (API property tests), on its own branch.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
@@ -168,3 +168,4 @@ Dates show when each decision was recorded.
 - Installed GitHub CLI 2.106.1. Scanned the full history (38 commits) for secret files, key patterns and personal email addresses, and found none.
 - Created the public repository and pushed `main`. The first workflow run, from that push, passed in 1 min 30 s: 10 tests on Linux, and the `playwright-report` artifact kept for 14 days.
 - The owner created a ruleset for `main`. Its first version targeted no branch and had no required check, so it applied nothing. After the owner's correction, `main` has the four rules and the required `test` check.
+- Checked AC7 and AC8 of 002 on GitHub. Pull request #1, which carries this record, passed in 1 min 50 s and kept the report. Pull request #2 added a test that fails on purpose: the check failed, the ruleset blocked the merge and the report was still kept. It was closed without merging and its branch deleted. Feature 002 is complete.
