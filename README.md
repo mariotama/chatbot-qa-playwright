@@ -54,9 +54,10 @@ On Windows PowerShell, use `npm.cmd` and `npx.cmd`.
 
 | Command | What it runs |
 | --- | --- |
-| `npm test` | All tests: API, and UI in Chromium, Firefox and WebKit |
+| `npm test` | All tests: API, UI in Chromium, Firefox and WebKit, and the check examples |
 | `npm run test:api` | API tests only |
 | `npm run test:ui` | UI tests only |
+| `npm run test:checks` | The check examples: hand-written answers that test the rules that read facts and refusals, without the server |
 | `npm run lint` | The linter, which also enforces the rules of the [constitution](docs/constitution.md) for tests |
 
 The tests report to the terminal and write an HTML report to `playwright-report/`. Open it with `npx playwright show-report`.

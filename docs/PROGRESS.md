@@ -10,7 +10,7 @@ Spec 003 (API property tests) is approved and lives on the branch `feature/003-a
 
 ## Next step
 
-1. Tasks 1 to 3 of 003, then a stop for review. Further stops after tasks 5 and 8.
+1. The owner reviews tasks 1 to 3 of 003. Then tasks 4 and 5, with a stop after task 5, and tasks 6 to 8, with a stop after task 8.
 2. Then the rest of the implementation on `feature/003-api-properties`.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
@@ -182,3 +182,4 @@ Dates show when each decision was recorded.
 - Wrote spec 003. The review session sent four notes on P2 and P3, and all four were applied: in a sentence about returns a number of days is a return period, whole euro amounts and en dash ranges are read, and the unknown-product limit of the refusal rule is recorded for 004. Its optional idea to move the fault names to `app/shared` was not applied. The owner approved the spec.
 - Checked all 28 questions of plan 003 against the application, with and without faults, and wrote the plan. Found that a misspelled `omitted-fact` would pass through an empty reply, so P2, P3 and P4 fault tests require a 200 with a reply. The review session sent three notes, all applied: a single day count inside a range satisfies a delivery time, and two limits of the reading rules are recorded for 004. The owner approved the plan.
 - Wrote the task list for 003. The review session sent two notes, both applied: task 6 checks the marker part of AC6, and task 5 breaks a grounding rule on purpose for AC7. The owner approved the list, with stops after tasks 3, 5 and 8, and the same working rules as 001 and 002, on the branch `feature/003-api-properties`.
+- Did tasks 1 to 3 of 003, with every check in each task run and passed. The prompt loaded with the placeholder gives a `revealed-prompt` reply identical to the one before the change. The server refuses to start with the placeholder missing or doubled. A first comparison of the fault names showed a difference, but it came from a `grep` that missed entries written over several lines. Read properly, the 11 names match. Each reading rule and the refusal rule, broken on purpose, made only its own example fail. The mode check message now names the mode from `run-mode.ts`. No server was left running.
