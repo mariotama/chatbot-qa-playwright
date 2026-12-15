@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
-import type { HealthResponse } from '../../app/shared/api-contract.ts';
+
+function readMode(body: unknown): unknown {
+  return typeof body === 'object' && body !== null && 'mode' in body ? body.mode : undefined;
+}
 
 // Runs before every other project, so a run never tests the wrong mode by mistake.
 test('the application runs in simulated mode', async ({ request }) => {
   const response = await request.get('/api/health');
   expect(response.ok(), 'the health endpoint should answer').toBe(true);
 
-  const health = (await response.json()) as HealthResponse;
+  const body: unknown = await response.json();
   expect(
-    health.mode,
-    `The tests only run against the simulated provider, but the server reports "${health.mode}".`,
+    readMode(body),
+    `The tests only run against the simulated provider, but the health endpoint returned ${JSON.stringify(body)}.`,
   ).toBe('simulated');
 });
