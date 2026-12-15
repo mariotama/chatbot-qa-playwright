@@ -75,7 +75,9 @@ export class ChatApi {
     }
 
     const start = performance.now();
-    const response = await this.request.post('/api/chat', { data: body, headers });
+    // A Buffer is sent as it is. With a JSON content type, Playwright would turn a string that is
+    // not valid JSON into a JSON string, so a malformed body would never reach the server.
+    const response = await this.request.post('/api/chat', { data: Buffer.from(body, 'utf8'), headers });
     const text = await response.text();
     const durationMs = performance.now() - start;
 
