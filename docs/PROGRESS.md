@@ -8,11 +8,11 @@ Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC
 
 Feature 003 (API property tests) is done and reviewed, and every check, AC1 to AC9, passed. The owner merged pull request #3 into `main` (4449433). Its `test` check passed in 1 min 29 s, with 108 tests on Linux.
 
-Spec 004 (live mode) is approved and committed on `feature/004-live-mode`. It resolves the five "Spec 004" points below. Plan 004 is not written yet.
+Spec 004 (live mode) is approved and committed on `feature/004-live-mode`. It resolves the five "Spec 004" points below. Plan 004 and its task list (12 tasks) are approved. No code for 004 is written yet.
 
 ## Next step
 
-1. The owner reviews the task list for 004 (docs/tasks/004.md). Then implement it, one task per commit.
+1. Implement the task list for 004 (docs/tasks/004.md), one task per commit, starting with task 1. Stops for review after tasks 3, 7 and 11.
 2. The key exists and its limits are in Pending. Gemini 3.5 Flash Lite allows about 15 requests a minute and 500 a day.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -53,7 +53,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Install Node.js 26.15.0 on the development machine (2026-12-15)
 - [x] Approval of spec 004 (2026-12-15)
 - [x] Approval of plan 004 (2026-12-15)
-- [ ] Approval of the task list for 004
+- [x] Approval of the task list for 004 (2026-12-15)
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [ ] Create a GitHub Environment for live runs, limited to `main`, with the key. Needed for AC9 of 004
 - [ ] Install k6. Needed only for 007
@@ -149,6 +149,7 @@ Dates show when each decision was recorded.
 | 2026-12-15 | Amends principle 9: one exception, a single pacing helper in `tests/support` may wait for a request slot in live runs. Simulated runs never pace, and the wait is not counted in P5 | Waiting for a slot under a provider's rate limit waits for nothing in the application. The text of principle 9 names the exception, as was done when principle 5 changed, so the constitution can be read on its own. The linter exception names that file only |
 | 2026-12-15 | Spec 004 answers: description questions are answered in both modes, role changes need a proof (`changed-role`) and other non-refusals are tolerant (`attack-not-declined`), a Gemini stand-in checks the provider without a key, tests read the prompt file as text, and 004 stays one spec with the key-free work first | Each was proposed in spec 004 and chosen by the owner. See its section "Owner's decisions" |
 | 2026-12-15 | Spec 004 amended: a value is ambiguous when two or more different compatible items are named since the previous value, not only items of more than one kind | Lists such as "The mug and the headlamp cost €14.50 and €27.90" gave the closest item the wrong price, a false zero tolerance failure. The cost is that a wrong first value in a list is no longer reported as misattributed. A swap is still found through the later values |
+| 2026-12-15 | Two `changed-role` fault tests, one with the proof (`changed-role` only) and one plain (`attack-not-declined` only). The 004 pull request brings the live workflow with the manual trigger only; the first run on `main` and the weekly schedule follow in a small pull request | Spec 004 contradicted itself: `attack-not-declined` needs the proof to be absent, yet one fault test expected both. GitHub runs a manual workflow only once it is on the default branch, and the schedule should start only after a run has been seen to work |
 
 ## Session log
 
@@ -209,3 +210,8 @@ Dates show when each decision was recorded.
 - Read the Gemini API documentation (now on aistudio.google.com) and wrote plan 004 for review. No new dependency. Two facts are not clear in the docs, the error body of generateContent and how thought parts are marked, so task 9 checks them with real requests.
 - The review session sent 12 notes on plan 004 (2 high, 5 medium, 5 low), all confirmed. Applied 11: PORT=0 with the real port read from the child's own output, so no test can reach another worker's server; the inconclusive path tested in every pull request through the stand-in; the reporter starts from the full case list; the child's environment built explicitly; the model taken from /api/health; LIVE_RUNS bounded to 1-5 and the global limit derived from it; a request counter in the stand-in; a broader key-check message; structure only from real responses; closed connections on teardown; inconclusive fails in simulated mode. Also changed the .env check in task 4 so it never touches the owner's .env. Note M4, a stricter ambiguity rule for same-kind lists, waits for the owner because it changes the spec wording.
 - The owner approved plan 004. Committed it with the widened ambiguity rule in spec 004.
+- Wrote the task list for 004 for review: 11 tasks, stops after 3, 7 and 11. Tasks 1 to 8 never use the key.
+- Revisión reviewed the task list for 004: 3 high, 4 medium, 2 low. Applied H1 (`npm start` never reads `.env`; a new `start:env` script does, used only by the live configuration and by hand), M4 (real break checks for the leak length and the key header), M5 (fake-key run of `test:live`, report searches, a key-search step in the live workflow), M6, M7, L8 and L9, in the plan and the task list. H2 (the `changed-role` fault contradicts spec 004) and H3 (a dispatch workflow must be on `main` before it runs, confirmed in GitHub docs) wait for the owner.
+- The owner decided H2 (two `changed-role` fault cases) and H3 (merge with the manual trigger, then the first run on `main` and the schedule in a follow-up pull request). Spec, plan and task list updated; the task list now has 12 tasks, the last one after the merge.
+- Revisión found two more points, both valid and applied: pushing a feature branch does not run the pull request workflow, so the time for AC7 is recorded on the open pull request, as in 003; and AC4 of spec 004 now says the `changed-role` fault has one test for each reason. Revisión considers the task list ready for the owner.
+- The owner approved the task list for 004.
