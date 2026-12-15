@@ -6,12 +6,12 @@
 
 Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC11, passed. Feature 002 is done and reviewed, and every check, AC1 to AC8, passed. AC1 to AC6 ran on a clone of commit 9a59bf2, and AC7 and AC8 on GitHub, with pull requests #1 and #2. The repository is public at <https://github.com/mariotama/chatbox-qa-playwright>, and `main` is protected: changes enter only through a pull request whose `test` check passes.
 
-Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Feature 003 is implemented on that branch: all 8 tasks are committed and pushed, and AC1 to AC7 and AC9 passed. The workflow time for AC8 is pending until the pull request exists.
+Spec 003 (API property tests) is approved and lives on the branch `feature/003-api-properties`. Feature 003 is implemented and reviewed, and every check, AC1 to AC9, passed. Pull request #3 carries it to `main`, and its `test` check passed on GitHub in 1 min 29 s.
 
 ## Next step
 
-1. The owner reviews feature 003 and confirms opening its pull request.
-2. After the pull request, read the workflow time for AC8 of 003, then merge after the review.
+1. The owner merges pull request #3 after seeing its checks.
+2. Start spec 004 (live mode), on its own branch.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -187,3 +187,4 @@ Dates show when each decision was recorded.
 - Did tasks 4 and 5 of 003, with every check in each task run and passed. P1 has 7 cases and 2 fault tests, P2 has 15 cases and 9 fault tests, and the check examples grew to 19. With their expected reasons changed, all 11 fault tests fail. With `omitted-fact` misspelled, its 3 tests fail on the required 200 and show the 400 `UNKNOWN_FAULT`. With attribution ignored, the misattributed example fails. A helper called `describe` was renamed, because the Playwright linter took it for `test.describe`. No server was left running.
 - The review session approved tasks 4 and 5 of 003, ran the suite with `CI=true` and `--repeat-each=3` (184 passed), and sent two more limits for 004, both confirmed and recorded: the closest-item-after fallback, and number words in prices.
 - Did tasks 6 to 8 of 003, with every check run and passed. In task 7 the P6 case for invalid JSON exposed a bug in `ChatApi.sendRaw()` from 002: with a JSON content type, Playwright turns a string that is not valid JSON into a JSON string, so a malformed body never reached the server. Fixed in its own commit by sending a `Buffer`. Task 8 ran AC1 to AC9 on 23a7455: 108 tests pass, every fault test fails with a misspelled fault, `--repeat-each=5` passed 536 and `CI=true` with `--repeat-each=3` passed 322, with no flaky test. No server was left running.
+- The review session approved feature 003 as a whole. At the owner's confirmation, opened pull request #3 from `feature/003-api-properties` to `main`. Its first run (49540544254) passed in 1 min 29 s, with 108 tests on Linux and no flaky test, which completes AC8. Not merged: the owner decides.
