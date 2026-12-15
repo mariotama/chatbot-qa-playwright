@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Larkfield support chat</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Larkfield support chat</h1>
+      <p class="intro">Ask in English about our products, delivery and returns.</p>
+
+      <div id="conversation" role="log" aria-label="Conversation"></div>
+      <p id="loading" role="status" hidden>Waiting for an answer…</p>
+      <p id="error" role="alert" hidden></p>
+
+      <form id="chat-form">
+        <label for="message">Your message</label>
+        <div class="row">
+          <input id="message" name="message" type="text" autocomplete="off" />
+          <button type="submit" disabled>Send</button>
+        </div>
+      </form>
+    </main>
+    <script type="module" src="/chat-page.js"></script>
+  </body>
+</html>

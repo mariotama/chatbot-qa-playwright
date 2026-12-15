@@ -8,8 +8,9 @@
     "node": ">=26.15.0"
   },
   "scripts": {
-    "start": "node app/server/main.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.client.json",
+    "start": "npm run build && node app/server/main.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json --noEmit"
   },
   "dependencies": {
     "express": "5.3.0"
