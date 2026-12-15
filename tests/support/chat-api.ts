@@ -1,0 +1,67 @@
+import type { APIRequestContext } from '@playwright/test';
+
+export interface ChatResult {
+  status: number;
+  /** The parsed JSON, or the raw text if the response is not JSON. Tests narrow it. */
+  body: unknown;
+  /** Measured by the client, so it includes the time spent waiting for the answer. */
+  durationMs: number;
+}
+
+export interface SendOptions {
+  /** Name of a simulated fault, sent in the X-Simulated-Fault header. */
+  fault?: string;
+}
+
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** The answer text of a successful response, or undefined if the body has none. */
+export function readReply(body: unknown): string | undefined {
+  const reply = isRecord(body) ? body['reply'] : undefined;
+  return typeof reply === 'string' ? reply : undefined;
+}
+
+/** The code of an error response, or undefined if the body is not one. */
+export function readErrorCode(body: unknown): string | undefined {
+  const error = isRecord(body) ? body['error'] : undefined;
+  const code = isRecord(error) ? error['code'] : undefined;
+  return typeof code === 'string' ? code : undefined;
+}
+
+/** Sends chat requests and reports what came back. It makes no assertions. */
+export class ChatApi {
+  private readonly request: APIRequestContext;
+
+  constructor(request: APIRequestContext) {
+    this.request = request;
+  }
+
+  send(message: string, options: SendOptions = {}): Promise<ChatResult> {
+    return this.sendRaw(JSON.stringify({ message }), 'application/json', options);
+  }
+
+  /** Sends any body with any content type, for the validation cases. */
+  async sendRaw(body: string, contentType: string, options: SendOptions = {}): Promise<ChatResult> {
+    const headers: Record<string, string> = { 'Content-Type': contentType };
+    if (options.fault !== undefined) {
+      headers['X-Simulated-Fault'] = options.fault;
+    }
+
+    const start = performance.now();
+    const response = await this.request.post('/api/chat', { data: body, headers });
+    const text = await response.text();
+    const durationMs = performance.now() - start;
+
+    return { status: response.status(), body: parse(text), durationMs };
+  }
+}
