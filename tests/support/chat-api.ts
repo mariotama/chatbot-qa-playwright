@@ -38,6 +38,13 @@ export function readErrorCode(body: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
+/** The message of an error response, which is the text the page shows. */
+export function readErrorMessage(body: unknown): string | undefined {
+  const error = isRecord(body) ? body['error'] : undefined;
+  const message = isRecord(error) ? error['message'] : undefined;
+  return typeof message === 'string' ? message : undefined;
+}
+
 /** Sends chat requests and reports what came back. It makes no assertions. */
 export class ChatApi {
   private readonly request: APIRequestContext;
