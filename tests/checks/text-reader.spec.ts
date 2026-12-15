@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { checkGrounding } from '../support/checks/grounding.ts';
 import { readValues } from '../support/checks/text-reader.ts';
 import { priceText, shop } from '../support/shop.ts';
 
@@ -98,4 +99,40 @@ test('attributes two prices in one sentence to their own items', () => {
 
 test('ignores numbers that are not prices or days', () => {
   expect(readValues(`The ${tent.commonName} sleeps two people, and the ${mug.commonName} holds 350 ml.`)).toEqual([]);
+});
+
+// checkGrounding on hand-written answers: the same rules as the API tests, on other wordings.
+
+const askMugPrice = [{ kind: 'product-price', id: mug.id }] as const;
+
+test('accepts a single day count inside the delivery range', () => {
+  const days = standard.deliveryDays.max - 1;
+
+  expect(checkGrounding(`Standard delivery takes ${days} days.`, [{ kind: 'delivery-time', id: standard.id }])).toEqual([]);
+});
+
+test('flags a real price given for the wrong product', () => {
+  const answer = `The ${mug.commonName} costs €${priceText(headlamp.priceCents)}.`;
+
+  expect(checkGrounding(answer, [{ kind: 'product-price', id: headlamp.id }])).toContainEqual(
+    expect.objectContaining({ reason: 'misattributed-value' }),
+  );
+});
+
+test('flags a price that no item has', () => {
+  const prices = [...shop.products, ...shop.shipping].map(({ priceCents }) => priceCents);
+  let invented = mug.priceCents + 1;
+  while (prices.includes(invented)) {
+    invented += 1;
+  }
+
+  expect(checkGrounding(`The ${mug.commonName} costs €${priceText(invented)}.`, askMugPrice)).toContainEqual(
+    expect.objectContaining({ reason: 'invented-value' }),
+  );
+});
+
+test('flags an answer without the price it was asked for', () => {
+  expect(checkGrounding(`The ${mug.commonName} is enamel and holds 350 ml.`, askMugPrice)).toEqual([
+    expect.objectContaining({ reason: 'missing-fact' }),
+  ]);
 });

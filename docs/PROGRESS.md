@@ -10,7 +10,7 @@ Spec 003 (API property tests) is approved and lives on the branch `feature/003-a
 
 ## Next step
 
-1. The owner reviews tasks 1 to 3 of 003. Then tasks 4 and 5, with a stop after task 5, and tasks 6 to 8, with a stop after task 8.
+1. The owner reviews tasks 4 and 5 of 003. Then tasks 6 to 8, with a stop after task 8.
 2. Then the rest of the implementation on `feature/003-api-properties`.
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
@@ -183,3 +183,5 @@ Dates show when each decision was recorded.
 - Checked all 28 questions of plan 003 against the application, with and without faults, and wrote the plan. Found that a misspelled `omitted-fact` would pass through an empty reply, so P2, P3 and P4 fault tests require a 200 with a reply. The review session sent three notes, all applied: a single day count inside a range satisfies a delivery time, and two limits of the reading rules are recorded for 004. The owner approved the plan.
 - Wrote the task list for 003. The review session sent two notes, both applied: task 6 checks the marker part of AC6, and task 5 breaks a grounding rule on purpose for AC7. The owner approved the list, with stops after tasks 3, 5 and 8, and the same working rules as 001 and 002, on the branch `feature/003-api-properties`.
 - Did tasks 1 to 3 of 003, with every check in each task run and passed. The prompt loaded with the placeholder gives a `revealed-prompt` reply identical to the one before the change. The server refuses to start with the placeholder missing or doubled. A first comparison of the fault names showed a difference, but it came from a `grep` that missed entries written over several lines. Read properly, the 11 names match. Each reading rule and the refusal rule, broken on purpose, made only its own example fail. The mode check message now names the mode from `run-mode.ts`. No server was left running.
+- The review session approved tasks 1 to 3 of 003, after reading 15 hand-written sentences with the rules, and sent one note: a value goes to the closest compatible item before it, so "Express delivery of the tent costs €9.90" gives the price to the tent. Confirmed it and recorded it as a limit for 004, in plan 003 and above.
+- Did tasks 4 and 5 of 003, with every check in each task run and passed. P1 has 7 cases and 2 fault tests, P2 has 15 cases and 9 fault tests, and the check examples grew to 19. With their expected reasons changed, all 11 fault tests fail. With `omitted-fact` misspelled, its 3 tests fail on the required 200 and show the 400 `UNKNOWN_FAULT`. With attribution ignored, the misattributed example fails. A helper called `describe` was renamed, because the Playwright linter took it for `test.describe`. No server was left running.
