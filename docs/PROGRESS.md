@@ -4,12 +4,13 @@
 
 ## Current state
 
-Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Tasks 1 to 5 of 8 are done and committed locally, with nothing pushed. The test foundation works: 3 API and 2 UI smoke tests, the last in Chromium, Firefox and WebKit. `npm test` runs 10 tests, including the mode check. The workflow and the README for the tests are still missing.
+Feature 001 is done and reviewed by the owner: all 13 tasks are committed locally, nothing is pushed, and every manual check, AC1 to AC11, passed. Spec 002 is approved and committed. Plan 002 is approved and committed. Feature 002 is implemented: all 8 tasks are committed locally and nothing is pushed. The manual checks ran on a clone of commit 9a59bf2. AC1 to AC6 passed. AC7 and AC8 need the repository on GitHub and are pending the owner.
 
 ## Next step
 
-1. The owner reviews tasks 4 and 5.
-2. Then tasks 6 to 8 of `docs/tasks/002.md`, and stop after task 8.
+1. The owner reviews feature 002.
+2. When the owner pushes the repository, check AC7 and AC8 of 002: a pull request that passes and a temporary one with a failing test, and fill in their rows in `docs/tasks/002.md`.
+3. Start spec 003 (API property tests).
 
 The working rules set for 001, below, also apply to 002. At each stop, also say which checks could not be run.
 
@@ -159,3 +160,4 @@ Dates show when each decision was recorded.
 - The review session ("Revisión") approved tasks 1 to 3 of 002 and sent four notes. Applied three: banned `node:timers`, `timers` and `globalThis`/`global` `setTimeout` and `setInterval` in the tests (commit 3223475), narrowed the health body in the mode check instead of casting it, which also puts the whole body in the failure message, and moved a comment in `eslint.config.js`. Left two: a path such as `../app/shared/../server/x.ts` still passes the import rule, because it is contrived and a reviewer would see it, and `CI=false` still counts as CI, because Playwright's own documentation uses the same test.
 - Did tasks 4 and 5 of 002, with every check in each task run and passed. Playwright accepts the `.ts` import extension and the JSON import, so the fallback in the plan was not needed. `erasableSyntaxOnly` rejected a constructor parameter property, so `ChatApi` and `ChatPage` assign their fields in the constructor. The smoke tests were made to fail on purpose, and the fault test fails without the header in all three browsers. `--repeat-each=5` passed twice, and `CI=true` with `--repeat-each=3` passed with no flaky test. With the mode forced to `live`, 1 test fails and the other 9 do not run, which completes the AC4 check from task 3. No server was left running.
 - The review session ("Revisión") approved tasks 4 and 5 of 002 and sent two notes. Applied both in one commit: the UI fault test now also checks that the code is `UNKNOWN_FAULT`, because any other 400 with a message would have passed it, and both fault tests build their question from `firstProduct()`. Checked that the stronger test fails when the fault is `invented-fact` with an off-topic question, which gives a different 400.
+- Did tasks 6 to 8 of 002. The workflow is identical to the plan. The manual checks passed on a clone of 9a59bf2 for AC1 to AC6. AC7 and AC8 stay pending until the owner pushes, and the workflow YAML has not been read by any validator. No server was left running.
