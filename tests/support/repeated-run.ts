@@ -15,21 +15,6 @@ import { runMode } from './run-mode.ts';
 import { verdict } from './verdict.ts';
 import type { RunResult, Verdict } from './verdict.ts';
 
-const DEFAULT_RUNS = 5;
-
-/** Runs per question, from LIVE_RUNS, in both modes (plan 004). */
-export function runsPerQuestion(): number {
-  const value = process.env['LIVE_RUNS'];
-  if (value === undefined || value === '') {
-    return DEFAULT_RUNS;
-  }
-  const runs = Number(value);
-  if (!Number.isInteger(runs) || runs < 1) {
-    throw new Error(`LIVE_RUNS must be a whole number of at least 1, not "${value}"`);
-  }
-  return runs;
-}
-
 /** The time limit of one question's test: every run at the answer limit, plus pacing, plus a margin. */
 export function questionTimeoutMs(runs: number): number {
   return runs * (ANSWER_TIME_LIMIT_MS[runMode] + pacingIntervalMs()) + 60_000;

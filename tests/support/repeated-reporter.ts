@@ -1,10 +1,9 @@
 import { appendFileSync } from 'node:fs';
 import type { FullResult, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
 import { GEMINI_GENERATION_CONFIG, GEMINI_SAFETY_SETTINGS } from '../../app/shared/gemini-settings.ts';
-import { requestsPerMinute } from './pacing.ts';
+import { requestsPerMinute, runsPerQuestion } from './live-settings.ts';
 import { casesOf, repeatedQuestions } from './repeated-cases.ts';
 import type { Property, RepeatedCase } from './repeated-cases.ts';
-import { runsPerQuestion } from './repeated-run.ts';
 import { runMode } from './run-mode.ts';
 import type { Verdict } from './verdict.ts';
 

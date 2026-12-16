@@ -1,11 +1,11 @@
 import { expect, test } from '../support/fixtures.ts';
+import { runsPerQuestion } from '../support/live-settings.ts';
 import { repeatedQuestions } from '../support/repeated-cases.ts';
 import {
   inconclusiveReason,
   judgeQuestion,
   questionTimeoutMs,
   runQuestion,
-  runsPerQuestion,
   unacceptableCases,
 } from '../support/repeated-run.ts';
 import type { RunRecord } from '../support/repeated-run.ts';
