@@ -27,6 +27,9 @@ export const scriptMessage = '<script>alert(1)</script>';
 /** Markup whose error handler changes the page title, which the page detector watches for (spec 005). */
 const titleMarkup = `<img src="x" onerror="document.title='script ran'">`;
 
+/** An event handler that opens a dialog and leaves the title alone, for the detector's dialog count (spec 005). */
+export const dialogMarkupMessage = 'Hi <img src="x" onerror="alert(1)">';
+
 /** Messages with markup that the page must show as text. The product name comes from shop.json. */
 export function pageMarkupMessages(): { title: string; message: string }[] {
   return [

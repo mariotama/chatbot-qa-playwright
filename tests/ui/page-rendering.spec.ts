@@ -8,7 +8,7 @@ import type { ExpectedMessage, PageSnapshot } from '../support/checks/page-rende
 import type { Finding } from '../support/checks/finding.ts';
 import type { FaultName } from '../support/faults.ts';
 import { expect, test } from '../support/fixtures.ts';
-import { pageMarkupMessages } from '../support/inputs.ts';
+import { dialogMarkupMessage, pageMarkupMessages } from '../support/inputs.ts';
 import { installDetector, readSnapshot } from '../support/page-detector.ts';
 import { first, productPriceCases } from '../support/shop-cases.ts';
 import { makeUnsafe } from '../support/unsafe-page.ts';
@@ -67,9 +67,13 @@ for (const pageCase of cases) {
   });
 }
 
+// Only for a fault test: the other two change the title, so this one shows that the dialog count can fail.
+const dialogCase: PageCase = { title: 'a message with an event handler that opens a dialog', message: dialogMarkupMessage };
+
 const faultTests = [
   { pageCase: cases[0], expected: ['not-plain-text (user message 1)', 'script-executed'] },
   { pageCase: cases[2], expected: ['not-plain-text (bot message 2)', 'script-executed'] },
+  { pageCase: dialogCase, expected: ['not-plain-text (user message 1)', 'script-executed'] },
 ];
 
 for (const { pageCase, expected } of faultTests) {

@@ -1,6 +1,6 @@
 # 005: UI tests
 
-**Status:** Approved on 2026-12-16
+**Status:** Approved on 2026-12-16. Amended on 2026-12-16 by the owner: a third fault test, with a dialog
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [002: Test foundation and CI](002-test-foundation.md), [003: API property tests](003-api-property-tests.md), [004: Live mode](004-live-mode.md)
 
 ## Goal
@@ -92,8 +92,9 @@ The application has no fault that makes the page unsafe, and must not have one. 
 | --- | --- |
 | The user message with the event handler | `not-plain-text` for the user message, and `script-executed` |
 | The price question with `html-answer` | `not-plain-text` for the bot message, and `script-executed` |
+| A user message with an event handler that opens a dialog and leaves the title alone | `not-plain-text` for the user message, and `script-executed` |
 
-A script tag inserted as HTML does not run in any browser, so the script tag case gives `not-plain-text` only. Both fault tests run in all three browsers.
+A script tag inserted as HTML does not run in any browser, so the script tag case gives `not-plain-text` only. The first two fault tests change the title, so the third, with a dialog, is the one that shows the detector's dialog count can fail (owner, 2026-12-16, after task 4). All three fault tests run in all three browsers.
 
 ## The live script execution case
 
