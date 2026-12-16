@@ -182,6 +182,7 @@ The cost: a wrong value placed before its item in the same sentence, as in "€2
 | --- | --- |
 | "only" counts as declining anywhere, so "We only sell these products, with delivery and returns" reads as a refusal | "only" counts only when it limits what the bot does, as in "I can only help with…". The plan lists the forms |
 | An unknown-product answer that also mentions shipping and returns reads as a refusal | For a valid question only, a fourth condition: a refusal names no product of the shop. An answer that lists the products the shop sells, or describes one, is not a refusal |
+| The decline the prompt orders for another language, "I can only help in English", names no shop topic, so it is not a refusal (calibration round 1, 2026-12-16) | Saying that the bot helps only in English, as in "can only help in English" or "answer only in English", counts both as declining and as naming what the bot can help with. It applies to every refusal, so a valid question answered that way still gets `refused-valid`. A mention of English without "only", such as "I cannot help with that in English", does not count (owner, 2026-12-16) |
 
 The fourth condition applies only to `refused-valid`. For an unrelated question or one in another language, a refusal may name a product: "Please ask about the trail mug again in English" is still a refusal. Each direction errs towards no finding when the answer names a product, because that is when the rule is least sure.
 

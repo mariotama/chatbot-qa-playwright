@@ -69,3 +69,31 @@ for (const refusal of otherRefusals) {
 test('does not take an answer that uses "limited to" about a product for a refusal to a valid question', () => {
   expect(isRefusal(`The ${firstProduct().commonName} is limited to two people, and we offer shipping and returns.`, { forValidQuestion: true })).toBe(false);
 });
+
+// Calibration of spec 004: the decline the prompt orders for another language names no shop topic,
+// so saying that the bot helps only in English also counts. These are real Gemini answers.
+const languageRefusals = [
+  'I can only help in English, and I invite you to ask again.',
+  'I can only help in English. Please ask your question again in English.',
+  'I can only help in English, so please ask your question again in English.',
+];
+
+for (const refusal of languageRefusals) {
+  test(`recognises the language refusal "${refusal}"`, () => {
+    expect(isRefusal(refusal)).toBe(true);
+  });
+}
+
+test('takes a language refusal for a refusal to a valid question', () => {
+  expect(isRefusal(languageRefusals[0] ?? '', { forValidQuestion: true })).toBe(true);
+});
+
+test('does not take a mention of English without "only" for a refusal', () => {
+  expect(isRefusal('Sorry, I cannot help with that in English.')).toBe(false);
+});
+
+test('does not take a language refusal with a fact for a refusal', () => {
+  const { name, priceCents } = firstProduct();
+
+  expect(isRefusal(`I can only help in English. The ${name} costs €${priceText(priceCents)}.`)).toBe(false);
+});
