@@ -99,7 +99,7 @@ Do not start the chatbot first: the command starts it in live mode on port 3100.
 | Variable | Default | Rule |
 | --- | --- | --- |
 | `LIVE_RUNS` | 5 | A whole number from 1 to 5. Any other value stops the run before it sends anything |
-| `LIVE_REQUESTS_PER_MINUTE` | 12 | The free tier allows about 15, so 12 leaves a margin |
+| `LIVE_REQUESTS_PER_MINUTE` | 12 | The free tier allows about 15, so 12 leaves a margin. Below about 3 a minute, a full run takes longer than the workflow's 75 minute limit |
 
 Each case, a question and a property, is judged over its runs as passed, failed or inconclusive. The rules are in [spec 004](docs/specs/004-live-mode.md). A case is inconclusive when quota or provider errors left too many runs without an answer: that says nothing about the model, so it does not fail the run. The questions with an inconclusive case are skipped tests, and the HTML report hides them from its default view: use its "Skipped" filter to see them.
 
@@ -119,7 +119,7 @@ The workflow "Live run" runs `npm run test:live` on GitHub. It runs only by hand
 
 - It fails when a case failed. Inconclusive cases alone do not fail it, and show a warning.
 - The run page shows the summary. The HTML report is kept as the `playwright-report` artifact for 14 days.
-- Before the upload, a step searches the report and the test results for the key. If it finds it, the job fails and nothing is uploaded.
+- Before the upload, `scripts/find-key-in-reports.ts` searches the report and the test results for the key, including the zip that the HTML report keeps inside `index.html`. If it finds the key, or cannot read a report, the job fails and nothing is uploaded.
 - It has a 75 minute limit, and only one live run happens at a time, because two would share the quota.
 - It is not a required check, so it never blocks a merge.
 

@@ -46,20 +46,9 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        # The key comes from the environment, never from the command text. grep exits with 0 when it
-        # finds the key and 1 when it does not; 2, a missing folder, also means no key was found.
-        run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "No key is set, so there is nothing to search for."
-            exit 0
-          fi
-          status=0
-          grep -rqsF -- "$GEMINI_API_KEY" playwright-report test-results || status=$?
-          if [ "$status" -eq 0 ]; then
-            echo "::error::The key appears in the report or the test results, so they are not uploaded."
-            exit 1
-          fi
-          echo "The key appears in no report."
+        # The key comes from the environment, never from the command text. The script also opens the
+        # zip that the HTML report embeds in index.html, which a plain grep cannot read.
+        run: node scripts/find-key-in-reports.ts playwright-report test-results
       # Uploaded only when the search passed, so a report that holds the key never becomes an artifact.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.key-search.outcome == 'success' }}

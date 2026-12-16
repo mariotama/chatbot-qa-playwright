@@ -30,6 +30,8 @@ export default defineConfig({
   // A retry spends quota and hides nothing: live results are rates.
   retries: 0,
   globalTimeout,
+  // runs.json already holds every run, so a trace adds only another zip to search for the key.
+  use: { ...base.use, trace: 'off' },
   reporter: [['list'], ['html', { open: 'never' }], ['./tests/support/repeated-reporter.ts']],
   webServer: {
     ...baseServer,
