@@ -8,12 +8,12 @@ Feature 001 is done and reviewed by the owner, and every manual check, AC1 to AC
 
 Feature 003 (API property tests) is done and reviewed, and every check, AC1 to AC9, passed. The owner merged pull request #3 into `main` (4449433). Its `test` check passed in 1 min 29 s, with 108 tests on Linux.
 
-Spec 004 (live mode), plan 004 and its task list (12 tasks) are approved and committed on `feature/004-live-mode`. Tasks 1 to 11 are done and 272 tests pass. The calibration (task 10) is complete: one misread in round 1, fixed with the owner's approval, none in round 2 or in the full run with 5 runs per question. Every task was reviewed by the review session and its findings are fixed. Task 9 (the first requests with the key) spent 4 `generateContent` requests and 1 key check. The branch is pushed; no pull request is open.
+Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, passed. All 12 tasks are done, each reviewed by the review session, with its findings fixed. The owner merged pull request #4 into `main` (4ac2959): its `test` check passed in 1 min 59 s, with 272 tests on Linux (AC7). The calibration found one misread, fixed with the owner's approval, and the full run with 5 runs per question had none (AC10). The live workflow ran by hand on `main` (run 49799330042, AC9). The owner merged pull request #5 (c9b32e4), which adds the weekly live run, every Monday at 06:00 UTC with 5 runs; the workflow is active.
 
 ## Next step
 
-1. The owner decides on opening the small pull request of `feature/004-weekly-live-run`, which adds the weekly schedule. After its merge, feature 004 is complete; the next feature is 005 (spec 000 lists the order).
-2. The key exists and its limits are in Pending. Gemini 3.5 Flash Lite allows about 15 requests a minute and 500 a day.
+1. Spec 005 (UI tests: user flows in three browsers, and the live script execution case), written for the owner's approval, as spec 000 lists.
+2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -245,3 +245,5 @@ Dates show when each decision was recorded.
 - The review session approved task 11, and the owner confirmed the pull request. Opened pull request #4. Its `test` check passed in 1 min 59 s, with 272 tests on Linux (AC7, run 49797351404).
 - The owner merged pull request #4 (4ac2959) and created the GitHub Environment `live`, limited to `main`, with the key. Task 12 of 004: the live workflow ran by hand on `main` with 1 run per question (run 49799330042): every step passed in 4 minutes 6 seconds, and the summary shows the model, the date and the counts, 132 passed, 0 failed, 13 inconclusive (one 429 and three 502 from Gemini) (AC9). The key is in no log or report, and the only required check on `main` is `test`. Added the weekly schedule, every Monday at 06:00 UTC with 5 runs, on `feature/004-weekly-live-run`, and updated the README.
 - The review session approved task 12 and raised the provider error rate; the owner asked to record it as an idea for later, under "To be resolved in later specs". The owner confirmed the pull request of the weekly schedule.
+- The owner merged pull request #5 (c9b32e4). The live workflow is active on `main` with its weekly schedule. Feature 004 is closed.
+- End of session (2026-12-16): tasks 8 to 12 of 004 done and reviewed, the calibration complete, pull requests #4 and #5 merged. Next session starts with spec 005.
