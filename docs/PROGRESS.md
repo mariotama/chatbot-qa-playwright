@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Review of tasks 1 and 2 of 005 (first stop), then tasks 3 and 4. Spec, plan and task list were approved on 2026-12-16.
+1. Review of tasks 3 and 4 of 005 (second stop), and the owner's decision on a third fault test for dialogs. Then tasks 5 to 7.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -264,3 +264,4 @@ Dates show when each decision was recorded.
 - The owner approved the task list for 005. Committed it.
 - Tasks 1 and 2 of 005 done: the page object gains `allMessages` and `reload()`, `chat-network.ts` holds, fails or captures the page's chat request, and `flows.spec.ts` and `error-flows.spec.ts` cover every row of the spec's flow table in the three browsers (15 tests, 45 runs). Each deliberate break in the task list made its tests fail, and was undone: field not cleared after an answer, field not read-only while waiting, field cleared after an error, error not cleared on a new send. The network failure test ends in under a second, so `sendFromPage` does not wait for a response that never comes. `npm test`: 308 passed. First stop for review.
 - The review session approved tasks 1 and 2 of 005 with no findings. It also ran both flow files in the three browsers with `--repeat-each=5` and `CI=true`: 181 of 181 passed, no flaky test.
+- Tasks 3 and 4 of 005 done. Task 3: `not-plain-text` (tolerant) and `script-executed` (zero tolerance), the pure `checkPageRendering` and 9 check examples, each rule broken on purpose in isolation and seen to fail. Task 4: `installDetector`, `readSnapshot`, `makeUnsafe`, the page inputs and `ui/page-rendering.spec.ts`, 3 simulated cases and 2 fault tests in the three browsers. The `textContent` setter works in all three. One check of the task list could not hold: with no dialog count the fault tests still pass, because both fault cases of the spec change the title. The dialog path was checked by hand (see `docs/tasks/005.md`). `npm test`: 332 passed. Second stop for review.
