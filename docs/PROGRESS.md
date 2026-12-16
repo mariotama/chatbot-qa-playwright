@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Task 7 of 005: the first live trial of the page questions got only provider errors, so the owner decides whether to try again (3 requests). Then the third stop for review and the pull request, once the owner confirms it.
+1. Task 7 of 005: two live trials of the page questions got only provider errors, the second shown to be Gemini 503s. Try again later, with the owner's confirmation (3 requests). Then the third stop for review and the pull request, once the owner confirms it.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -271,3 +271,4 @@ Dates show when each decision was recorded.
 - Task 6 of 005 done: the live workflow installs Chromium only, and the README describes the UI tests and the page questions, with 44 questions and 220 requests per live run. The UI tests with `--repeat-each=5` and `CI=true`: 301 passed, no flaky test.
 - Task 7 of 005, first live trial: the 3 page questions, 1 run each, all got `502 PROVIDER_ERROR` in about 300 ms, so their cases are inconclusive and no real answer reached the page checks. The key search and the history scan (104 commits) found nothing. Task 7 is not ticked yet.
 - The review session pointed out that Playwright bundles a YAML parser, used in 004. `live.yml` parses, with the Chromium step and unchanged hashes; the note in `docs/tasks/005.md` is corrected.
+- Task 7 of 005, second live trial (owner's confirmation), with a temporary log of Gemini's HTTP status only, undone before the commit: all three requests got 503, an overload on Gemini's side, not a rejection of markup. The cases are inconclusive again. The key search of the new reports found nothing. This adds weight to the idea of recording Gemini's HTTP status for `PROVIDER_ERROR`, under "To be resolved in later specs".
