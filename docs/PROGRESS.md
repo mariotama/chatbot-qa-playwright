@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Plan 005, written for the review session and the owner's approval. Spec 005 was approved on 2026-12-16.
+1. The task list for 005 is written and waits for the review session and the owner's approval. Spec 005 and plan 005 were approved on 2026-12-16.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -55,7 +55,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 004 (2026-12-15)
 - [x] Approval of the task list for 004 (2026-12-15)
 - [x] Approval of spec 005, with its four open questions answered as proposed (2026-12-16)
-- [ ] Approval of plan 005
+- [x] Approval of plan 005 (2026-12-16)
+- [ ] Approval of the task list for 005, with stops after tasks 2, 4 and 7
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [ ] Install k6. Needed only for 007
@@ -256,3 +257,6 @@ Dates show when each decision was recorded.
 - Wrote spec 005 (UI tests) for review, on branch `feature/005-ui-tests`: the page flows of spec 001 in three browsers, two page checks for P6 (`not-plain-text`, tolerant, and `script-executed`, zero tolerance) with fault tests on a page made unsafe inside the test, and the live script execution case as a page group of the repeated suite, in Chromium. Four open questions for the owner. Sent to the review session ("Revisión (desktop)").
 - The review session sent 3 notes on spec 005 (2 medium, 1 low). Checked each against the spec and `app/client/chat-page.ts`, and all hold. Applied them: the check reads the detector at once only when no message contains an element, and otherwise waits until loading elements have loaded or failed, because an image's error handler runs later; `not-plain-text` compares a user message with the `message` in the request the page sent, because the page trims the typed text; and three behaviours the page already has (read-only field while waiting, error cleared on resend, **Send** disabled after an answer) become a change to the page table of 001.
 - The owner approved spec 005 with the four proposals. Recorded the decisions, set its status and added the notes to specs 001 and 004.
+- Wrote plan 005 for review: three network helpers and two page object members for the flows, a pure page check with check examples, a detector and an unsafe page added by init scripts, and the page group in the `repeated` project in Desktop Chrome, 44 questions and 220 requests per live run. No new dependency and no change to the application. Sent to the review session.
+- The review session sent 4 low notes on plan 005. Checked each, and all hold. Applied them: `sendFromPage` also settles on `requestfailed`, because `waitForResponse` waits until its time limit for an aborted request; `holdChatRequests` releases with `route.fallback()` so it keeps a fault header, and the retry uses `addFaultHeader` then `page.unroute`; the reporter's answer times leave out the page group, because they review the 15 second limit measured by the API client; and the README counts and the comment in `playwright.live.config.ts` are updated in tasks 5 and 6.
+- The owner approved plan 005. Committed it, and wrote the task list for review.
