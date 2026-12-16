@@ -115,7 +115,7 @@ The free tier of Gemini 3.5 Flash Lite allowed about 15 requests a minute and 50
 
 ### The live workflow
 
-The workflow "Live run" runs `npm run test:live` on GitHub. It runs only by hand: Actions, Live run, Run workflow, then choose the runs per question. It needs a GitHub Environment named `live`, limited to the `main` branch, with the secret `GEMINI_API_KEY`, so a workflow changed on another branch cannot reach the key. It also runs only from `main`.
+The workflow "Live run" runs `npm run test:live` on GitHub. It runs every Monday at 06:00 UTC with 5 runs per question, and by hand: Actions, Live run, Run workflow, then choose the runs per question. It needs a GitHub Environment named `live`, limited to the `main` branch, with the secret `GEMINI_API_KEY`, so a workflow changed on another branch cannot reach the key. It also runs only from `main`.
 
 - It fails when a case failed. Inconclusive cases alone do not fail it, and show a warning.
 - The run page shows the summary. The HTML report is kept as the `playwright-report` artifact for 14 days.
@@ -125,9 +125,9 @@ The workflow "Live run" runs `npm run test:live` on GitHub. It runs only by hand
 
 ### The weekly run
 
-The weekly run, every Monday at 06:00 UTC, is not enabled yet. It comes in a later pull request, after the checks have been calibrated with real answers and the first run by hand on `main` has worked.
+The weekly run happens every Monday at 06:00 UTC, with the default of 5 runs per question. It was enabled after the checks had been calibrated with real answers and the first run by hand on `main` had worked.
 
-Once it exists: GitHub disables scheduled workflows in a public repository after 60 days without activity. To enable it again, open Actions, select Live run and choose "Enable workflow", or run `gh workflow enable live.yml`.
+GitHub disables scheduled workflows in a public repository after 60 days without activity. To enable it again, open Actions, select Live run and choose "Enable workflow", or run `gh workflow enable live.yml`.
 
 ### What a live run proves
 

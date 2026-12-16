@@ -12,7 +12,7 @@ Spec 004 (live mode), plan 004 and its task list (12 tasks) are approved and com
 
 ## Next step
 
-1. The owner reviews and merges pull request #4 (<https://github.com/mariotama/chatbox-qa-playwright/pull/4>). Then task 12: the owner creates the GitHub Environment `live`, limited to `main`, with `GEMINI_API_KEY`; the live workflow runs by hand on `main` (AC9), and the weekly schedule follows in a small pull request.
+1. The owner decides on opening the small pull request of `feature/004-weekly-live-run`, which adds the weekly schedule. After its merge, feature 004 is complete; the next feature is 005 (spec 000 lists the order).
 2. The key exists and its limits are in Pending. Gemini 3.5 Flash Lite allows about 15 requests a minute and 500 a day.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -55,7 +55,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 004 (2026-12-15)
 - [x] Approval of the task list for 004 (2026-12-15)
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
-- [ ] Create a GitHub Environment for live runs, limited to `main`, with the key. Needed for AC9 of 004
+- [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
@@ -242,3 +242,4 @@ Dates show when each decision was recorded.
 - Review of the full run by the review session ("Revisión (desktop)"): task 10 approved, AC10 met, every classification agreed, including small talk as a model failure. One observation, checked: weekly runs can go red on real model failures. Small talk did not decline in 1 of 7 calibration runs, which gives about a 15 % chance of 2 or more failed runs of 5, so about 1 weekly run in 7 could fail on that case alone; timeouts, 3 of 287 runs, give about 4 % across the 41 questions. Seven runs are a small sample, so these figures are indicative. Such a red run is a real finding, the bot not following its prompt, and principle 7 rules out lowering the threshold. A stronger prompt for small talk would be a spec change with its own calibration round, not part of 004.
 - Task 11 of 004 done: the secret scan of the full history from 002, 85 commits, found no secret file, no key pattern in any diff or commit message, and no personal email address. typecheck and lint pass (AC11). The branch is pushed. Stop for review before the pull request.
 - The review session approved task 11, and the owner confirmed the pull request. Opened pull request #4. Its `test` check passed in 1 min 59 s, with 272 tests on Linux (AC7, run 49797351404).
+- The owner merged pull request #4 (4ac2959) and created the GitHub Environment `live`, limited to `main`, with the key. Task 12 of 004: the live workflow ran by hand on `main` with 1 run per question (run 49799330042): every step passed in 4 minutes 6 seconds, and the summary shows the model, the date and the counts, 132 passed, 0 failed, 13 inconclusive (one 429 and three 502 from Gemini) (AC9). The key is in no log or report, and the only required check on `main` is `test`. Added the weekly schedule, every Monday at 06:00 UTC with 5 runs, on `feature/004-weekly-live-run`, and updated the README.
