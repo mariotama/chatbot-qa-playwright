@@ -24,6 +24,10 @@ export function checkGrounding(reply: string, asks: readonly ExpectedFact[]): Fi
       findings.push({ reason: 'invented-value', detail: `"${value.text}" belongs to no item in shop.json` });
       continue;
     }
+    // A sentence that does not say which item a value is for cannot misattribute it (spec 004).
+    if (value.ambiguous) {
+      continue;
+    }
     const { item } = value;
     if (item) {
       if (!owners.some((owner) => sameItem(owner, item))) {

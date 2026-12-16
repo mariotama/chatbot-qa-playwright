@@ -18,7 +18,7 @@ Non-negotiable principles. Every spec, plan and change must comply with them. Ch
 ## Test design
 
 8. **Independent tests.** Any test can run alone, in any order and in parallel. No test relies on state left by another.
-9. **No fixed sleeps.** No `waitForTimeout` or equivalent. Wait for a condition, using web-first assertions.
+9. **No fixed sleeps.** No `waitForTimeout` or equivalent. Wait for a condition, using web-first assertions. The only exception is one pacing helper for live runs (spec 004), which waits for a provider's rate limit, never for the application.
 10. **Page Object Model.** UI tests reach the page only through page objects.
 11. **Accessible selectors.** Locate by role or label first, then by test id. No CSS or XPath selectors tied to structure or style.
 12. **Retries do not hide problems.** A test that passes only on retry is reported as flaky and investigated.

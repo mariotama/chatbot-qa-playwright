@@ -10,6 +10,8 @@ export interface ProviderRequest {
 
 export interface ChatProvider {
   readonly mode: ChatMode;
+  /** The model that answers, for providers that have one. */
+  readonly model?: string;
 
   /**
    * The result is untyped on purpose: whoever calls a provider must check what it returns.
@@ -22,7 +24,7 @@ export interface ChatProvider {
 
 /** A mistake in the test that sent the request, not a failure of the provider. */
 export class FaultRequestError extends Error {
-  readonly code: Extract<ErrorCode, 'UNKNOWN_FAULT' | 'FAULT_NOT_APPLICABLE'>;
+  readonly code: Extract<ErrorCode, 'UNKNOWN_FAULT' | 'FAULT_NOT_APPLICABLE' | 'FAULTS_NOT_AVAILABLE'>;
 
   constructor(code: FaultRequestError['code']) {
     super(code);
@@ -36,5 +38,21 @@ export class ProviderFailureError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = 'ProviderFailureError';
+  }
+}
+
+/** The provider refused the request because its quota is used up. */
+export class ProviderQuotaError extends ProviderFailureError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ProviderQuotaError';
+  }
+}
+
+/** The provider blocked the message or its answer with its own filter. */
+export class ProviderBlockedError extends ProviderFailureError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ProviderBlockedError';
   }
 }

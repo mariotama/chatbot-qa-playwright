@@ -12,6 +12,8 @@ export interface ChatResponse {
 export interface HealthResponse {
   status: 'ok';
   mode: ChatMode;
+  /** Sent in live mode only, so that a report names the model the server really used. */
+  model?: string;
 }
 
 export type ErrorCode =
@@ -24,9 +26,12 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'UNKNOWN_FAULT'
   | 'FAULT_NOT_APPLICABLE'
+  | 'FAULTS_NOT_AVAILABLE'
   | 'INVALID_PROVIDER_ANSWER'
   | 'PROVIDER_ERROR'
   | 'PROVIDER_TIMEOUT'
+  | 'PROVIDER_QUOTA'
+  | 'PROVIDER_BLOCKED'
   | 'INTERNAL_ERROR';
 
 export interface ErrorResponse {

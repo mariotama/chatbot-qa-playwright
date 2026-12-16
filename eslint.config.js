@@ -69,4 +69,28 @@ export default defineConfig(
       'playwright/missing-playwright-await': ['error', { includePageLocatorMethods: true }],
     },
   },
+  {
+    // The one exception to principle 9: the pacing helper waits for a provider's rate limit, never
+    // for the application (spec 004). A flat configuration keeps one entry per rule and file, so
+    // this entry repeats the other bans.
+    files: ['tests/support/pacing.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'node:timers', message: 'No fixed sleeps in tests (principle 9).' },
+            { name: 'timers', message: 'No fixed sleeps in tests (principle 9).' },
+            { name: 'timers/promises', message: 'Use node:timers/promises, the one import allowed here.' },
+          ],
+          patterns: [
+            {
+              regex: '(^|/)app(/(?!shared/|data/)|$)',
+              message: 'Tests may import only app/shared and app/data, so they treat the application as a black box.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

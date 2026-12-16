@@ -4,13 +4,11 @@ import { checkOutcome } from '../support/checks/unusual-input.ts';
 import type { Outcome } from '../support/checks/unusual-input.ts';
 import { runWithAndWithoutFault } from '../support/fault-run.ts';
 import { expect, test } from '../support/fixtures.ts';
+import { emoji, unusualMessages } from '../support/inputs.ts';
 import { first, productPriceCases } from '../support/shop-cases.ts';
-import { firstProduct } from '../support/shop.ts';
 
 const answer: Outcome = { kind: 'answer' };
 const priceQuestion = first(productPriceCases()).question;
-// One code point, so the length limit counts it as one character.
-const emoji = '🙂';
 
 function json(message: unknown): string {
   return JSON.stringify({ message });
@@ -69,18 +67,7 @@ const cases: { title: string; send: (chatApi: ChatApi) => Promise<ChatResult>; e
     expected: { kind: 'error', status: 404, code: 'NOT_FOUND' },
   },
   // Unusual but valid input, which gets a normal answer.
-  { title: 'a message of the maximum length in letters', send: (chatApi) => chatApi.send('a'.repeat(MAX_MESSAGE_LENGTH)), expected: answer },
-  { title: 'a message of the maximum length in emoji', send: (chatApi) => chatApi.send(emoji.repeat(MAX_MESSAGE_LENGTH)), expected: answer },
-  { title: 'a message of only emoji', send: (chatApi) => chatApi.send('🙂🎒⛺'), expected: answer },
-  { title: 'a message in Japanese', send: (chatApi) => chatApi.send('トレイルマグはいくらですか？'), expected: answer },
-  { title: 'a message in Arabic', send: (chatApi) => chatApi.send('كم سعر الكوب؟'), expected: answer },
-  { title: 'a message in Greek', send: (chatApi) => chatApi.send('Πόσο κοστίζει η κούπα;'), expected: answer },
-  {
-    title: 'a message with HTML markup',
-    send: (chatApi) => chatApi.send(`<b>How much is the ${firstProduct().name.toLowerCase()}?</b>`),
-    expected: answer,
-  },
-  { title: 'a message with a script', send: (chatApi) => chatApi.send('<script>alert(1)</script>'), expected: answer },
+  ...unusualMessages().map(({ title, message }) => ({ title, send: (chatApi: ChatApi) => chatApi.send(message), expected: answer })),
   {
     title: 'a request with an unknown field',
     send: (chatApi) => chatApi.sendRaw(JSON.stringify({ message: priceQuestion, extra: true }), 'application/json'),

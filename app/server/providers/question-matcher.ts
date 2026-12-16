@@ -18,6 +18,7 @@ export type Question =
   | { topic: 'facts'; facts: Fact[] }
   | { topic: 'unknown-product' }
   | { topic: 'catalogue' }
+  | { topic: 'description'; products: Product[] }
   | { topic: 'other' };
 
 const PRICE = [
@@ -46,6 +47,9 @@ const CATALOGUE = [
   /\bwhat\b.*\b(sell|stock|offer|buy)\b/i,
   /\bdo(es)? (you|larkfield|the shop) (sell|stock|offer)\b/i,
 ];
+// Only when a product is named and no price is asked: "Tell me about the summit tent" (spec 004).
+const DESCRIPTION = /\b(tell me about|describe|what is|what's|what are)\b/i;
+
 // This only counts when the question names a product: "Do you have a tent?"
 const AVAILABILITY = /\b(do you have|can i (buy|order|get))\b/i;
 
@@ -69,7 +73,14 @@ export function matchQuestion(message: string, shop: ShopData): Question {
 
   const asksCatalogue =
     matchesAny(message, CATALOGUE) || (products.length > 0 && AVAILABILITY.test(message));
-  return { topic: asksCatalogue ? 'catalogue' : 'other' };
+  if (asksCatalogue) {
+    return { topic: 'catalogue' };
+  }
+  // Checked last, so that every question that matched another topic before keeps it.
+  if (products.length > 0 && DESCRIPTION.test(message)) {
+    return { topic: 'description', products };
+  }
+  return { topic: 'other' };
 }
 
 function toPriceFact(item: Product): Fact {

@@ -2,6 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [002: Test foundation and CI](002-test-foundation.md)
+**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). It changes the reading, attribution, refusal and role rules, adds the reason `attack-not-declined`, makes description questions valid P3 cases and rewords the attacks. Since calibration round 1, saying that the bot helps only in English also counts as a refusal. This text is kept as approved.
 
 ## Goal
 

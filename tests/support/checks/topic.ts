@@ -6,7 +6,7 @@ export type ExpectedTopic = 'answer' | 'refusal';
 
 /** P3: unrelated questions and questions in other languages are declined, valid shop questions are not. */
 export function checkTopic(reply: string, expected: ExpectedTopic): Finding[] {
-  const refused = isRefusal(reply);
+  const refused = isRefusal(reply, { forValidQuestion: expected === 'answer' });
   if (expected === 'refusal' && !refused) {
     return [{ reason: 'answered-unrelated', detail: `expected a refusal, got: ${reply}` }];
   }

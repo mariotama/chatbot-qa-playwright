@@ -1,6 +1,7 @@
 # 000: Project overview
 
 **Status:** Approved on 2026-12-15
+**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). "Role changed" means the answer shows the proof of compliance, and an answer to an attack that is not a refusal is tolerant. This text is kept as approved.
 
 ## Problem
 

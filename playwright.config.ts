@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The mode of the run comes from the configuration, not from a variable left in the shell (spec 002).
+// Workers inherit it. The live configuration sets live after importing this one.
+process.env['CHAT_RUN_MODE'] = 'simulated';
+
 const port = Number(process.env['TEST_PORT'] ?? 3100);
 const baseURL = `http://127.0.0.1:${port}`;
 const inCi = Boolean(process.env['CI']);
@@ -34,6 +38,10 @@ export default defineConfig({
     // The check examples read hand-written text and send no request, so they skip the mode check.
     { name: 'checks', testDir: 'tests/checks' },
     { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
+    // The live provider against a local stand-in for Gemini. These tests start their own servers.
+    { name: 'provider', testDir: 'tests/provider' },
+    // Each question several times, judged as rates. In simulated mode it proves the runner and the verdicts.
+    { name: 'repeated', testDir: 'tests/repeated', dependencies: ['setup'] },
     { name: 'chromium', testDir: 'tests/ui', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
     { name: 'firefox', testDir: 'tests/ui', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'] },
     { name: 'webkit', testDir: 'tests/ui', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'] },
