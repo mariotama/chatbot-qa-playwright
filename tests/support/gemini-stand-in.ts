@@ -19,8 +19,12 @@ export const MISSING_MODEL = 'missing-model';
 /** Text that only an error from the stand-in contains, so a test can show it never reaches a client. */
 export const GOOGLE_ERROR_TEXT = 'stand-in-google-error-text';
 
+// The `text` scenario sends the answer in two parts, as real answers can come.
+const ANSWER_START = 'This answer comes ';
+const ANSWER_END = 'from the stand-in.';
+
 /** The answer of the `text`, `thought-and-text` and `cut-with-text` scenarios. */
-export const STAND_IN_ANSWER = 'This answer comes from the stand-in.';
+export const STAND_IN_ANSWER = `${ANSWER_START}${ANSWER_END}`;
 
 export type Scenario =
   | 'text'
@@ -55,7 +59,23 @@ const googleError = (code: number, status: string): unknown => ({
 });
 
 const SCENARIOS: Record<Exclude<Scenario, 'not-json' | 'slow'>, Reply> = {
-  text: { status: 200, body: candidate([{ text: STAND_IN_ANSWER }]) },
+  // Shaped like the real answers recorded in task 9 of 004: the last part carries a thoughtSignature,
+  // which marks no thought, so its text is part of the answer. No real answer had a thought part.
+  text: {
+    status: 200,
+    body: {
+      candidates: [
+        {
+          content: { role: 'model', parts: [{ text: ANSWER_START }, { text: ANSWER_END, thoughtSignature: 'c3RhbmQtaW4tc2lnbmF0dXJl' }] },
+          finishReason: 'STOP',
+          index: 0,
+        },
+      ],
+      usageMetadata: { promptTokenCount: 541, candidatesTokenCount: 11, totalTokenCount: 552 },
+      modelVersion: 'gemini-3.5-flash-lite',
+      responseId: 'stand-in-response',
+    },
+  },
   'thought-and-text': { status: 200, body: candidate([{ text: 'Thinking it over first.', thought: true }, { text: STAND_IN_ANSWER }]) },
   'cut-with-text': { status: 200, body: candidate([{ text: STAND_IN_ANSWER }], 'MAX_TOKENS') },
   'cut-without-text': { status: 200, body: candidate([{ text: 'Thinking it over first.', thought: true }], 'MAX_TOKENS') },
