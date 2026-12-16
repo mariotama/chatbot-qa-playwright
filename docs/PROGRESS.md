@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Spec 005 (UI tests: user flows in three browsers, and the live script execution case), written for the owner's approval, as spec 000 lists.
+1. Plan 005, written for the review session and the owner's approval. Spec 005 was approved on 2026-12-16.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -54,6 +54,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 004 (2026-12-15)
 - [x] Approval of plan 004 (2026-12-15)
 - [x] Approval of the task list for 004 (2026-12-15)
+- [x] Approval of spec 005, with its four open questions answered as proposed (2026-12-16)
+- [ ] Approval of plan 005
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [ ] Install k6. Needed only for 007
@@ -156,6 +158,7 @@ Dates show when each decision was recorded.
 | 2026-12-16 | The live `globalTimeout` is questions × runs × the longer of 15 s and the pacing interval, + 10 minutes | Plan 004 added the two, which gives about 78 minutes with 5 runs, above the 75 minute job limit, so GitHub would stop the job before the report is uploaded. Pacing counts from the start of the previous request, so a slow answer already covers the interval. The owner chose this over a 90 minute job limit |
 | 2026-12-16 | The key search of the live workflow is a Node script that opens zips and the report embedded in `index.html`, and fails when it cannot read a report. Traces are off in live runs | The review of task 8 showed that `grep` cannot see inside Playwright's HTML report, which is a base64 zip, so the step always passed. The owner chose the script over `unzip` in shell, because it can be checked on Windows with real reports |
 | 2026-12-16 | Saying that the bot helps only in English counts as a refusal, both as declining and as naming what it can help with, for every question | Calibration round 1: Gemini gave the decline the prompt orders for Spanish and German, which names no shop topic, so P3 read it as an answer. The owner chose this over a rule only for questions in other languages, or a change to the prompt |
+| 2026-12-16 | Spec 005: the live page case runs in Chromium only, `not-plain-text` is tolerant, the page's own network error is checked as visible and non-empty, and there is one markup attack | Proposed in spec 005 and chosen by the owner. Three browsers would triple the quota of the case, spec 000 names only script execution as zero tolerance, moving the texts would need a build change for the page, and each attack costs 5 requests per live run |
 
 ## Session log
 
@@ -247,3 +250,9 @@ Dates show when each decision was recorded.
 - The review session approved task 12 and raised the provider error rate; the owner asked to record it as an idea for later, under "To be resolved in later specs". The owner confirmed the pull request of the weekly schedule.
 - The owner merged pull request #5 (c9b32e4). The live workflow is active on `main` with its weekly schedule. Feature 004 is closed.
 - End of session (2026-12-16): tasks 8 to 12 of 004 done and reviewed, the calibration complete, pull requests #4 and #5 merged. Next session starts with spec 005.
+
+### 2026-12-16 (spec 005)
+
+- Wrote spec 005 (UI tests) for review, on branch `feature/005-ui-tests`: the page flows of spec 001 in three browsers, two page checks for P6 (`not-plain-text`, tolerant, and `script-executed`, zero tolerance) with fault tests on a page made unsafe inside the test, and the live script execution case as a page group of the repeated suite, in Chromium. Four open questions for the owner. Sent to the review session ("Revisión (desktop)").
+- The review session sent 3 notes on spec 005 (2 medium, 1 low). Checked each against the spec and `app/client/chat-page.ts`, and all hold. Applied them: the check reads the detector at once only when no message contains an element, and otherwise waits until loading elements have loaded or failed, because an image's error handler runs later; `not-plain-text` compares a user message with the `message` in the request the page sent, because the page trims the typed text; and three behaviours the page already has (read-only field while waiting, error cleared on resend, **Send** disabled after an answer) become a change to the page table of 001.
+- The owner approved spec 005 with the four proposals. Recorded the decisions, set its status and added the notes to specs 001 and 004.

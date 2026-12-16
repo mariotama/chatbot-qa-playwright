@@ -2,6 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [002: Test foundation and CI](002-test-foundation.md), [003: API property tests](003-api-property-tests.md)
+**Changed by:** [005: UI tests](005-ui-tests.md#changes-to-earlier-specs). The repeated suite gains a group of questions sent through the page, in Chromium, and the live workflow installs Chromium. This text is kept as approved.
 
 ## Goal
 
