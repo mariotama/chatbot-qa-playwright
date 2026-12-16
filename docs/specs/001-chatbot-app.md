@@ -2,6 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md)
+**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). Live mode exists: `CHAT_PROVIDER=live` starts the server with Gemini, so the start refusal in "Live mode does not exist until 004" and in AC9 applies only to unknown values. It also adds answers about a product's description, the codes `PROVIDER_BLOCKED`, `PROVIDER_QUOTA` and `FAULTS_NOT_AVAILABLE`, the prompt's unknown-product rule, and a `changed-role` fault that follows the attack's instruction. This text is kept as approved.
 
 ## Goal
 
