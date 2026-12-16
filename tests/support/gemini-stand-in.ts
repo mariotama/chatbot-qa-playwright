@@ -13,7 +13,10 @@ export interface GeminiStandIn {
   close(): Promise<void>;
 }
 
+// The real API answered 400 to an invalid key in task 9 of 004.
 export const REJECTED_KEY = 'rejected-key';
+// The docs list 401 for a bad key, so that answer is covered too.
+export const UNAUTHENTICATED_KEY = 'unauthenticated-key';
 export const MISSING_MODEL = 'missing-model';
 
 /** Text that only an error from the stand-in contains, so a test can show it never reaches a client. */
@@ -125,6 +128,8 @@ async function handle(request: IncomingMessage, response: ServerResponse, countG
   const model = /^\/v1beta\/models\/([^/:]+)$/.exec(url.pathname)?.[1];
   if (request.method === 'GET' && model !== undefined) {
     if (key === REJECTED_KEY) {
+      send(response, { status: 400, body: googleError(400, 'INVALID_ARGUMENT') });
+    } else if (key === UNAUTHENTICATED_KEY) {
       send(response, { status: 401, body: googleError(401, 'UNAUTHENTICATED') });
     } else if (decodeURIComponent(model) === MISSING_MODEL) {
       send(response, { status: 404, body: googleError(404, 'NOT_FOUND') });

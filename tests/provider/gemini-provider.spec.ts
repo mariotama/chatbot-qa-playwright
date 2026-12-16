@@ -3,7 +3,14 @@ import { readReply } from '../support/chat-api.ts';
 import type { ChatApi } from '../support/chat-api.ts';
 import type { ChatResult } from '../support/chat-api.ts';
 import { checkOutcome } from '../support/checks/unusual-input.ts';
-import { GOOGLE_ERROR_TEXT, MISSING_MODEL, REJECTED_KEY, STAND_IN_ANSWER, scenarioMessage } from '../support/gemini-stand-in.ts';
+import {
+  GOOGLE_ERROR_TEXT,
+  MISSING_MODEL,
+  REJECTED_KEY,
+  STAND_IN_ANSWER,
+  UNAUTHENTICATED_KEY,
+  scenarioMessage,
+} from '../support/gemini-stand-in.ts';
 import type { Scenario } from '../support/gemini-stand-in.ts';
 import { PLACEHOLDER_KEY, STAND_IN_MODEL, liveEnv } from '../support/live-server.ts';
 import { expect, test } from '../support/provider-fixtures.ts';
@@ -113,6 +120,11 @@ const refusals: { behaviour: string; overrides: (standInUrl: string) => Record<s
     message: 'Gemini rejected the key or the request',
   },
   {
+    behaviour: 'with a key that Gemini answers as unauthenticated',
+    overrides: (url) => ({ GEMINI_API_URL: url, GEMINI_API_KEY: UNAUTHENTICATED_KEY }),
+    message: 'Gemini rejected the key or the request',
+  },
+  {
     behaviour: 'with a model that Gemini does not know',
     overrides: (url) => ({ GEMINI_API_URL: url, GEMINI_MODEL: MISSING_MODEL }),
     message: 'Gemini does not know the model in GEMINI_MODEL',
@@ -127,6 +139,7 @@ for (const { behaviour, overrides, message } of refusals) {
     expect(output).toContain(message);
     expect(output).not.toContain(PLACEHOLDER_KEY);
     expect(output).not.toContain(REJECTED_KEY);
+    expect(output).not.toContain(UNAUTHENTICATED_KEY);
   });
 }
 
