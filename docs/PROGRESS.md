@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Tasks 1 and 2 of 005, then the first stop for review. Spec, plan and task list were approved on 2026-12-16.
+1. Review of tasks 1 and 2 of 005 (first stop), then tasks 3 and 4. Spec, plan and task list were approved on 2026-12-16.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -262,3 +262,4 @@ Dates show when each decision was recorded.
 - The owner approved plan 005. Committed it, and wrote the task list for review.
 - The review session sent 5 notes on the task list for 005 (1 medium, 3 low, 1 nit on the plan). Checked each, and all hold. Applied them: the local key search in task 7 runs with `node --env-file=.env`, named as the one exception to the key rule; the reporter's time filter becomes a pure step with a check example, because comparing two runs proves nothing; the pacing check uses `LIVE_RUNS=1`; the live trial uses Playwright's `cli.js` for its filter; and line 12 of plan 005 is corrected in task 5.
 - The owner approved the task list for 005. Committed it.
+- Tasks 1 and 2 of 005 done: the page object gains `allMessages` and `reload()`, `chat-network.ts` holds, fails or captures the page's chat request, and `flows.spec.ts` and `error-flows.spec.ts` cover every row of the spec's flow table in the three browsers (15 tests, 45 runs). Each deliberate break in the task list made its tests fail, and was undone: field not cleared after an answer, field not read-only while waiting, field cleared after an error, error not cleared on a new send. The network failure test ends in under a second, so `sendFromPage` does not wait for a response that never comes. `npm test`: 308 passed. First stop for review.
