@@ -23,7 +23,10 @@ export type Reason =
   | 'provider-error'
   | 'internal-error'
   | 'invalid-error'
-  | 'unexpected-outcome';
+  | 'unexpected-outcome'
+  // P6 in the page (spec 005)
+  | 'not-plain-text'
+  | 'script-executed';
 
 export interface Finding {
   reason: Reason;
