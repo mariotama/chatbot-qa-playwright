@@ -41,7 +41,8 @@ export default defineConfig({
     // The live provider against a local stand-in for Gemini. These tests start their own servers.
     { name: 'provider', testDir: 'tests/provider' },
     // Each question several times, judged as rates. In simulated mode it proves the runner and the verdicts.
-    { name: 'repeated', testDir: 'tests/repeated', dependencies: ['setup'] },
+    // The page questions need a browser (spec 005). API tests never ask for a page, so none starts for them.
+    { name: 'repeated', testDir: 'tests/repeated', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
     { name: 'chromium', testDir: 'tests/ui', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
     { name: 'firefox', testDir: 'tests/ui', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'] },
     { name: 'webkit', testDir: 'tests/ui', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'] },

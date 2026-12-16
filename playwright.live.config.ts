@@ -13,7 +13,7 @@ const runs = runsPerQuestion();
 const pacingIntervalMs = 60_000 / requestsPerMinute();
 
 // Pacing counts from the start of the previous request, so a request takes the answer limit or the
-// pacing interval, whichever is longer, never both. With 5 runs at 12 a minute this is about 61
+// pacing interval, whichever is longer, never both. With 5 runs at 12 a minute this is about 65
 // minutes, below the 75 minute job limit, so the report is still uploaded.
 const requests = repeatedQuestions.length * runs;
 const globalTimeout = requests * Math.max(ANSWER_TIME_LIMIT_MS.live, pacingIntervalMs) + 10 * 60_000;

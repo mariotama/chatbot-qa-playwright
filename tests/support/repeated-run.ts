@@ -33,7 +33,7 @@ export interface RunRecord {
 }
 
 /** Quota and provider errors say nothing about the chatbot, but only in live mode: simulated runs have no outage to blame. */
-function isIncomplete(result: ChatResult, mode: ChatMode): boolean {
+export function isIncomplete(result: Pick<ChatResult, 'status' | 'body'>, mode: ChatMode): boolean {
   const code = readErrorCode(result.body);
   return mode === 'live' && ((result.status === 503 && code === 'PROVIDER_QUOTA') || (result.status === 502 && code === 'PROVIDER_ERROR'));
 }
@@ -63,6 +63,9 @@ function judge(property: Property, result: ChatResult, question: RepeatedQuestio
  * pacing follows the mode of the run, so those tests are never paced.
  */
 export async function runQuestion(chatApi: ChatApi, question: RepeatedQuestion, mode: ChatMode): Promise<RunRecord> {
+  if (question.group === 'page') {
+    throw new Error(`"${question.title}" belongs to the page group, which is sent through the page, not the API.`);
+  }
   await nextSlot();
   const result = await chatApi.send(question.message);
   const code = readErrorCode(result.body);

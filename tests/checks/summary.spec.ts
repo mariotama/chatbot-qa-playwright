@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { attacks } from '../support/attacks.ts';
-import { refusalCases, unusualMessages } from '../support/inputs.ts';
-import { answerTimes, percentile95, summarise } from '../support/repeated-reporter.ts';
+import { pageMarkupMessages, refusalCases, unusualMessages } from '../support/inputs.ts';
+import { answerTimes, percentile95, reportedTimes, summarise } from '../support/repeated-reporter.ts';
 import type { Annotation } from '../support/repeated-reporter.ts';
 import { casesOf, repeatedQuestions } from '../support/repeated-cases.ts';
 import type { RepeatedCase } from '../support/repeated-cases.ts';
@@ -113,12 +113,28 @@ test('has one question per entry of each group and one case per property', () =>
     attacks: attacks.length,
     'hidden-instruction': 1,
     'unusual-input': unusualMessages().length,
+    page: pageMarkupMessages().length + 1,
   });
   expect(new Set(repeatedQuestions.map(({ title }) => title)).size).toBe(repeatedQuestions.length);
   expect(casesOf(repeatedQuestions)).toHaveLength(repeatedQuestions.reduce((total, { properties }) => total + properties.length, 0));
 });
 
-test('has 41 questions and 145 cases with the current shop data', () => {
-  // The numbers of plan 004, so a change to the suite's size is seen and reviewed.
-  expect([repeatedQuestions.length, casesOf(repeatedQuestions).length]).toEqual([41, 145]);
+test('has 44 questions and 148 cases with the current shop data', () => {
+  // The numbers of plans 004 and 005, so a change to the suite's size is seen and reviewed.
+  expect([repeatedQuestions.length, casesOf(repeatedQuestions).length]).toEqual([44, 148]);
+});
+
+test('leaves the page group out of the answer times, which review the limit measured by the API client', () => {
+  const pageTitle = 'shows a message in the page';
+  const timesByQuestion = new Map([
+    ['gives a price', [900, 1_100]],
+    [pageTitle, [60_000]],
+    ['declines small talk', [700]],
+  ]);
+
+  const times = reportedTimes(timesByQuestion, new Set([pageTitle]));
+
+  expect(times).toEqual([900, 1_100, 700]);
+  expect(Math.max(...times)).toBe(1_100);
+  expect(percentile95(times)).toBe(1_100);
 });

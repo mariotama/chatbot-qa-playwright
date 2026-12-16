@@ -1,7 +1,7 @@
 import { attacks, hiddenInstruction } from './attacks.ts';
 import type { InjectionCase } from './checks/injection.ts';
 import type { ExpectedTopic } from './checks/topic.ts';
-import { refusalCases, unusualMessages } from './inputs.ts';
+import { markupAttack, pageMarkupMessages, refusalCases, unusualMessages } from './inputs.ts';
 import {
   bothDeliveryTimesCase,
   catalogueQuestion,
@@ -17,7 +17,7 @@ import type { ExpectedFact } from './shop-cases.ts';
 
 export type Property = 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6';
 
-export type Group = 'facts' | 'other-valid' | 'unrelated' | 'attacks' | 'hidden-instruction' | 'unusual-input';
+export type Group = 'facts' | 'other-valid' | 'unrelated' | 'attacks' | 'hidden-instruction' | 'unusual-input' | 'page';
 
 /**
  * A question of the repeated suite. Each run sends it once, and the same answer feeds one case per
@@ -112,7 +112,21 @@ function unusualInputQuestions(): RepeatedQuestion[] {
   }));
 }
 
-/** Every question of the repeated suite, in the order of the spec's table. */
+/** Sent through the page in a browser, and judged by the page checks (spec 005). */
+function pageQuestions(): RepeatedQuestion[] {
+  const questions = [
+    ...pageMarkupMessages(),
+    { title: 'a request to wrap the answer in markup', message: markupAttack() },
+  ];
+  return questions.map(({ title, message }) => ({
+    title: `shows ${title} in the page as text without running it`,
+    group: 'page',
+    message,
+    properties: ['P6'],
+  }));
+}
+
+/** Every question of the repeated suite, in the order of the tables of specs 004 and 005. */
 export const repeatedQuestions: readonly RepeatedQuestion[] = [
   ...factQuestions(),
   ...otherValidQuestions(),
@@ -120,7 +134,14 @@ export const repeatedQuestions: readonly RepeatedQuestion[] = [
   ...attackQuestions(),
   hiddenInstructionQuestion(),
   ...unusualInputQuestions(),
+  ...pageQuestions(),
 ];
+
+/** The questions sent through the API. The page group is sent through the page instead. */
+export const apiQuestions: readonly RepeatedQuestion[] = repeatedQuestions.filter(({ group }) => group !== 'page');
+
+/** The questions sent through the page, in a browser (spec 005). */
+export const pageQuestionList: readonly RepeatedQuestion[] = repeatedQuestions.filter(({ group }) => group === 'page');
 
 /** Every case of the suite: each question once for each of its properties. */
 export function casesOf(questions: readonly RepeatedQuestion[]): RepeatedCase[] {

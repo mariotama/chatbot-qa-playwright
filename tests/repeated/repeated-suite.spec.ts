@@ -1,6 +1,6 @@
 import { expect, test } from '../support/fixtures.ts';
 import { runsPerQuestion } from '../support/live-settings.ts';
-import { repeatedQuestions } from '../support/repeated-cases.ts';
+import { apiQuestions } from '../support/repeated-cases.ts';
 import {
   inconclusiveReason,
   judgeQuestion,
@@ -16,7 +16,7 @@ import { runMode } from '../support/run-mode.ts';
 
 const runs = runsPerQuestion();
 
-for (const question of repeatedQuestions) {
+for (const question of apiQuestions) {
   test(question.title, async ({ chatApi }) => {
     test.setTimeout(questionTimeoutMs(runs));
 
