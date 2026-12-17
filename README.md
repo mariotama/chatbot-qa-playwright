@@ -17,7 +17,7 @@ The [results site](https://mariotama.github.io/chatbox-qa-playwright/) has a lan
 | Live | The live workflow on `main`, every Monday and by hand | How one Gemini model, with our prompt and settings, behaved on our cases during one run |
 | Simulated | The pull request workflow, after each push to `main` | That the application and the checks work. It says nothing about a real model |
 
-Simulated and live results are kept apart and never added together. Every test in a report carries its mode as a label, and each report's title and environment section name the mode, the date, the commit and the workflow run. The live report also names the model, the runs per question and the requests per minute.
+Simulated and live results are kept apart and never added together. Every test in a report carries its mode as a label, and each report's title names its mode, and for live also the model. Its environment section names the mode, the date, the commit and the workflow run, and for live also the model, the runs per question and the requests per minute.
 
 ### Reading a live report
 
