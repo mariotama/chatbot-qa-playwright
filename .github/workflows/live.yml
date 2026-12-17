@@ -38,7 +38,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The live suite is API only, so no browser is installed.
+      # The page questions run in Chromium only, to save quota and time (spec 005).
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:live
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

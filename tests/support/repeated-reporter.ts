@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs';
 import type { FullResult, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
 import { GEMINI_GENERATION_CONFIG, GEMINI_SAFETY_SETTINGS } from '../../app/shared/gemini-settings.ts';
 import { requestsPerMinute, runsPerQuestion } from './live-settings.ts';
-import { casesOf, repeatedQuestions } from './repeated-cases.ts';
+import { casesOf, pageQuestionList, repeatedQuestions } from './repeated-cases.ts';
 import type { Property, RepeatedCase } from './repeated-cases.ts';
 import { runMode } from './run-mode.ts';
 import type { Verdict } from './verdict.ts';
@@ -100,6 +100,17 @@ export function answerTimes(runsJson: unknown): number[] {
   });
 }
 
+/**
+ * The answer times the report summarises, from each question's times. The page group is left out:
+ * these times review the 15 second limit, which the API runs measure from the client, while a page
+ * run is measured by the browser (plan 005).
+ */
+export function reportedTimes(timesByQuestion: ReadonlyMap<string, readonly number[]>, pageTitles: ReadonlySet<string>): number[] {
+  return [...timesByQuestion].flatMap(([title, times]) => (pageTitles.has(title) ? [] : times));
+}
+
+const PAGE_TITLES: ReadonlySet<string> = new Set(pageQuestionList.map(({ title }) => title));
+
 function readTimes(result: TestResult): number[] {
   const body = result.attachments.find(({ name }) => name === 'runs.json')?.body;
   return body === undefined ? [] : answerTimes(JSON.parse(body.toString('utf8')));
@@ -156,7 +167,7 @@ export default class RepeatedReporter implements Reporter {
   }
 
   private format(summary: Summary, result: FullResult): string {
-    const times = [...this.times.values()].flat();
+    const times = reportedTimes(this.times, PAGE_TITLES);
     const slowest = times.length > 0 ? Math.max(...times) : undefined;
     const p95 = percentile95(times);
     const lines = [

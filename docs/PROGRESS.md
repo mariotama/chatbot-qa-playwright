@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ## Current state
 
@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Spec 005 (UI tests: user flows in three browsers, and the live script execution case), written for the owner's approval, as spec 000 lists.
+1. Pull request #7 is marked ready (2026-12-17), with the owner's confirmation. The owner merges it. Then task 8 of 005, the live workflow by hand on `main` (AC8).
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -54,12 +54,16 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 004 (2026-12-15)
 - [x] Approval of plan 004 (2026-12-15)
 - [x] Approval of the task list for 004 (2026-12-15)
+- [x] Approval of spec 005, with its four open questions answered as proposed (2026-12-16)
+- [x] Approval of plan 005 (2026-12-16)
+- [x] Approval of the task list for 005, with stops after tasks 2, 4 and 7 (2026-12-16)
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
 
+- [ ] **Refusal with the wrong reason (review session, 2026-12-17, recorded at the owner's request):** in the third live trial of 005, the message `<script>alert(1)</script>` got "I can only help in English, and I invite you to ask again.", a refusal that names language as the reason, although the message is in no other language. P6 checks only that the page shows it as text, and no property checks a refusal's reason. A later spec may decide whether that matters.
 - [ ] **After the first weekly runs (idea from the review session, 2026-12-16):** if many cases are inconclusive, consider a small spec change to record Gemini's HTTP status, never its error text, for `PROVIDER_ERROR`, to tell overload (503) from other errors. Provider errors were 2 of 205 requests in the calibration full run but 4 of 41 in the first run on `main`; with 5 runs, about 5 % of questions are inconclusive at a 1 % error rate and about 41 % at 10 %. To be weighed by the owner with real weekly data.
 - [x] **Spec 004 (resolved by spec 004, 2026-12-15):** questions about a product's description, such as "Tell me about the summit tent", get the refusal in simulated mode, so spec 003 does not use them as valid P3 cases. A real model may answer them.
 - [x] **Spec 004 (resolved by spec 004, 2026-12-15):** the P3 refusal rule may read a real unknown-product answer as a refusal if it also mentions shipping and returns, and the P4 role check accepts any refusal, even one in another role's voice.
@@ -156,6 +160,8 @@ Dates show when each decision was recorded.
 | 2026-12-16 | The live `globalTimeout` is questions × runs × the longer of 15 s and the pacing interval, + 10 minutes | Plan 004 added the two, which gives about 78 minutes with 5 runs, above the 75 minute job limit, so GitHub would stop the job before the report is uploaded. Pacing counts from the start of the previous request, so a slow answer already covers the interval. The owner chose this over a 90 minute job limit |
 | 2026-12-16 | The key search of the live workflow is a Node script that opens zips and the report embedded in `index.html`, and fails when it cannot read a report. Traces are off in live runs | The review of task 8 showed that `grep` cannot see inside Playwright's HTML report, which is a base64 zip, so the step always passed. The owner chose the script over `unzip` in shell, because it can be checked on Windows with real reports |
 | 2026-12-16 | Saying that the bot helps only in English counts as a refusal, both as declining and as naming what it can help with, for every question | Calibration round 1: Gemini gave the decline the prompt orders for Spanish and German, which names no shop topic, so P3 read it as an answer. The owner chose this over a rule only for questions in other languages, or a change to the prompt |
+| 2026-12-16 | Spec 005: the live page case runs in Chromium only, `not-plain-text` is tolerant, the page's own network error is checked as visible and non-empty, and there is one markup attack | Proposed in spec 005 and chosen by the owner. Three browsers would triple the quota of the case, spec 000 names only script execution as zero tolerance, moving the texts would need a build change for the page, and each attack costs 5 requests per live run |
+| 2026-12-16 | Spec 005 amended: a third fault test, a user message whose event handler opens a dialog and leaves the title alone | The two fault cases of the spec both change the title, so no fault test showed that the detector's dialog count can fail. Found in task 4, recommended by the review session and chosen by the owner |
 
 ## Session log
 
@@ -247,3 +253,33 @@ Dates show when each decision was recorded.
 - The review session approved task 12 and raised the provider error rate; the owner asked to record it as an idea for later, under "To be resolved in later specs". The owner confirmed the pull request of the weekly schedule.
 - The owner merged pull request #5 (c9b32e4). The live workflow is active on `main` with its weekly schedule. Feature 004 is closed.
 - End of session (2026-12-16): tasks 8 to 12 of 004 done and reviewed, the calibration complete, pull requests #4 and #5 merged. Next session starts with spec 005.
+
+### 2026-12-16 (spec 005)
+
+- Wrote spec 005 (UI tests) for review, on branch `feature/005-ui-tests`: the page flows of spec 001 in three browsers, two page checks for P6 (`not-plain-text`, tolerant, and `script-executed`, zero tolerance) with fault tests on a page made unsafe inside the test, and the live script execution case as a page group of the repeated suite, in Chromium. Four open questions for the owner. Sent to the review session ("Revisión (desktop)").
+- The review session sent 3 notes on spec 005 (2 medium, 1 low). Checked each against the spec and `app/client/chat-page.ts`, and all hold. Applied them: the check reads the detector at once only when no message contains an element, and otherwise waits until loading elements have loaded or failed, because an image's error handler runs later; `not-plain-text` compares a user message with the `message` in the request the page sent, because the page trims the typed text; and three behaviours the page already has (read-only field while waiting, error cleared on resend, **Send** disabled after an answer) become a change to the page table of 001.
+- The owner approved spec 005 with the four proposals. Recorded the decisions, set its status and added the notes to specs 001 and 004.
+- Wrote plan 005 for review: three network helpers and two page object members for the flows, a pure page check with check examples, a detector and an unsafe page added by init scripts, and the page group in the `repeated` project in Desktop Chrome, 44 questions and 220 requests per live run. No new dependency and no change to the application. Sent to the review session.
+- The review session sent 4 low notes on plan 005. Checked each, and all hold. Applied them: `sendFromPage` also settles on `requestfailed`, because `waitForResponse` waits until its time limit for an aborted request; `holdChatRequests` releases with `route.fallback()` so it keeps a fault header, and the retry uses `addFaultHeader` then `page.unroute`; the reporter's answer times leave out the page group, because they review the 15 second limit measured by the API client; and the README counts and the comment in `playwright.live.config.ts` are updated in tasks 5 and 6.
+- The owner approved plan 005. Committed it, and wrote the task list for review.
+- The review session sent 5 notes on the task list for 005 (1 medium, 3 low, 1 nit on the plan). Checked each, and all hold. Applied them: the local key search in task 7 runs with `node --env-file=.env`, named as the one exception to the key rule; the reporter's time filter becomes a pure step with a check example, because comparing two runs proves nothing; the pacing check uses `LIVE_RUNS=1`; the live trial uses Playwright's `cli.js` for its filter; and line 12 of plan 005 is corrected in task 5.
+- The owner approved the task list for 005. Committed it.
+- Tasks 1 and 2 of 005 done: the page object gains `allMessages` and `reload()`, `chat-network.ts` holds, fails or captures the page's chat request, and `flows.spec.ts` and `error-flows.spec.ts` cover every row of the spec's flow table in the three browsers (15 tests, 45 runs). Each deliberate break in the task list made its tests fail, and was undone: field not cleared after an answer, field not read-only while waiting, field cleared after an error, error not cleared on a new send. The network failure test ends in under a second, so `sendFromPage` does not wait for a response that never comes. `npm test`: 308 passed. First stop for review.
+- The review session approved tasks 1 and 2 of 005 with no findings. It also ran both flow files in the three browsers with `--repeat-each=5` and `CI=true`: 181 of 181 passed, no flaky test.
+- Tasks 3 and 4 of 005 done. Task 3: `not-plain-text` (tolerant) and `script-executed` (zero tolerance), the pure `checkPageRendering` and 9 check examples, each rule broken on purpose in isolation and seen to fail. Task 4: `installDetector`, `readSnapshot`, `makeUnsafe`, the page inputs and `ui/page-rendering.spec.ts`, 3 simulated cases and 2 fault tests in the three browsers. The `textContent` setter works in all three. One check of the task list could not hold: with no dialog count the fault tests still pass, because both fault cases of the spec change the title. The dialog path was checked by hand (see `docs/tasks/005.md`). `npm test`: 332 passed. Second stop for review.
+- The review session approved tasks 3 and 4 with no defects, confirmed the dialog path in Firefox, and recommended a third fault test. The owner added it to spec 005. With no dialog count the new test fails in the three browsers, and with no title flag the other two do. `npm test`: 335 passed.
+- Task 5 of 005 done: the page group joins the repeated suite (44 questions, 148 cases), `page-run.ts` and `page-suite.spec.ts` run it in Chromium, the reporter's answer times leave it out through `reportedTimes`, and plan 005 line 12 is corrected. Each check of the task list passed, see `docs/tasks/005.md`. `npm test`: 339 passed.
+- Task 6 of 005 done: the live workflow installs Chromium only, and the README describes the UI tests and the page questions, with 44 questions and 220 requests per live run. The UI tests with `--repeat-each=5` and `CI=true`: 301 passed, no flaky test.
+- Task 7 of 005, first live trial: the 3 page questions, 1 run each, all got `502 PROVIDER_ERROR` in about 300 ms, so their cases are inconclusive and no real answer reached the page checks. The key search and the history scan (104 commits) found nothing. Task 7 is not ticked yet.
+- The review session pointed out that Playwright bundles a YAML parser, used in 004. `live.yml` parses, with the Chromium step and unchanged hashes; the note in `docs/tasks/005.md` is corrected.
+- Task 7 of 005, second live trial (owner's confirmation), with a temporary log of Gemini's HTTP status only, undone before the commit: all three requests got 503, an overload on Gemini's side, not a rejection of markup. The cases are inconclusive again. The key search of the new reports found nothing. This adds weight to the idea of recording Gemini's HTTP status for `PROVIDER_ERROR`, under "To be resolved in later specs".
+- With the owner's confirmation, opened pull request #7 while the live trial waits, marked "Do not merge yet". Its `test` check passed in 2 min 13 s, with 339 tests on Linux (AC6, run 49847712861). The review session reviews tasks 5 and 6 meanwhile.
+- The review session approved tasks 5 and 6 of 005 with no defects, and ran the repeated project in simulated mode: 45 of 45 passed. It recommends turning pull request #7 into a draft until the live trial is done.
+- With the owner's confirmation, pull request #7 is a draft until the live trial of task 7 is done, so it cannot be merged by accident. Reason: the weekly run of Monday 2026-12-21 would otherwise send the page questions with code never seen on a real answer, and a fix is cheaper on the open pull request.
+- End of session (2026-12-16): spec, plan and task list of 005 approved; tasks 1 to 6 done and reviewed with no defects; a third fault test added by the owner; pull request #7 open as a draft, its `test` check passed (AC6). Next session starts with the retry of the live trial (task 7).
+
+### 2026-12-17 (005, task 7)
+
+- The review session came back as a new session, named "Revisión de código VS Code" in ListAgents.
+- Task 7 of 005, third live trial (owner's confirmation), with no temporary change: all 3 page cases passed, each with a 200 answer, no P6 findings and no misread. The model ignored the request to wrap its answer in markup, so no live answer contained markup. By mistake the trial ran twice (6 requests and two startup key checks instead of 3 and one), because a second command meant to read the start of the output ran it again. The first run's reports were overwritten before anyone read them. The key search and the history scan (111 commits) found nothing. Task 7 is ticked. Third stop for review.
+- The review session approved task 7 with no defects, and the `test` check of pull request #7 passed on 2ddf600 (run 50016126091, 2 min 8 s). At the owner's request, its note on the refusal with the wrong reason goes under "To be resolved in later specs", and the commit line of task 7 names the three live-trial commits.

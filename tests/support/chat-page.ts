@@ -7,6 +7,8 @@ export class ChatPage {
   readonly conversation: Locator;
   readonly userMessages: Locator;
   readonly botMessages: Locator;
+  /** Every user and bot message, in the order the conversation shows them. */
+  readonly allMessages: Locator;
   readonly loadingMessage: Locator;
   readonly errorMessage: Locator;
   private readonly page: Page;
@@ -19,12 +21,17 @@ export class ChatPage {
     // The page uses test ids only to tell user messages from bot messages.
     this.userMessages = page.getByTestId('user-message');
     this.botMessages = page.getByTestId('bot-message');
+    this.allMessages = page.getByTestId(/^(user|bot)-message$/);
     this.loadingMessage = page.getByRole('status');
     this.errorMessage = page.getByRole('alert');
   }
 
   async open(): Promise<void> {
     await this.page.goto('/');
+  }
+
+  async reload(): Promise<void> {
+    await this.page.reload();
   }
 
   async send(text: string): Promise<void> {

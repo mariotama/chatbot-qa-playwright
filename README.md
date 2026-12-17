@@ -56,13 +56,21 @@ On Windows PowerShell, use `npm.cmd` and `npx.cmd`.
 | --- | --- |
 | `npm test` | All tests in simulated mode: API, UI in Chromium, Firefox and WebKit, the check examples, the repeated suite and the live provider against a local stand-in for Gemini |
 | `npm run test:api` | API tests only |
-| `npm run test:ui` | UI tests only |
+| `npm run test:ui` | UI tests only, in Chromium, Firefox and WebKit |
 | `npm run test:checks` | The check examples: hand-written answers that test the rules that read facts and refusals, without the server |
-| `npm run test:repeated` | The repeated suite in simulated mode: each question several times, judged as rates. It proves the runner and the verdicts |
+| `npm run test:repeated` | The repeated suite in simulated mode: each question several times, judged as rates. It proves the runner and the verdicts. Its page questions run in Chromium |
 | `npm run test:live` | The repeated suite against Gemini. Needs the key and spends quota, see [Live mode](#live-mode) |
 | `npm run lint` | The linter, which also enforces the rules of the [constitution](docs/constitution.md) for tests |
 
 The tests report to the terminal and write an HTML report to `playwright-report/`. Open it with `npx playwright show-report`.
+
+### What the UI tests check
+
+The API tests check the content of answers. The UI tests check what only the page can get wrong, in three browsers ([spec 005](docs/specs/005-ui-tests.md)):
+
+- the flows: sending with **Send** or Enter, the loading state, the order of messages, and reloading;
+- the errors: a provider error, a timeout, a server that cannot be reached and a message that is too long each show an error, and the text stays in the field to try again;
+- markup in a message or an answer is shown as text and never runs. A detector watches for dialogs and changes of the page title, and a page made unsafe inside the test shows that these checks can fail.
 
 ## Live mode
 
@@ -94,7 +102,7 @@ In bash, `CHAT_PROVIDER=live npm run start:env`. When it starts, the server asks
 npm run test:live
 ```
 
-Do not start the chatbot first: the command starts it in live mode on port 3100. It runs each question of the repeated suite `LIVE_RUNS` times, one request at a time, at `LIVE_REQUESTS_PER_MINUTE`. The waiting between requests is not part of the measured answer times.
+Do not start the chatbot first: the command starts it in live mode on port 3100. It needs Chromium, because three of its questions go through the page, to see that real answers are shown as text and never run a script: `npx playwright install chromium` is enough. It runs each question of the repeated suite `LIVE_RUNS` times, one request at a time, at `LIVE_REQUESTS_PER_MINUTE`. The waiting between requests is not part of the measured answer times.
 
 | Variable | Default | Rule |
 | --- | --- | --- |
@@ -109,9 +117,9 @@ At the end, the run prints the counts of passed, failed and inconclusive cases, 
 
 The free tier of Gemini 3.5 Flash Lite allowed about 15 requests a minute and 500 a day when this was written. Check the current limits in Google AI Studio.
 
-- A full run, 41 questions with 5 runs, sends 205 requests. It takes about 17 minutes, and at most about an hour if every answer reaches the 15 second limit.
+- A full run, 44 questions with 5 runs, sends 220 requests. It takes about 18 minutes, and at most about 65 minutes if every answer reaches the 15 second limit.
 - Two full runs fit in a day. Trials by hand share the same quota.
-- `LIVE_RUNS=1` sends 41 requests, for a quick trial.
+- `LIVE_RUNS=1` sends 44 requests, for a quick trial.
 
 ### The live workflow
 
@@ -120,6 +128,7 @@ The workflow "Live run" runs `npm run test:live` on GitHub. It runs every Monday
 - It fails when a case failed. Inconclusive cases alone do not fail it, and show a warning.
 - The run page shows the summary. The HTML report is kept as the `playwright-report` artifact for 14 days.
 - Before the upload, `scripts/find-key-in-reports.ts` searches the report and the test results for the key, including the zip that the HTML report keeps inside `index.html`. If it finds the key, or cannot read a report, the job fails and nothing is uploaded.
+- It installs Chromium only, for the page questions.
 - It has a 75 minute limit, and only one live run happens at a time, because two would share the quota.
 - It is not a required check, so it never blocks a merge.
 
