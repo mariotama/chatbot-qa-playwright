@@ -10,10 +10,12 @@ Feature 003 (API property tests) is done and reviewed, and every check, AC1 to A
 
 Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, passed. All 12 tasks are done, each reviewed by the review session, with its findings fixed. The owner merged pull request #4 into `main` (4ac2959): its `test` check passed in 1 min 59 s, with 272 tests on Linux (AC7). The calibration found one misread, fixed with the owner's approval, and the full run with 5 runs per question had none (AC10). The live workflow ran by hand on `main` (run 49799330042, AC9). The owner merged pull request #5 (c9b32e4), which adds the weekly live run, every Monday at 06:00 UTC with 5 runs; the workflow is active.
 
+Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #7 into `main` (d7e1e54). Its `test` check passed in 2 min 22 s on the last commit. The third live trial of the page questions passed (AC7), and the live workflow ran by hand on `main` with the page questions (run 50018578525, AC8).
+
 ## Next step
 
-1. Pull request #7 is marked ready (2026-12-17), with the owner's confirmation. The owner merges it. Then task 8 of 005, the live workflow by hand on `main` (AC8).
-2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
+1. Spec 006 (reporting: Allure on GitHub Pages and the final README), for the owner's approval.
+2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -282,4 +284,5 @@ Dates show when each decision was recorded.
 
 - The review session came back as a new session, named "Revisión de código VS Code" in ListAgents.
 - Task 7 of 005, third live trial (owner's confirmation), with no temporary change: all 3 page cases passed, each with a 200 answer, no P6 findings and no misread. The model ignored the request to wrap its answer in markup, so no live answer contained markup. By mistake the trial ran twice (6 requests and two startup key checks instead of 3 and one), because a second command meant to read the start of the output ran it again. The first run's reports were overwritten before anyone read them. The key search and the history scan (111 commits) found nothing. Task 7 is ticked. Third stop for review.
-- The review session approved task 7 with no defects, and the `test` check of pull request #7 passed on 2ddf600 (run 50016126091, 2 min 8 s). At the owner's request, its note on the refusal with the wrong reason goes under "To be resolved in later specs", and the commit line of task 7 names the three live-trial commits.
+- The review session approved task 7 with no defects, and the `test` check of pull request #7 passed on 2ddf600 (run 50016126091, 2 min 8 s). At the owner's request, its note on the refusal with the wrong reason goes under "To be resolved in later specs", and the commit line of task 7 names the three live-trial commits. The `test` check passed on 755e0aa (run 50017735661), and pull request #7 was marked ready with the owner's confirmation. The owner merged it (d7e1e54).
+- Task 8 of 005 done: the live workflow ran by hand on `main` (run 50018578525, d7e1e54) with 1 run per question, 44 requests. Only Chromium was installed (Chrome for Testing, its headless shell and FFmpeg). The job took 4 min 13 s, well within 75 minutes. The steps before the tests took 32 s, so no new limit is needed. Cases: 148 passed, 0 failed, 0 inconclusive, in 44 questions, with no provider errors. The 3 page cases passed. Slowest answer 2868 ms, 95th percentile 1757 ms. The key search found nothing. Feature 005 is closed.
