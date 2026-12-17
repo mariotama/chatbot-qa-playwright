@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #7 into `main` (d7e1e54). Its `test` check passed in 2 min 22 s on the last commit. The third live trial of the page questions passed (AC7), and the live workflow ran by hand on `main` with the page questions (run 50018578525, AC8).
 
-Feature 006 (reporting) is done and reviewed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #9 into `main` (a7764f3). The site is published at <https://mariotama.github.io/chatbox-qa-playwright/>, with the simulated report from the merge and the live report from run 50047832402. The check that the publisher skips pull request runs is recorded on the closing pull request.
+Feature 006 (reporting) is done and reviewed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #9 into `main` (a7764f3). The site is published at <https://mariotama.github.io/chatbox-qa-playwright/>, first with the simulated report from that merge and the live report from run 50047832402. The check that the publisher skips pull request runs is recorded on the closing pull request.
 
 The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC11 passed. The owner merged pull request #11 into `main` (c0412d5). The public site no longer loads Google Analytics, each page has a Content-Security-Policy, and the browser check on the public site saw no request to another host.
 
