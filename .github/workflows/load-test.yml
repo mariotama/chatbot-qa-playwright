@@ -1,0 +1,42 @@
+name: Load test
+
+# The k6 load test of spec 007: 10 virtual users for 1 minute against the chat endpoint, in simulated
+# mode, on a server the command starts itself. It is not a required check, so it never blocks a merge,
+# and pull requests do not run it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time per branch. A newer push waits, so every push to main is measured.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+        with:
+          k6-version: 2.4.0
+      # Writes load-results/summary.json and a table to the job summary. A crossed threshold fails the job.
+      - run: npm run test:load
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: load-results
+          path: load-results/
+          retention-days: 90

@@ -6,7 +6,7 @@ An AI chatbot can say the same thing in different words each time, so tests that
 
 **Results:** <https://mariotama.github.io/chatbox-qa-playwright/>
 
-The framework is built in stages. Everything up to the published reports exists. The load test comes in a later feature. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
+The framework is built in stages. Every feature of the plan exists, the load test included. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
 
 ## The results
 
@@ -60,7 +60,7 @@ The API tests cover the content of answers. The UI tests cover what only the pag
 
 ### Requirements
 
-Node.js 26.15.0 or later. No API key is needed, except for [live mode](#live-mode). No Java and no other tool is needed for the reports.
+Node.js 26.15.0 or later. No API key is needed, except for [live mode](#live-mode). No Java and no other tool is needed for the reports. Only the [load test](#load-test) needs another program, k6.
 
 ### Install and start the chatbot
 
@@ -108,6 +108,7 @@ The tests start the application by themselves, so do not start it first. They us
 | `npm run test:checks` | The check examples: hand-written answers and data that test the rules without the server |
 | `npm run test:repeated` | The repeated suite in simulated mode: each question several times, judged as rates. It proves the runner and the verdicts. Its page questions run in Chromium |
 | `npm run test:live` | The repeated suite against Gemini. Needs the key and spends quota, see [Live mode](#live-mode) |
+| `npm run test:load` | The k6 load test against its own simulated server. Needs k6, see [Load test](#load-test) |
 | `npm run lint` | The linter, which also enforces the rules of the [constitution](docs/constitution.md) for tests |
 
 ### Live mode
@@ -191,6 +192,68 @@ The workflow "Publish report" runs after the pull request workflow and the live 
 
 Publishing needs GitHub Pages turned on, with "GitHub Actions" as its source, and the `github-pages` environment limited to `main`.
 
+## Load test
+
+A basic [k6](https://grafana.com/docs/k6/latest/) script measures the chat endpoint under load: 10 virtual users for 1 minute, each sending its next question as soon as the previous answer arrives ([spec 007](docs/specs/007-load-test.md)).
+
+It measures our Express application and the simulated provider on one machine. It says nothing about the AI model or Gemini, which it never calls, and nothing about other hardware. Without pauses between requests, 10 virtual users are a much heavier load than 10 people typing.
+
+### Install k6
+
+k6 is a separate program, not an npm package. The project uses version 2.4.0:
+
+| System | Command |
+| --- | --- |
+| Windows | `winget install --id GrafanaLabs.k6 --version 2.4.0 --exact` |
+| macOS | `brew install k6`, then check that `k6 version` prints 2.4.0 |
+| Linux | See [Install k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) |
+
+Open a new terminal afterwards, so the `PATH` includes it. `npm test` does not need k6.
+
+### Run it
+
+```bash
+npm run test:load
+```
+
+Do not start the chatbot first. The command:
+
+1. starts its own server in simulated mode on `127.0.0.1`, port 3200 (`LOAD_PORT` changes it), and stops if the port is in use;
+2. checks that the server reports simulated mode;
+3. runs k6 against it, and only against it: the script refuses any other address;
+4. stops the server, whatever the result.
+
+k6 gets only the variables it needs. Any `K6_*` variable in your terminal, a key included, does not reach it, and a k6 configuration file in your profile is ignored, because either could change the test. k6's anonymous usage report to Grafana is turned off.
+
+### Read the result
+
+k6 prints its summary at the end. Two thresholds decide the result:
+
+| Threshold | Meaning |
+| --- | --- |
+| `http_req_duration{name:chat}` `p(95)<500` | 95% of chat requests, failed ones included, answered in under 500 ms |
+| `chat_failed` `rate<0.01` | Under 1% of chat requests failed. A request fails when it gets no answer within 5 seconds, a status other than 200, or a body that breaks the API contract, such as a reply longer than 1,000 characters |
+
+The checks show which rule failed and how often. A crossed threshold makes the command fail. `load-results/summary.json` keeps the numbers, the date, the commit and the thresholds.
+
+On this project's development machine, a run sent about 680,000 requests in the minute, with a 95th percentile of about 3 ms.
+
+### See a threshold fail
+
+`LOAD_FAULT` asks the simulated provider for a fault on every request, to show that each threshold can fail:
+
+| `LOAD_FAULT` | What fails |
+| --- | --- |
+| `slow-answer` | Both thresholds: every request waits for the 2 second limit, then gets a 504 |
+| `provider-error` | `chat_failed`, through the status: every request gets a 502 |
+| `too-long-answer` | `chat_failed`, through the contract: every request gets a 200 with a reply that is too long |
+
+Any other value stops the command before it starts.
+
+### The load test workflow
+
+The workflow "Load test" runs `npm run test:load` on GitHub after each push to `main`, and by hand: Actions, Load test, Run workflow. It writes the result to the run page and keeps `load-results/` as an artifact for 90 days. It is not a required check, and pull requests do not run it. A shared GitHub runner is slower and noisier than a quiet machine, and k6 and the server share it, so its numbers are a rough signal.
+
 ## What a live run proves
 
 | A live run shows | A live run does not show |
@@ -214,6 +277,7 @@ Every feature followed the same cycle: a spec, the owner's approval, a technical
 | Live mode | [004](docs/specs/004-live-mode.md) | [004](docs/plans/004.md) | [004](docs/tasks/004.md) |
 | UI tests | [005](docs/specs/005-ui-tests.md) | [005](docs/plans/005.md) | [005](docs/tasks/005.md) |
 | Reporting | [006](docs/specs/006-reporting.md) | [006](docs/plans/006.md) | [006](docs/tasks/006.md) |
+| Load test | [007](docs/specs/007-load-test.md) | [007](docs/plans/007.md) | [007](docs/tasks/007.md) |
 
 ## Commands
 
@@ -225,3 +289,4 @@ Every feature followed the same cycle: a spec, the owner's approval, a technical
 | `npm run build` | Compiles the page only |
 | `npm run typecheck` | Checks the types of the server, the page, the tests and the scripts |
 | `npm run report` | Builds and opens the Allure report of the last test run |
+| `npm run test:load` | Runs the k6 load test against its own simulated server. Needs k6 |
