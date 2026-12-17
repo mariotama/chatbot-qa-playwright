@@ -183,11 +183,11 @@ To build and open the Allure report of the last run:
 npm run report
 ```
 
-It builds `allure-report/` from `allure-results/` and serves it. The report's title and environment section come only from `run-info.json`. If that file is missing, the command stops with an error instead of guessing the mode.
+It builds `allure-report/` from `allure-results/`, removes Allure's analytics, checks that the report loads nothing from another site, and serves it. If the check finds something, the command stops before it opens the report. The report's title and environment section come only from `run-info.json`. If that file is missing, the command stops with an error instead of guessing the mode.
 
 ### How the site is published
 
-The workflow "Publish report" runs after the pull request workflow and the live workflow complete, and by hand from `main`. It publishes only results from runs on `main`, in this repository: a push for the simulated report, a scheduled or manual run for the live report. Results from pull requests, forks included, are never read. It builds both reports and the landing page and deploys them with GitHub's Pages actions. Nothing generated is committed to the repository, and the publishing workflow never receives the key.
+The workflow "Publish report" runs after the pull request workflow and the live workflow complete, and by hand from `main`. It publishes only results from runs on `main`, in this repository: a push for the simulated report, a scheduled or manual run for the live report. Results from pull requests, forks included, are never read. It builds both reports and the landing page and deploys them with GitHub's Pages actions. Nothing generated is committed to the repository, and the publishing workflow never receives the key. The reports are published without the Google Analytics script that Allure adds, and with a Content-Security-Policy that blocks loads from other sites, so reading them sends no data to a third party.
 
 Publishing needs GitHub Pages turned on, with "GitHub Actions" as its source, and the `github-pages` environment limited to `main`.
 

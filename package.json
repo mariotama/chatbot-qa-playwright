@@ -19,7 +19,7 @@
     "test:checks": "playwright test --project=checks",
     "test:repeated": "playwright test --project=repeated",
     "test:live": "playwright test --config=playwright.live.config.ts",
-    "report": "allure generate allure-results --clean && allure open allure-report"
+    "report": "node scripts/report.ts"
   },
   "dependencies": {
     "express": "5.3.0"

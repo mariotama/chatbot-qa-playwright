@@ -87,6 +87,10 @@ test('escapes every value from a run, and has no script', () => {
   expect(html).not.toContain('<script');
 });
 
+test('has a Content-Security-Policy that allows inline styles and nothing else', () => {
+  expect(page()).toMatch(/<meta charset="utf-8">\s*<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; [^"]*">/);
+});
+
 test('links only to https addresses', () => {
   const html = page({ live: { info: { ...live, runUrl: 'javascript:alert(1)' }, reportPath: 'live/' } });
 
