@@ -1,5 +1,13 @@
 # Chatbox QA with Playwright
 
+Highlights
+Tests an AI chatbot whose answers change every time: checks properties (grounding, format, topic limits, injection resistance, response time, unusual input) instead of exact text.
+Every check is proven to fail: a simulated provider misbehaves on request.
+API and UI tests in Chromium, Firefox and WebKit, run on every pull request with GitHub Actions.
+Weekly live run against Google Gemini, judged over repeated runs as passed, failed or inconclusive.
+Allure reports published to GitHub Pages, with the API key searched for before anything is uploaded.
+Built with Spec-Driven Development: specs, plans and tasks in docs/, driven with Claude Code (see CLAUDE.md).
+
 A test framework for an AI chatbot. The system under test is a small customer support bot for Larkfield, a fictional online shop, included in this repository. It answers questions about products, shipping and returns, either from a deterministic simulated provider or from Google Gemini.
 
 An AI chatbot can say the same thing in different words each time, so tests that compare exact text fail when nothing is wrong, and loose tests pass while the bot invents a price. This project tests the properties every good answer must have, and proves that each check notices when an answer lacks them.
