@@ -35,3 +35,13 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      # The results that the publishing workflow builds the simulated report from (spec 006). Only a push
+      # to main is published, so a pull request does not upload them.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        with:
+          name: allure-results
+          path: |
+            allure-results/
+            test-results/run-info.json
+          retention-days: 90

@@ -11,5 +11,5 @@
     "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["app/server", "app/shared", "tests", "playwright.config.ts", "playwright.live.config.ts", "scripts"]
+  "include": ["app/server", "app/shared", "tests", "playwright.config.ts", "playwright.live.config.ts", "scripts", "allurerc.ts"]
 }

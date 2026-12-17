@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 const testFiles = ['tests/**/*.ts'];
 
 export default defineConfig(
-  globalIgnores(['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'blob-report/']),
+  globalIgnores(['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'blob-report/', 'allure-results/', 'allure-report/', 'site/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
