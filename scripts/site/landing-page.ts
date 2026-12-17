@@ -1,6 +1,7 @@
 // The landing page of the site (spec 006). Pure, so its content has check examples. It has no
 // script, and every value from a run is escaped.
 import type { RunInfo } from '../../tests/support/run-info.ts';
+import { LANDING_PAGE_POLICY } from './harden-report.ts';
 
 export interface UnpublishedRun {
   createdAt: string;
@@ -85,6 +86,7 @@ export function renderLandingPage(page: LandingPage): string {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${LANDING_PAGE_POLICY}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Larkfield chatbot test results</title>
 <style>

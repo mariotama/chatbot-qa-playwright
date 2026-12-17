@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readRunInfo } from '../run-info-file.ts';
+import { checkFolder, hardenReport } from './harden-report.ts';
 import { renderLandingPage } from './landing-page.ts';
 import type { ModeBlock } from './landing-page.ts';
 import { isEligible, selectRun } from './select-runs.ts';
@@ -94,6 +95,7 @@ function buildReport(repository: string, mode: SiteMode, run: WorkflowRun, work:
     [join('node_modules', 'allure', 'cli.js'), 'generate', join(folder, 'allure-results'), '--clean', '--output', join(output, mode)],
     { stdio: 'inherit', env: { ...process.env, RUN_INFO: runInfoPath } },
   );
+  hardenReport(join(output, mode));
   return { info, reportPath: `${mode}/` };
 }
 
@@ -117,6 +119,8 @@ function main(): void {
     const live = siteBlock('live');
     const simulated = siteBlock('simulated');
     writeFileSync(join(output, 'index.html'), renderLandingPage({ live, simulated, builtAt: new Date().toISOString() }));
+    // A finding throws, so the workflow deploys nothing and the previous site stays.
+    checkFolder(output);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
