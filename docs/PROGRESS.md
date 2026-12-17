@@ -14,7 +14,7 @@ Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed
 
 ## Next step
 
-1. Plan 006 (reporting), for the owner's approval. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
+1. The task list for 006, for the owner's approval. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -62,7 +62,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [x] Approval of spec 006, with its four open questions answered as proposed (2026-12-17)
-- [ ] Approval of plan 006
+- [x] Approval of plan 006, with `allure-js-commons` as a third development dependency (2026-12-17)
+- [ ] Approval of the task list for 006
 - [ ] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main`. Needed before the first publication of 006
 - [ ] Install k6. Needed only for 007
 
@@ -168,6 +169,7 @@ Dates show when each decision was recorded.
 | 2026-12-16 | Spec 005: the live page case runs in Chromium only, `not-plain-text` is tolerant, the page's own network error is checked as visible and non-empty, and there is one markup attack | Proposed in spec 005 and chosen by the owner. Three browsers would triple the quota of the case, spec 000 names only script execution as zero tolerance, moving the texts would need a build change for the page, and each attack costs 5 requests per live run |
 | 2026-12-16 | Spec 005 amended: a third fault test, a user message whose event handler opens a dialog and leaves the title alone | The two fault cases of the spec both change the title, so no fault test showed that the detector's dialog count can fail. Found in task 4, recommended by the review session and chosen by the owner |
 | 2026-12-17 | Spec 006: one publishing workflow deploys the site with GitHub's Pages actions, nothing generated is committed, no trend across runs, Allure results kept 90 days, and failed live runs are published | Proposed in spec 006 and chosen by the owner. A `gh-pages` branch would put every report in the git history and need push permission, a trend needs history carried between publications, 90 days is the most GitHub allows and lets a live report outlive a paused weekly run, and a failure is a result |
+| 2026-12-17 | Plan 006: Allure 3 (`allure` 3.34.1, Node only) with `allure-playwright` 3.16.0 and `allure-js-commons` 3.16.0, the awesome report in multi-file mode, and the cases as Allure steps | Allure 2 needs Java. In single-file mode the report embeds its data base64-encoded in `index.html`, where the key search cannot read it. `allure-playwright` reads annotations only when a test starts, so the `case` annotations need the runtime API, which the owner accepted as a third package, recommended by the review session |
 
 ## Session log
 
@@ -296,3 +298,6 @@ Dates show when each decision was recorded.
 - Wrote spec 006 (reporting) for review, on branch `feature/006-reporting`: a Pages site with a landing page and two Allure reports, simulated from pushes to `main` and live from live runs on `main`, built by one publishing workflow, with the key search extended to the Allure results, and the README rewritten for new readers. Four open questions for the owner. Sent to the review session.
 - The review session sent 5 points (none blocking). Checked each against the code, and all hold. Applied them: the live case counts come from a summary file written by the live run, because Allure counts questions, not cases; the publisher reads only runs on `main` from a push, a schedule or a manual dispatch, never a pull request or a fork; a live run that left no results keeps the previous report with its own date and a note; pull request runs do not upload Allure results; and Node only points to Allure 3. The review session found no new issues.
 - The owner approved spec 006 with the four proposals. Recorded the decisions, set its status and added the notes to specs 002 and 004.
+- Wrote plan 006 for review: Allure 3 with its Playwright reporter, a run-info reporter that writes the mode, metadata and counts (the live case counts from `summarise`), the cases as Allure steps, `allurerc.ts` that reads only `run-info.json`, and a publishing workflow with a pure choice of runs and a landing page. Read the Allure packages' source, without running them, to choose the report format and the label mechanism.
+- The review session sent 4 points on plan 006 (none blocking). Checked each, and all hold. Applied them: a manual dispatch is allowed only from `main`, and the real guard is the `github-pages` environment limited to `main`; `allurerc.ts` stops when `run-info.json` is missing; the unpublished-run note is for live only, because the pull request workflow cancels runs; and the reporter writes no environment data of its own (read in its source), confirmed again in task 3. The review session found no new issues.
+- The owner approved plan 006, with `allure-js-commons` as a third development dependency.
