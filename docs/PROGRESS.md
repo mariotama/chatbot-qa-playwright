@@ -18,7 +18,7 @@ The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC1
 
 ## Next step
 
-1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 approved. The task list `docs/tasks/007.md` is approved, with stops after tasks 3 and 4. Task 1 is done. Next: task 2, once the owner has installed k6 2.4.0. k6 is needed only from its tasks on.
+1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 approved. The task list `docs/tasks/007.md` is approved, with stops after tasks 3 and 4. Tasks 1 and 2 are done. Next: task 3, then the stop for review. k6 is needed only from its tasks on.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -73,7 +73,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 007, with its four open questions answered as proposed (2026-12-17)
 - [x] Approval of plan 007, with k6 2.4.0 and `@types/k6` 2.4.1 (2026-12-17)
 - [x] Approval of the task list for 007, with stops after tasks 3 and 4 (2026-12-17)
-- [ ] Install k6 2.4.0: `winget install --id GrafanaLabs.k6 --version 2.4.0 --exact`. Needed from task 2 of 007
+- [x] Install k6 2.4.0 on the development machine (2026-12-17)
 
 ### To be resolved in later specs
 
@@ -348,3 +348,4 @@ Dates show when each decision was recorded.
 - The review session sent one more optional detail: the control run outside the runner also uses `K6_OUT`, `K6_NO_THRESHOLDS` and `provider-error`, so each check of the runner has its control. Applied.
 - The owner approved the task list for 007, and asked to be told before task 2 to install k6.
 - Task 1 of 007 done: the judgement, the questions, `tsconfig.load.json` and `@types/k6` 2.4.1, with 27 check examples. Every rule was seen to fail, and the comparison with `checkFormat` caught each change. `npm.cmd test`: 410 passed.
+- The owner installed k6 2.4.0. Task 2 of 007 done: the k6 script. Locally, 10 users without pauses sent about 11,600 requests a second, with a 95th percentile of 1.84 ms and no failed request. `load/k6-console.d.ts`, outside the plan's file list, declares `console`, which `@types/k6` leaves out.
