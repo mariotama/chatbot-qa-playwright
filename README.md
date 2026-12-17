@@ -224,7 +224,7 @@ You do not need to start the chatbot. The command:
 3. runs k6 against it, and only against it: the script refuses any other address;
 4. stops the server, whatever the result.
 
-k6 gets only the variables it needs. No `K6_*` variable in your terminal reaches k6, and neither does any other variable, such as the key. A k6 configuration file in your profile is ignored too, because either could change the test. k6's anonymous usage report to Grafana is turned off.
+k6 gets only the variables it needs. No `K6_*` variable in your terminal reaches k6, and neither does any other variable, such as the key. A k6 configuration file in your profile is ignored too. Both the variables and the file could change the test. k6's anonymous usage report to Grafana is turned off.
 
 ### Read the result
 
