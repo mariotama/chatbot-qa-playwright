@@ -12,9 +12,11 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #7 into `main` (d7e1e54). Its `test` check passed in 2 min 22 s on the last commit. The third live trial of the page questions passed (AC7), and the live workflow ran by hand on `main` with the page questions (run 50018578525, AC8).
 
+Feature 006 (reporting) is done and reviewed. All 8 tasks are done, each stop reviewed by the review session. The owner merged pull request #9 into `main` (a7764f3). The site is published at <https://mariotama.github.io/chatbox-qa-playwright/>, with the simulated report from the merge and the live report from run 50047832402. The check that the publisher skips pull request runs is recorded on the closing pull request.
+
 ## Next step
 
-1. Pull request #9 is open, with the owner's confirmation. Before the merge, the owner turns on GitHub Pages with "GitHub Actions" as its source and limits `github-pages` to `main`. Then task 8, after the merge. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
+1. Spec 007 (load test: a basic k6 script), for the owner's approval. It needs k6 installed.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -64,7 +66,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 006, with its four open questions answered as proposed (2026-12-17)
 - [x] Approval of plan 006, with `allure-js-commons` as a third development dependency (2026-12-17)
 - [x] Approval of the task list for 006, with stops after tasks 3, 6 and 7, and the change to plan 006 in task 2 (2026-12-17)
-- [ ] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main`. Needed before the first publication of 006
+- [x] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main` (2026-12-17)
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
@@ -308,3 +310,4 @@ Dates show when each decision was recorded.
 - Tasks 4 to 6 of 006 done: the key search and the uploads of the Allure results (a fake value was found in all three forms), the choice of runs and the landing page with check examples, and `build-site.ts` with `publish-report.yml`. In task 5, the line `site/` of `.gitignore` also matched `scripts/site/`, so the first commit of task 5 left out its two scripts. It was amended before any push, and the three lines are now anchored to the root. Second stop for review.
 - The review session approved tasks 4 to 6 with no defects, and asked for a note that the publication stops when the newest live results cannot be read (fail-closed, accepted by the owner). Task 7 of 006 done: the README rewritten for new readers, with that note, checked on a fresh clone, and the history scan (126 commits) found nothing. Third stop for review.
 - The review session approved task 7 with no defects. With the owner's confirmation, pull request #9 was opened. Its `test` check passed in 1 min 50 s (run 50036314498, AC8).
+- The owner merged pull request #9 (a7764f3). Pages was not on yet, so the first publication failed at the deployment. The owner turned Pages on, and the publisher, started by hand from `main`, published the simulated report. Task 8: the live workflow by hand on `main` with 1 run per question (44 requests) passed every case, and the second publication added the live report. The landing page counts match the printed summary.
