@@ -14,7 +14,7 @@ Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed
 
 ## Next step
 
-1. The task list for 006, for the owner's approval. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
+1. Task 1 of 006 onwards, on `feature/006-reporting`. Stops for review after tasks 3, 6 and 7. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -63,7 +63,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
 - [x] Approval of spec 006, with its four open questions answered as proposed (2026-12-17)
 - [x] Approval of plan 006, with `allure-js-commons` as a third development dependency (2026-12-17)
-- [ ] Approval of the task list for 006
+- [x] Approval of the task list for 006, with stops after tasks 3, 6 and 7, and the change to plan 006 in task 2 (2026-12-17)
 - [ ] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main`. Needed before the first publication of 006
 - [ ] Install k6. Needed only for 007
 
@@ -301,3 +301,5 @@ Dates show when each decision was recorded.
 - Wrote plan 006 for review: Allure 3 with its Playwright reporter, a run-info reporter that writes the mode, metadata and counts (the live case counts from `summarise`), the cases as Allure steps, `allurerc.ts` that reads only `run-info.json`, and a publishing workflow with a pure choice of runs and a landing page. Read the Allure packages' source, without running them, to choose the report format and the label mechanism.
 - The review session sent 4 points on plan 006 (none blocking). Checked each, and all hold. Applied them: a manual dispatch is allowed only from `main`, and the real guard is the `github-pages` environment limited to `main`; `allurerc.ts` stops when `run-info.json` is missing; the unpublished-run note is for live only, because the pull request workflow cancels runs; and the reporter writes no environment data of its own (read in its source), confirmed again in task 3. The review session found no new issues.
 - The owner approved plan 006, with `allure-js-commons` as a third development dependency.
+- Wrote the task list for 006. The review session sent 5 points (1 on the plan, 3 gaps in the checks, 1 nit). Checked each, and all hold. Applied them: approving the list approves the change to plan 006 in task 2; task 8 checks AC2 for the live report; the skipped publisher is checked on the closing pull request, because `workflow_run` starts only workflows on the default branch; the job condition is checked clause by clause, with no local copy of it; and the workflow time is read once the pull request is open.
+- The owner approved the task list for 006.
