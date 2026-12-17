@@ -240,8 +240,16 @@ function writeSummary(work: string, fault: LoadFault | undefined, commit: string
   }
 }
 
+function readFault(): LoadFault | undefined {
+  try {
+    return readLoadFault(process.env['LOAD_FAULT']);
+  } catch (error) {
+    throw new StopError(error instanceof Error ? error.message : String(error));
+  }
+}
+
 async function main(): Promise<number> {
-  const fault = readLoadFault(process.env['LOAD_FAULT']);
+  const fault = readFault();
   const port = readPort();
   checkK6();
   await checkPortIsFree(port);
@@ -267,7 +275,7 @@ async function main(): Promise<number> {
 try {
   process.exitCode = await main();
 } catch (error) {
-  if (!(error instanceof StopError) && !(error instanceof Error && error.message.startsWith('LOAD_FAULT'))) {
+  if (!(error instanceof StopError)) {
     throw error;
   }
   console.error(error.message);
