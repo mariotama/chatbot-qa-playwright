@@ -18,7 +18,7 @@ The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC1
 
 ## Next step
 
-1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 approved. The task list `docs/tasks/007.md` is approved, with stops after tasks 3 and 4. Next: task 1. k6 is needed only from its tasks on.
+1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 approved. The task list `docs/tasks/007.md` is approved, with stops after tasks 3 and 4. Task 1 is done. Next: task 2, once the owner has installed k6 2.4.0. k6 is needed only from its tasks on.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -347,3 +347,4 @@ Dates show when each decision was recorded.
 - The review session sent 5 points on the task list for 007, none serious. Checked each, and all hold. Applied them: a control run outside the runner that shows `K6_VUS` and the key reaching k6, so the environment checks can fail; `K6_NO_THRESHOLDS` is checked with `provider-error`, because without a failure a run passes with or without thresholds; `K6_OUT` and a global k6 configuration file are checked too; the wait for the server's start line is seen to fail; and task 4 checks the upload with `!cancelled()` and the concurrency.
 - The review session sent one more optional detail: the control run outside the runner also uses `K6_OUT`, `K6_NO_THRESHOLDS` and `provider-error`, so each check of the runner has its control. Applied.
 - The owner approved the task list for 007, and asked to be told before task 2 to install k6.
+- Task 1 of 007 done: the judgement, the questions, `tsconfig.load.json` and `@types/k6` 2.4.1, with 27 check examples. Every rule was seen to fail, and the comparison with `checkFormat` caught each change. `npm.cmd test`: 410 passed.
