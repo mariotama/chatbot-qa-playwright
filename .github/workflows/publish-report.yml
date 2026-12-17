@@ -1,0 +1,62 @@
+name: Publish report
+
+# Builds the whole site, the landing page and the latest simulated and live reports, and deploys it to
+# GitHub Pages (spec 006). A deployment replaces the whole site, so both reports are built every time.
+on:
+  # A workflow_run workflow always runs from main, but every completed run starts it, pull requests and
+  # forks included. The job condition below decides whether to publish.
+  workflow_run:
+    workflows: [Pull request checks, Live run]
+    types: [completed]
+  # Rebuilds the site from the latest eligible runs.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To list runs and download their artifacts.
+  actions: read
+  pages: write
+  # Required by deploy-pages.
+  id-token: write
+
+# One publication at a time. A newer one waits, and every publication reads the latest runs anyway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only runs on main, from this repository, with an event whose results are published. A manual
+    # dispatch from another branch uses that branch's copy of this file, so this is not the real guard
+    # there: the github-pages environment, limited to main, refuses it.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        ((github.event.workflow_run.name == 'Pull request checks' && github.event.workflow_run.event == 'push') ||
+          (github.event.workflow_run.name == 'Live run' &&
+            (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Which results are published is decided again here, from the API, never from the event above.
+      - run: node scripts/site/build-site.ts site
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -68,8 +68,12 @@ function block(mode: 'live' | 'simulated', { info, reportPath, unpublished }: Mo
     );
   }
   if (unpublished !== undefined) {
+    const when = escapeHtml(date(unpublished.createdAt));
+    const run = link(unpublished.url, 'see that run');
     lines.push(
-      `<p class="note">A newer live run, on ${escapeHtml(date(unpublished.createdAt))}, left no results to publish: ${link(unpublished.url, 'see that run')}. The report above is older.</p>`,
+      info === undefined
+        ? `<p class="note">The latest live run, on ${when}, left no results to publish: ${run}.</p>`
+        : `<p class="note">A newer live run, on ${when}, left no results to publish: ${run}. The report above is older.</p>`,
     );
   }
   lines.push('</section>');

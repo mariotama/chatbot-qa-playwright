@@ -72,6 +72,14 @@ test('notes a newer live run that was not published', () => {
   expect(html).toContain('Last live run: 2026-12-21 06:20 UTC');
 });
 
+test('does not call a report older when there is none', () => {
+  const html = page({ live: { reportPath: 'live/', unpublished: { createdAt: '2026-12-28T06:20:00Z', url: 'https://github.com/owner/repo/actions/runs/9' } } });
+
+  expect(html).toContain('No live report is available');
+  expect(html).toContain('The latest live run, on 2026-12-28 06:20 UTC, left no results to publish');
+  expect(html).not.toContain('The report above is older');
+});
+
 test('escapes every value from a run, and has no script', () => {
   const html = page({ live: { info: { ...live, live: { model: '<script>alert(1)</script>', runsPerQuestion: 5, requestsPerMinute: 12 } }, reportPath: 'live/' } });
 
