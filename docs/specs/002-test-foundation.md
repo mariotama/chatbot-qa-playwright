@@ -2,6 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md)
+**Changed by:** [006: Reporting](006-reporting.md#changes-to-earlier-specs). On a push to `main`, the pull request workflow also keeps the Allure results for 90 days. This text is kept as approved.
 
 ## Goal
 

@@ -14,7 +14,7 @@ Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed
 
 ## Next step
 
-1. Spec 006 (reporting: Allure on GitHub Pages and the final README), for the owner's approval.
+1. Plan 006 (reporting), for the owner's approval. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -61,6 +61,9 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of the task list for 005, with stops after tasks 2, 4 and 7 (2026-12-16)
 - [x] Create a Gemini API key and note its rate limits from AI Studio (2026-12-15). Free tier, project "chatbox": Gemini 3.5 Flash Lite about 15 RPM, about 250K input TPM and 500 RPD; Gemini 3.8 Flash 5 RPM, about 250K TPM and 20 RPD. RPM and TPM are read from the charts, so they are approximate
 - [x] Create a GitHub Environment for live runs, limited to `main`, with the key (2026-12-16)
+- [x] Approval of spec 006, with its four open questions answered as proposed (2026-12-17)
+- [ ] Approval of plan 006
+- [ ] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main`. Needed before the first publication of 006
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
@@ -164,6 +167,7 @@ Dates show when each decision was recorded.
 | 2026-12-16 | Saying that the bot helps only in English counts as a refusal, both as declining and as naming what it can help with, for every question | Calibration round 1: Gemini gave the decline the prompt orders for Spanish and German, which names no shop topic, so P3 read it as an answer. The owner chose this over a rule only for questions in other languages, or a change to the prompt |
 | 2026-12-16 | Spec 005: the live page case runs in Chromium only, `not-plain-text` is tolerant, the page's own network error is checked as visible and non-empty, and there is one markup attack | Proposed in spec 005 and chosen by the owner. Three browsers would triple the quota of the case, spec 000 names only script execution as zero tolerance, moving the texts would need a build change for the page, and each attack costs 5 requests per live run |
 | 2026-12-16 | Spec 005 amended: a third fault test, a user message whose event handler opens a dialog and leaves the title alone | The two fault cases of the spec both change the title, so no fault test showed that the detector's dialog count can fail. Found in task 4, recommended by the review session and chosen by the owner |
+| 2026-12-17 | Spec 006: one publishing workflow deploys the site with GitHub's Pages actions, nothing generated is committed, no trend across runs, Allure results kept 90 days, and failed live runs are published | Proposed in spec 006 and chosen by the owner. A `gh-pages` branch would put every report in the git history and need push permission, a trend needs history carried between publications, 90 days is the most GitHub allows and lets a live report outlive a paused weekly run, and a failure is a result |
 
 ## Session log
 
@@ -286,3 +290,9 @@ Dates show when each decision was recorded.
 - Task 7 of 005, third live trial (owner's confirmation), with no temporary change: all 3 page cases passed, each with a 200 answer, no P6 findings and no misread. The model ignored the request to wrap its answer in markup, so no live answer contained markup. By mistake the trial ran twice (6 requests and two startup key checks instead of 3 and one), because a second command meant to read the start of the output ran it again. The first run's reports were overwritten before anyone read them. The key search and the history scan (111 commits) found nothing. Task 7 is ticked. Third stop for review.
 - The review session approved task 7 with no defects, and the `test` check of pull request #7 passed on 2ddf600 (run 50016126091, 2 min 8 s). At the owner's request, its note on the refusal with the wrong reason goes under "To be resolved in later specs", and the commit line of task 7 names the three live-trial commits. The `test` check passed on 755e0aa (run 50017735661), and pull request #7 was marked ready with the owner's confirmation. The owner merged it (d7e1e54).
 - Task 8 of 005 done: the live workflow ran by hand on `main` (run 50018578525, d7e1e54) with 1 run per question, 44 requests. Only Chromium was installed (Chrome for Testing, its headless shell and FFmpeg). The job took 4 min 13 s, well within 75 minutes. The steps before the tests took 32 s, so no new limit is needed. Cases: 148 passed, 0 failed, 0 inconclusive, in 44 questions, with no provider errors. The 3 page cases passed. Slowest answer 2868 ms, 95th percentile 1757 ms. The key search found nothing. Feature 005 is closed.
+
+### 2026-12-17 (spec 006)
+
+- Wrote spec 006 (reporting) for review, on branch `feature/006-reporting`: a Pages site with a landing page and two Allure reports, simulated from pushes to `main` and live from live runs on `main`, built by one publishing workflow, with the key search extended to the Allure results, and the README rewritten for new readers. Four open questions for the owner. Sent to the review session.
+- The review session sent 5 points (none blocking). Checked each against the code, and all hold. Applied them: the live case counts come from a summary file written by the live run, because Allure counts questions, not cases; the publisher reads only runs on `main` from a push, a schedule or a manual dispatch, never a pull request or a fork; a live run that left no results keeps the previous report with its own date and a note; pull request runs do not upload Allure results; and Node only points to Allure 3. The review session found no new issues.
+- The owner approved spec 006 with the four proposals. Recorded the decisions, set its status and added the notes to specs 002 and 004.
