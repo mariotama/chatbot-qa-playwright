@@ -18,7 +18,7 @@ The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC1
 
 ## Next step
 
-1. Spec 007 (load test: a basic k6 script), for the owner's approval. It needs k6 installed.
+1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Next: plan 007. k6 is needed only from its tasks on.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -70,6 +70,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of the task list for 006, with stops after tasks 3, 6 and 7, and the change to plan 006 in task 2 (2026-12-17)
 - [x] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main` (2026-12-17)
 - [x] Approval of the amendment to spec 006, with a Content-Security-Policy, and of its plan and task list, with a stop after task A2 (2026-12-17)
+- [x] Approval of spec 007, with its four open questions answered as proposed (2026-12-17)
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
@@ -178,6 +179,7 @@ Dates show when each decision was recorded.
 | 2026-12-17 | Plan 006: Allure 3 (`allure` 3.34.1, Node only) with `allure-playwright` 3.16.0 and `allure-js-commons` 3.16.0, the awesome report in multi-file mode, and the cases as Allure steps | Allure 2 needs Java. In single-file mode the report embeds its data base64-encoded in `index.html`, where the key search cannot read it. `allure-playwright` reads annotations only when a test starts, so the `case` annotations need the runtime API, which the owner accepted as a third package, recommended by the review session |
 | 2026-12-17 | ESLint ignores `allure-results/`, `allure-report/` and `site/` (outside plan 006, task 3) | ESLint read the generated Allure report and failed with 3895 errors in Allure's own code. The folders join the other generated ones, and no rule changes. Recommended by the review session and approved by the owner |
 | 2026-12-17 | Spec 006 amended: the site loads nothing from another host. The analytics block of Allure's awesome report is removed after each build, a check of the files stops the publication if one remains, and each page gets a Content-Security-Policy | The awesome report sends every visitor's data to Google under Allure's id, with no switch to turn it off. The owner kept the awesome report, which suits the project's purpose, and chose the CSP as defence in depth after weighing it. Recommended and reviewed by the review session |
+| 2026-12-17 | Spec 007: `npm run test:load` starts its own simulated server and measures only it; a failed request breaks the status, the contract or a 5 second timeout, on the script's own metric; no pauses between requests; `LOAD_FAULT` shows each threshold failing; a separate "Load test" workflow on pushes to `main` and by hand, not required; results not on the site | Proposed in spec 007 and chosen by the owner. No pauses keeps principle 9 as it is. A pull request step would add time to every pull request and let a noisy runner block a merge |
 
 ## Session log
 
@@ -328,3 +330,10 @@ Dates show when each decision was recorded.
 - Tasks A1 and A2 done: `harden-report.ts` with its check examples, its use in `build-site.ts` and in the new `scripts/report.ts`, the landing page's CSP, and `check-in-browser.ts`. The browser check failed on the public site of that moment, with requests to `googletagmanager.com` and `google-analytics.com`, and passed on the local one.
 - The review session is now a second Claude Code session in VS Code, by the owner's decision. It found nothing serious in A1 and A2 and sent 3 points. All were confirmed: `@import` without a space is now found, and the two on unusual markup stay under the risk the plan accepts.
 - With the owner's confirmation, pull request #11 was opened. Its `test` check passed in 2 min 19 s, and the owner merged it. Task A3: the publication deployed, and the browser check passed on the public site (AC10). The box of task 8 of 006 was still empty and is now ticked: its results were already recorded.
+- The owner merged closing pull request #12 (f6043c5). Its `test` check took 10 min 52 s, almost all of it installing the browsers on the runner, against about 2 min 20 s before; the tests themselves took under a minute. To watch in the next pull requests.
+
+### 2026-12-17 (spec 007)
+
+- Wrote spec 007 (load test) for review, on branch `feature/007-load-test`: `npm run test:load` starts its own simulated server and runs k6 with 10 users for 1 minute against `POST /api/chat`; a request fails on a non-200 status or a body that breaks the contract of 001; the duration threshold counts failed requests too; `LOAD_FAULT` shows each threshold failing; no pauses between requests, so principle 9 stands; k6's usage report is off. Four open questions: where it runs in CI, results on the site, pauses, and the proof by fault.
+- The review session sent 7 points on spec 007, none on its substance. Checked each, and all hold. Applied them: k6's `http_req_failed` ignores a 200 that breaks the contract, so the 1% threshold uses the script's own metric; a 5 second timeout per request; the judgement of a response is a pure function shared by the k6 script and check examples, which show the rules no fault reaches, and the mode check fails with a temporary change; no remote module; the server starts as `node app/server/main.ts`, because stopping `npm start` on Windows leaves it listening; AC6 and the CI half of AC2 are checked after the merge; `LOAD_FAULT` accepts only its three faults.
+- The owner approved spec 007, with its four open questions answered as proposed.
