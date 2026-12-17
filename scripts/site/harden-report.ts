@@ -61,7 +61,7 @@ const LOADING_TAG = new RegExp(`<(script|link|img|iframe|frame|source|video|audi
 const SCRIPT_ELEMENT = new RegExp(`(<script(?=[\\s/>])${TAG_REST}>)([\\s\\S]*?)</script`, 'gi');
 const STYLE_ELEMENT = new RegExp(`(<style(?=[\\s/>])${TAG_REST}>)([\\s\\S]*?)</style`, 'gi');
 const ATTRIBUTE = /([^\s"'=<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
-const CSS_ADDRESS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))|@import\s+(?:"([^"]*)"|'([^']*)')/gi;
+const CSS_ADDRESS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))|@import\s*(?:"([^"]*)"|'([^']*)')/gi;
 const ANALYTICS_MARKERS = ['googletagmanager', 'google-analytics', 'gtag('];
 
 /** Reads an address as a browser does, which ignores spaces around it and treats \ as /. */

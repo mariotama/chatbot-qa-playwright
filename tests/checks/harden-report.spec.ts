@@ -101,6 +101,7 @@ test.describe('finding what a file loads from another site', () => {
     { name: 'a url() in a style element', file: 'index.html', text: '<style>body { background: url(https://example.com/a.png) }</style>', finding: 'the style sheet loads https://example.com/a.png' },
     { name: 'a url() in a style sheet', file: 'styles.css', text: '@font-face { src: url("https://example.com/a.woff2") }', finding: 'the style sheet loads https://example.com/a.woff2' },
     { name: 'an @import in a style sheet', file: 'styles.css', text: "@import 'https://example.com/a.css';", finding: 'the style sheet loads https://example.com/a.css' },
+    { name: 'an @import without a space, as minifiers write it', file: 'styles.css', text: '@import"https://example.com/a.css";', finding: 'the style sheet loads https://example.com/a.css' },
     { name: 'an inline script that calls gtag', file: 'index.html', text: "<script>gtag('js', new Date());</script>", finding: 'a script holds the analytics marker gtag(' },
     { name: 'googletagmanager in a bundle', file: 'app.js', text: 'load("www.googletagmanager.com")', finding: 'a script holds the analytics marker googletagmanager' },
     { name: 'google-analytics in a bundle', file: 'app.js', text: 'load("www.google-analytics.com")', finding: 'a script holds the analytics marker google-analytics' },

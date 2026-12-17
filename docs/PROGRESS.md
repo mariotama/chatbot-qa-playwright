@@ -16,7 +16,7 @@ Feature 006 (reporting) is done and reviewed. All 8 tasks are done, each stop re
 
 ## Next step
 
-1. The amendment "No third-party scripts" of 006, on `feature/006-no-tracking`: tasks A1 and A2 of `docs/tasks/006.md` are done, and AC9 and AC11 passed, with AC10 passed locally. It removes Allure's Google Analytics from the reports and adds a Content-Security-Policy. Now at the stop after A2: the review, then the owner's confirmation to open the pull request. Task A3, the check on the public site, comes after the merge.
+1. The amendment "No third-party scripts" of 006, on `feature/006-no-tracking`: tasks A1 and A2 of `docs/tasks/006.md` are done, and AC9 and AC11 passed, with AC10 passed locally. It removes Allure's Google Analytics from the reports and adds a Content-Security-Policy. The review session reviewed both, and its one finding to fix is fixed. Next is the owner's confirmation to open the pull request. Task A3, the check on the public site, comes after the merge.
 2. Spec 007 (load test: a basic k6 script), for the owner's approval. It needs k6 installed.
 3. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
