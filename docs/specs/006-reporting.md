@@ -1,6 +1,6 @@
 # 006: Reporting
 
-**Status:** Approved on 2026-12-17
+**Status:** Approved on 2026-12-17. Amended on 2026-12-17 by the owner: no third-party scripts, with a Content-Security-Policy
 **Depends on:** [000: Project overview](000-overview.md), [002: Test foundation and CI](002-test-foundation.md), [004: Live mode](004-live-mode.md), [005: UI tests](005-ui-tests.md)
 
 ## Goal
@@ -72,6 +72,36 @@ Live results contain answers from Gemini, and are published to the world. The ru
 
 The Allure reporter for Playwright and the Allure command line become development dependencies. The plan chooses their versions. The command line of Allure 2 needs Java, and that of Allure 3 runs on Node.js, so the rule above points to Allure 3. Its report format then decides what the key search must read (see "The key").
 
+## Amendment: no third-party scripts
+
+*Approved by the owner on 2026-12-17, after the first publication.*
+
+**Why.** The awesome report of Allure 3 adds Google's analytics script to every report's `index.html`, under Allure's own tracking id. Each visitor's browser then sends its address, its user agent and the page's address to Google, and the analytics may set cookies. In `@allurereport/plugin-awesome` 3.34.1 it is always on: the `ALLURE_NO_ANALYTICS` switch that the classic and allure2 plugins respect has no effect on it. It is the only resource the published reports load from another site, and the report's own code does not depend on it. Nothing in this spec had considered it. The owner chose to keep the awesome report and remove the script.
+
+| Rule | Reason |
+| --- | --- |
+| The site loads nothing from another site on its own: no script, style sheet, font, image, frame or other resource whose address is on another host, the landing page and both reports included | The site is public. A visitor's data must not go to a third party, and the site must not run code it does not serve itself |
+| Actions that a reader starts are allowed: links that a reader follows, such as those to GitHub and Allure's site, and the report's trace viewer button, which opens `trace.playwright.dev` and hands it that test's trace. Traces exist only for simulated tests that failed once (`retain-on-first-failure`), and live runs keep none. A trace holds the test's page and requests, never the key | Nothing leaves the visitor's browser until the visitor chooses it, as with any link |
+| After each `allure generate`, the analytics block is removed from the report's `index.html`, both when the site is built and when `npm run report` builds a local report | A local report is opened in the owner's own browser, and the rule costs the same there |
+| Before the site is deployed, its files are checked. **HTML:** the `src` or `href` of `script`, `link` (style sheet, preload, icon and similar), `img`, `iframe`, `frame`, `source`, `video`, `audio`, `embed` and `object` elements must not be an absolute or protocol-relative address on another host. **CSS:** no `url()` or `@import` on another host. **JavaScript:** no analytics marker by name: `googletagmanager`, `google-analytics` or `gtag(`. Addresses inside minified JavaScript are not judged, because they include XML namespaces, links and the trace viewer, which load nothing on their own. If anything is found, the publication stops, and the previous site stays. The local command stops in the same way, before it opens the report | A newer Allure may change its template, so that the removal no longer matches. The check fails closed instead of publishing the script again. The JavaScript rule is narrow on purpose: a check of every address in a minified bundle would fail on harmless text or become an arbitrary list of exceptions. The browser check of AC10 is the runtime proof |
+| The check is shown to fail on a report built without the removal (principle 5) | A check that cannot fail proves nothing |
+| Each report's `index.html` gets a Content-Security-Policy `meta` tag, before any script, that allows loads only from the site itself (`'self'`), plus `data:` and `blob:` where the report needs them. Scripts and styles also allow `'unsafe-inline'`, because the report uses inline ones. The site build and `npm run report` add it in the same step as the removal. The landing page gets one too, stricter because it has no script: only `'self'`, and inline styles | Defence in depth: the browser blocks an external load even if the removal stops matching or a load hides where the check does not look. With `'unsafe-inline'` it does not protect against code injected into the page itself, which is not the risk here. It does not stop a reader from following a link or opening the trace viewer, which are navigations, not loads |
+| The README says, in one sentence, that the reports are published without Allure's analytics, and why | Readers who run the project should know what the command changes |
+
+The version of Allure does not change, and no dependency is added. `npm run report` becomes a script that generates the report, removes the block, runs the check and then opens it. The plan names it, and "Commands" below is updated. Plan 006 and the task list for 006 get matching amendments.
+
+**Content-Security-Policy (owner, 2026-12-17).** Proposed first as an open question and left out, then chosen by the owner after weighing it: it is cheap, and it stops an external load in the visitor's browser even if a newer Allure template adds one that the check of the files does not see.
+
+**Acceptance criteria of the amendment**
+
+| ID | Criterion |
+| --- | --- |
+| AC9 | The site build and `npm run report` remove the analytics block from every report they build and add the Content-Security-Policy. The check finds the script in a report built without the removal, and finds nothing after it |
+| AC10 | After the next publication on `main`, a browser that opens the landing page and both reports, and in each report a test's detail view, makes no request to another host, reports no Content-Security-Policy violation in the console, and shows that test's steps and its `runs.json` attachment (live) or its steps (simulated). Checked once with Playwright, recording every request and console message the pages make, and recorded in the task list. The same check runs locally on a report built by `npm run report` before the merge. It is not a test of the suite, which must not depend on the network or the public site. The report is an application that loads more as the reader moves through it, so the overview alone is not enough |
+| AC11 | `npm test`, the type check and the linter pass, and the publication workflow keeps its permissions |
+
+AC10 needs a publication on `main`, so it is checked after the merge.
+
 ## Owner setup
 
 Before the first publication, the owner turns on GitHub Pages for the repository with "GitHub Actions" as its source, and checks that the `github-pages` environment that GitHub creates allows deployments from `main` only.
@@ -95,7 +125,7 @@ Feature 007, the load test, adds its own section later.
 | Command | What it does |
 | --- | --- |
 | `npm test`, `npm run test:live` | As before, and they also write Allure results |
-| A new command, named in the plan | Builds the Allure report from the last run's results and opens it. It needs only Node.js |
+| `npm run report` | Builds the Allure report from the last run's results and opens it. It needs only Node.js. Since the amendment "No third-party scripts", it also removes the analytics block and checks the report before it opens it |
 
 ## Changes to earlier specs
 
