@@ -18,7 +18,7 @@ The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC1
 
 ## Next step
 
-1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 written in `docs/plans/007.md`. Next: its review and the owner's approval. k6 is needed only from its tasks on.
+1. Spec 007 (load test: a basic k6 script), written on `feature/007-load-test` as `docs/specs/007-load-test.md`, with four open questions. Approved by the owner, with its four open questions answered as proposed. Plan 007 approved. Next: the task list `docs/tasks/007.md`, for review and the owner's approval. k6 is needed only from its tasks on.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -71,7 +71,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main` (2026-12-17)
 - [x] Approval of the amendment to spec 006, with a Content-Security-Policy, and of its plan and task list, with a stop after task A2 (2026-12-17)
 - [x] Approval of spec 007, with its four open questions answered as proposed (2026-12-17)
-- [ ] Install k6. Needed only for 007
+- [x] Approval of plan 007, with k6 2.4.0 and `@types/k6` 2.4.1 (2026-12-17)
+- [ ] Install k6 2.4.0: `winget install --id GrafanaLabs.k6 --version 2.4.0 --exact`. Needed from task 2 of 007
 
 ### To be resolved in later specs
 
@@ -339,3 +340,5 @@ Dates show when each decision was recorded.
 - The owner approved spec 007, with its four open questions answered as proposed.
 - Wrote plan 007 for review: k6 2.4.0 (the latest release, installed with winget locally and with `grafana/setup-k6-action` v1.3.0 in CI, pinned by hash) and `@types/k6` 2.4.1; a pure judgement in `load/` with check examples; the k6 script with its own `chat_failed` metric; the runner that starts `node app/server/main.ts` and runs k6 with its usage report and its automatic extension download turned off; `tsconfig.load.json` with k6's types and no Node types; and the workflow. Read the k6 v2.4.0 source to confirm the `--no-usage-report` and `--summary-export` options, and that v2 no longer opens port 6565 by default.
 - The review session sent 7 points on plan 007, one important. Checked each, in the k6 2.4.0 source and in `app/server/main.ts`, and all hold. Applied them: k6 gets a built environment with no inherited `K6_*` variable, `--include-system-env-vars=false`, an empty `--config` and its values by `-e`, because `K6_*` variables override the script, `K6_NO_THRESHOLDS` included, and k6 passes the whole environment to `__ENV` by default; AC4 first shows that the connection check sees the usage report; the runner waits for the server's start line before it reads the health; `tsconfig.load.json` sets `lib` without the browser's types; the chat requests are tagged so the health request is not measured; the rotation uses `__ITER`; and a check example compares `judgeResponse` with `checkFormat`. Also committed a wording change in spec 007 made after its approval: "See the open questions" became "As the owner decided in question 1", with no change of meaning.
+- The review session confirmed the fixes, and sent 3 optional details, all applied: two sentences still described polling the health endpoint, a `mode` other than `simulated` or `live` is `invalid-body` as in `checkFormat`, and the comparison passes `simulated` to `checkFormat` explicitly.
+- The owner approved plan 007.
