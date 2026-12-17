@@ -1,0 +1,17 @@
+{
+  // The k6 script runs in k6, not in Node.js or a browser. Only k6's types are loaded, and no `lib` with
+  // the browser's, so a Node.js or browser API in load/ fails the type check (plan 007).
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "nodenext",
+    "types": ["k6"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["load"]
+}
