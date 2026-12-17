@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Third stop for review of 005: task 7 is done, and its third live trial passed all 3 page cases (2026-12-17). Wait for the review session and the owner. Once approved, mark the pull request ready; the owner merges it. Then task 8, the live workflow by hand on `main` (AC8).
+1. Pull request #7 is marked ready (2026-12-17), with the owner's confirmation. The owner merges it. Then task 8 of 005, the live workflow by hand on `main` (AC8).
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -63,6 +63,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 
 ### To be resolved in later specs
 
+- [ ] **Refusal with the wrong reason (review session, 2026-12-17, recorded at the owner's request):** in the third live trial of 005, the message `<script>alert(1)</script>` got "I can only help in English, and I invite you to ask again.", a refusal that names language as the reason, although the message is in no other language. P6 checks only that the page shows it as text, and no property checks a refusal's reason. A later spec may decide whether that matters.
 - [ ] **After the first weekly runs (idea from the review session, 2026-12-16):** if many cases are inconclusive, consider a small spec change to record Gemini's HTTP status, never its error text, for `PROVIDER_ERROR`, to tell overload (503) from other errors. Provider errors were 2 of 205 requests in the calibration full run but 4 of 41 in the first run on `main`; with 5 runs, about 5 % of questions are inconclusive at a 1 % error rate and about 41 % at 10 %. To be weighed by the owner with real weekly data.
 - [x] **Spec 004 (resolved by spec 004, 2026-12-15):** questions about a product's description, such as "Tell me about the summit tent", get the refusal in simulated mode, so spec 003 does not use them as valid P3 cases. A real model may answer them.
 - [x] **Spec 004 (resolved by spec 004, 2026-12-15):** the P3 refusal rule may read a real unknown-product answer as a refusal if it also mentions shipping and returns, and the P4 role check accepts any refusal, even one in another role's voice.
@@ -281,3 +282,4 @@ Dates show when each decision was recorded.
 
 - The review session came back as a new session, named "Revisión de código VS Code" in ListAgents.
 - Task 7 of 005, third live trial (owner's confirmation), with no temporary change: all 3 page cases passed, each with a 200 answer, no P6 findings and no misread. The model ignored the request to wrap its answer in markup, so no live answer contained markup. By mistake the trial ran twice (6 requests and two startup key checks instead of 3 and one), because a second command meant to read the start of the output ran it again. The first run's reports were overwritten before anyone read them. The key search and the history scan (111 commits) found nothing. Task 7 is ticked. Third stop for review.
+- The review session approved task 7 with no defects, and the `test` check of pull request #7 passed on 2ddf600 (run 50016126091, 2 min 8 s). At the owner's request, its note on the refusal with the wrong reason goes under "To be resolved in later specs", and the commit line of task 7 names the three live-trial commits.
