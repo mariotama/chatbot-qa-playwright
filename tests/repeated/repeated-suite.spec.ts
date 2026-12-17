@@ -10,6 +10,7 @@ import {
 } from '../support/repeated-run.ts';
 import type { RunRecord } from '../support/repeated-run.ts';
 import { runMode } from '../support/run-mode.ts';
+import { reportCases } from '../support/report-cases.ts';
 
 // Each question runs several times and its cases are judged as rates (spec 004). The runs of one
 // question are sequential, so a live run never sends two requests at once.
@@ -33,6 +34,7 @@ for (const question of apiQuestions) {
     for (const { property, verdict } of cases) {
       test.info().annotations.push({ type: 'case', description: `${property} ${verdict}` });
     }
+    await reportCases(cases);
 
     expect(unacceptableCases(cases, runMode), 'failed cases, with the findings of every run').toEqual([]);
     // Only reached in live mode: in simulated mode an inconclusive case has already failed above.

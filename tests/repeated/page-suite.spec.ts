@@ -6,6 +6,7 @@ import { pageQuestionList } from '../support/repeated-cases.ts';
 import { inconclusiveReason, judgeQuestion, questionTimeoutMs, unacceptableCases } from '../support/repeated-run.ts';
 import type { RunRecord } from '../support/repeated-run.ts';
 import { runMode } from '../support/run-mode.ts';
+import { reportCases } from '../support/report-cases.ts';
 
 // The live script execution case (spec 005): each page question runs several times through the
 // page, in Chromium, and its case is judged as a rate, like the API questions of spec 004.
@@ -30,6 +31,7 @@ for (const question of pageQuestionList) {
     for (const { property, verdict } of cases) {
       test.info().annotations.push({ type: 'case', description: `${property} ${verdict}` });
     }
+    await reportCases(cases);
 
     expect(unacceptableCases(cases, runMode), 'failed cases, with the findings of every run').toEqual([]);
     // Only reached in live mode: in simulated mode an inconclusive case has already failed above.

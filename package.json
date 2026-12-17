@@ -18,7 +18,8 @@
     "test:ui": "playwright test --project=chromium --project=firefox --project=webkit",
     "test:checks": "playwright test --project=checks",
     "test:repeated": "playwright test --project=repeated",
-    "test:live": "playwright test --config=playwright.live.config.ts"
+    "test:live": "playwright test --config=playwright.live.config.ts",
+    "report": "allure generate allure-results --clean && allure open allure-report"
   },
   "dependencies": {
     "express": "5.3.0"
