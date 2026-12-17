@@ -19,7 +19,8 @@
     "test:checks": "playwright test --project=checks",
     "test:repeated": "playwright test --project=repeated",
     "test:live": "playwright test --config=playwright.live.config.ts",
-    "report": "node scripts/report.ts"
+    "report": "node scripts/report.ts",
+    "test:load": "node scripts/load-test.ts"
   },
   "dependencies": {
     "express": "5.3.0"
