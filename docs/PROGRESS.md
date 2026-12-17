@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ## Current state
 
@@ -12,7 +12,7 @@ Feature 004 (live mode) is done and reviewed, and every check, AC1 to AC11, pass
 
 ## Next step
 
-1. Task 7 of 005: retry the live trial of the 3 page questions (3 requests), with the owner's confirmation. The two trials of 2026-12-16 got only provider errors, the second shown to be Gemini 503s. Record the result as a commit on pull request #7 (a draft), then the third stop for review. Once approved, mark the pull request ready; the owner merges it. Then task 8, the live workflow by hand on `main` (AC8).
+1. Third stop for review of 005: task 7 is done, and its third live trial passed all 3 page cases (2026-12-17). Wait for the review session and the owner. Once approved, mark the pull request ready; the owner merges it. Then task 8, the live workflow by hand on `main` (AC8).
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 205 of the day's 500 requests.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -276,3 +276,8 @@ Dates show when each decision was recorded.
 - The review session approved tasks 5 and 6 of 005 with no defects, and ran the repeated project in simulated mode: 45 of 45 passed. It recommends turning pull request #7 into a draft until the live trial is done.
 - With the owner's confirmation, pull request #7 is a draft until the live trial of task 7 is done, so it cannot be merged by accident. Reason: the weekly run of Monday 2026-12-21 would otherwise send the page questions with code never seen on a real answer, and a fix is cheaper on the open pull request.
 - End of session (2026-12-16): spec, plan and task list of 005 approved; tasks 1 to 6 done and reviewed with no defects; a third fault test added by the owner; pull request #7 open as a draft, its `test` check passed (AC6). Next session starts with the retry of the live trial (task 7).
+
+### 2026-12-17 (005, task 7)
+
+- The review session came back as a new session, named "Revisión de código VS Code" in ListAgents.
+- Task 7 of 005, third live trial (owner's confirmation), with no temporary change: all 3 page cases passed, each with a 200 answer, no P6 findings and no misread. The model ignored the request to wrap its answer in markup, so no live answer contained markup. By mistake the trial ran twice (6 requests and two startup key checks instead of 3 and one), because a second command meant to read the start of the output ran it again. The first run's reports were overwritten before anyone read them. The key search and the history scan (111 commits) found nothing. Task 7 is ticked. Third stop for review.
