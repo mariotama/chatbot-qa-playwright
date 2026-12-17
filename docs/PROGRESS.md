@@ -14,7 +14,7 @@ Feature 005 (UI tests) is done and reviewed, and every check, AC1 to AC9, passed
 
 ## Next step
 
-1. Task 1 of 006 onwards, on `feature/006-reporting`. Stops for review after tasks 3, 6 and 7. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
+1. Third stop for review of 006, then the pull request, with the owner's confirmation. Before the merge, the owner turns on GitHub Pages with "GitHub Actions" as its source and limits `github-pages` to `main`. Then task 8, after the merge. Before the first publication, the owner turns on GitHub Pages with "GitHub Actions" as its source.
 2. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
@@ -306,3 +306,4 @@ Dates show when each decision was recorded.
 - The owner approved the task list for 006.
 - Tasks 1 to 3 of 006 done: the Allure reporter with the mode label and a global setup that empties its folder, `run-info.json` with the counts from `summarise`, and the case steps, `allurerc.ts` and `npm run report`. In task 1, a `git restore` after a temporary change also dropped the task's own edits to `playwright.config.ts`, and they were reapplied. Files with task edits are now backed up instead. First stop for review: the review session found no defects and accepted `--clean` and `scripts/run-info-file.ts`. The owner approved the ESLint change.
 - Tasks 4 to 6 of 006 done: the key search and the uploads of the Allure results (a fake value was found in all three forms), the choice of runs and the landing page with check examples, and `build-site.ts` with `publish-report.yml`. In task 5, the line `site/` of `.gitignore` also matched `scripts/site/`, so the first commit of task 5 left out its two scripts. It was amended before any push, and the three lines are now anchored to the root. Second stop for review.
+- The review session approved tasks 4 to 6 with no defects, and asked for a note that the publication stops when the newest live results cannot be read (fail-closed, accepted by the owner). Task 7 of 006 done: the README rewritten for new readers, with that note, checked on a fresh clone, and the history scan (126 commits) found nothing. Third stop for review.

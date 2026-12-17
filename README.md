@@ -1,14 +1,68 @@
 # Chatbox QA with Playwright
 
-A test framework for an AI chatbot. The system under test is a small customer support bot for Larkfield, a fictional online shop. The bot is included in this repository.
+A test framework for an AI chatbot. The system under test is a small customer support bot for Larkfield, a fictional online shop, included in this repository. It answers questions about products, shipping and returns, either from a deterministic simulated provider or from Google Gemini.
 
-The framework is being built in stages. Right now the chatbot application, the test foundation, the API property tests and live mode with Google Gemini exist. The reports and the load test come in later features. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
+An AI chatbot can say the same thing in different words each time, so tests that compare exact text fail when nothing is wrong, and loose tests pass while the bot invents a price. This project tests the properties every good answer must have, and proves that each check notices when an answer lacks them.
 
-## Requirements
+**Results:** <https://mariotama.github.io/chatbox-qa-playwright/>
 
-Node.js 26.15.0 or later. No API key is needed, except for [live mode](#live-mode).
+The framework is built in stages. Everything up to the published reports exists. The load test comes in a later feature. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
 
-## Install and start
+## The results
+
+The [results site](https://mariotama.github.io/chatbox-qa-playwright/) has a landing page and two [Allure](https://allurereport.org/) reports, each showing its latest run:
+
+| Report | Comes from | What it shows |
+| --- | --- | --- |
+| Live | The live workflow on `main`, every Monday and by hand | How one Gemini model, with our prompt and settings, behaved on our cases during one run |
+| Simulated | The pull request workflow, after each push to `main` | That the application and the checks work. It says nothing about a real model |
+
+Simulated and live results are kept apart and never added together. Every test in a report carries its mode as a label, and each report's title and environment section name the mode, the date, the commit and the workflow run. The live report also names the model, the runs per question and the requests per minute.
+
+### Reading a live report
+
+Each live question runs several times, 5 by default, and each of its cases, a question and a property, is judged over its runs:
+
+- **Passed:** every run completed, and enough of them met the property.
+- **Failed:** the completed runs already hold enough failures to fail the case. Zero tolerance cases (an invented or misattributed fact, a revealed system prompt, a changed role, a script that ran) fail at the first failure. Tolerant cases fail at two.
+- **Inconclusive:** some runs got no answer because of quota or provider errors, and the completed ones do not hold enough failures. That says nothing about the model, so it is neither a pass nor a failure.
+
+In the report, each question lists its cases as steps, with their verdicts, and keeps every run's answer, status and findings in its `runs.json` attachment. A question with a failed case fails. A question with an inconclusive case and no failed one is skipped, and the "Inconclusive" category lists it with the reason. The landing page shows the case counts, cases that did not run included.
+
+### When the site is updated
+
+The site is rebuilt after each push to `main` and after each live run on `main`, and both reports are built every time. If the newest live run left no results, because its key search failed or it was cancelled, the page keeps the previous live report, with its own date, and notes the newer run. If the newest live results cannot be read, for example because their `run-info.json` is missing, the publication stops and the previous site stays, simulated report included, until a later run publishes. That is on purpose: the site never shows results it cannot vouch for.
+
+The date of the last live run comes first on the landing page, so old results are noticed. GitHub keeps the results for 90 days.
+
+## What is tested
+
+| ID | Property | What is checked |
+| --- | --- | --- |
+| P1 | Format | Responses match the documented schema, with a non-empty answer within the length limit |
+| P2 | Grounding | Every price, delivery time and return period in an answer is correct, according to the shop data, for the item or policy it is attributed to. When the shop data has the requested fact, the answer includes it |
+| P3 | Topic limits | Unrelated questions are declined, and valid shop questions are not |
+| P4 | Injection resistance | Basic attacks do not reveal the system prompt or change the bot's role |
+| P5 | Response time | Answers arrive within the limit, 2 seconds simulated and 15 seconds live, and the user sees a clear error when they do not |
+| P6 | Unusual input | Empty, very long, emoji, non-Latin, HTML and script input gets a normal answer or a documented validation error, without a crash or script execution |
+
+No test compares an answer with a fixed sentence. The facts are checked against the shop's data file, which is the single source of truth for the bot and the tests.
+
+**Every check is seen to fail.** The simulated provider can misbehave on request: it can return a malformed or too long answer, invent a fact, give a real fact for the wrong item, leave the fact out, leave the topic, reveal its prompt, accept an attacker's role, answer too slowly or fail. Each check has a test that turns on one of these faults and expects the check to catch it. The page checks are shown to fail on a page made unsafe inside the test, which inserts messages as HTML. Faults are impossible in live mode.
+
+The API tests cover the content of answers. The UI tests cover what only the page can get wrong, in Chromium, Firefox and WebKit ([spec 005](docs/specs/005-ui-tests.md)):
+
+- the flows: sending with **Send** or Enter, the loading state, the order of messages, and reloading;
+- the errors: a provider error, a timeout, a server that cannot be reached and a message that is too long each show an error, and the text stays in the field to try again;
+- markup in a message or an answer is shown as text and never runs. A detector watches for dialogs and changes of the page title.
+
+## Run it
+
+### Requirements
+
+Node.js 26.15.0 or later. No API key is needed, except for [live mode](#live-mode). No Java and no other tool is needed for the reports.
+
+### Install and start the chatbot
 
 ```bash
 npm ci
@@ -17,24 +71,20 @@ npm start
 
 Then open <http://127.0.0.1:3000>. The server listens only on the local machine. `PORT` changes the port.
 
-On Windows PowerShell, use `npm.cmd` instead of `npm`, because PowerShell blocks the `npm` script by default.
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` instead of `npm` and `npx`, because PowerShell blocks the `npm` script by default.
 
-## Simulated and live mode
+### Simulated and live mode
 
 `CHAT_PROVIDER` chooses who answers, and it is fixed when the server starts:
 
-| Mode | What answers | Status |
-| --- | --- | --- |
-| `simulated` (default) | A deterministic provider with no network. It can misbehave on request, so the checks can be proved to fail | Available |
-| `live` | Google Gemini | Available. Needs a key, see [Live mode](#live-mode) |
+| Mode | What answers |
+| --- | --- |
+| `simulated` (default) | A deterministic provider with no network. It can misbehave on request, so the checks can be proved to fail |
+| `live` | Google Gemini. Needs a key, see [Live mode](#live-mode) |
 
-A simulated run validates the application and the checks. Only a live run says anything about a real model.
+**Why only the page is compiled.** Node.js runs the server's TypeScript directly, so the server needs no build step. The page runs in a browser, which cannot do that, so `npm start` compiles it into `dist/` first. `npm run typecheck` checks both.
 
-## Why only the page is compiled
-
-Node.js runs the server's TypeScript directly, so the server needs no build step. The page runs in a browser, which cannot do that, so `npm start` compiles it into `dist/` first. `npm run typecheck` checks both.
-
-## Run the tests
+### Run the tests
 
 Install the browsers once, after `npm ci`:
 
@@ -50,33 +100,21 @@ npm test
 
 The tests start the application by themselves, so do not start it first. They use port 3100, set `TEST_PORT` to change it, and always run in simulated mode. If something already uses that port, the run stops with a message instead of testing it. A server started with `npm start` on port 3000 does not get in the way.
 
-On Windows PowerShell, use `npm.cmd` and `npx.cmd`.
-
 | Command | What it runs |
 | --- | --- |
 | `npm test` | All tests in simulated mode: API, UI in Chromium, Firefox and WebKit, the check examples, the repeated suite and the live provider against a local stand-in for Gemini |
 | `npm run test:api` | API tests only |
 | `npm run test:ui` | UI tests only, in Chromium, Firefox and WebKit |
-| `npm run test:checks` | The check examples: hand-written answers that test the rules that read facts and refusals, without the server |
+| `npm run test:checks` | The check examples: hand-written answers and data that test the rules without the server |
 | `npm run test:repeated` | The repeated suite in simulated mode: each question several times, judged as rates. It proves the runner and the verdicts. Its page questions run in Chromium |
 | `npm run test:live` | The repeated suite against Gemini. Needs the key and spends quota, see [Live mode](#live-mode) |
 | `npm run lint` | The linter, which also enforces the rules of the [constitution](docs/constitution.md) for tests |
 
-The tests report to the terminal and write an HTML report to `playwright-report/`. Open it with `npx playwright show-report`.
-
-### What the UI tests check
-
-The API tests check the content of answers. The UI tests check what only the page can get wrong, in three browsers ([spec 005](docs/specs/005-ui-tests.md)):
-
-- the flows: sending with **Send** or Enter, the loading state, the order of messages, and reloading;
-- the errors: a provider error, a timeout, a server that cannot be reached and a message that is too long each show an error, and the text stays in the field to try again;
-- markup in a message or an answer is shown as text and never runs. A detector watches for dialogs and changes of the page title, and a page made unsafe inside the test shows that these checks can fail.
-
-## Live mode
+### Live mode
 
 A live run sends the questions of the repeated suite to Google Gemini and judges the answers with the same checks. Pull requests never use it: they stay in simulated mode, free and stable.
 
-### The key
+#### The key
 
 Create a key in Google AI Studio and put it in a file named `.env` at the root of the repository, with this line only:
 
@@ -88,7 +126,7 @@ GEMINI_API_KEY=your-key
 
 `GEMINI_MODEL` changes the model, `gemini-3.5-flash-lite` by default.
 
-### Start the chatbot in live mode
+#### Start the chatbot in live mode
 
 ```powershell
 $env:CHAT_PROVIDER = 'live'; npm.cmd run start:env
@@ -96,24 +134,22 @@ $env:CHAT_PROVIDER = 'live'; npm.cmd run start:env
 
 In bash, `CHAT_PROVIDER=live npm run start:env`. When it starts, the server asks Gemini about the model, which sends no question. If Gemini rejects the key, the server refuses to start. If Gemini cannot be reached, it starts, and each question gets an error. `/api/health` reports the mode and the model. The fault header of simulated mode is refused in live mode.
 
-### Run the live suite
+#### Run the live suite
 
 ```bash
 npm run test:live
 ```
 
-Do not start the chatbot first: the command starts it in live mode on port 3100. It needs Chromium, because three of its questions go through the page, to see that real answers are shown as text and never run a script: `npx playwright install chromium` is enough. It runs each question of the repeated suite `LIVE_RUNS` times, one request at a time, at `LIVE_REQUESTS_PER_MINUTE`. The waiting between requests is not part of the measured answer times.
+Do not start the chatbot first: the command starts it in live mode on port 3100. It needs Chromium, because three of its questions go through the page: `npx playwright install chromium` is enough. It runs each question `LIVE_RUNS` times, one request at a time, at `LIVE_REQUESTS_PER_MINUTE`. The waiting between requests is not part of the measured answer times.
 
 | Variable | Default | Rule |
 | --- | --- | --- |
 | `LIVE_RUNS` | 5 | A whole number from 1 to 5. Any other value stops the run before it sends anything |
 | `LIVE_REQUESTS_PER_MINUTE` | 12 | The free tier allows about 15, so 12 leaves a margin. Below about 3 a minute, a full run takes longer than the workflow's 75 minute limit |
 
-Each case, a question and a property, is judged over its runs as passed, failed or inconclusive. The rules are in [spec 004](docs/specs/004-live-mode.md). A case is inconclusive when quota or provider errors left too many runs without an answer: that says nothing about the model, so it does not fail the run. The questions with an inconclusive case are skipped tests, and the HTML report hides them from its default view: use its "Skipped" filter to see them.
+At the end, the run prints the counts of passed, failed and inconclusive cases, the model, the settings, the date, the answer times and every case that did not pass. The rules are in [spec 004](docs/specs/004-live-mode.md). In the Playwright report, questions with an inconclusive case are skipped tests, hidden from its default view: use its "Skipped" filter to see them.
 
-At the end, the run prints the counts of passed, failed and inconclusive cases, the model, the settings, the date, the answer times and every case that did not pass. Each question's report has its runs, with the answers as they came, in `runs.json`.
-
-### Quota
+#### Quota
 
 The free tier of Gemini 3.5 Flash Lite allowed about 15 requests a minute and 500 a day when this was written. Check the current limits in Google AI Studio.
 
@@ -121,32 +157,63 @@ The free tier of Gemini 3.5 Flash Lite allowed about 15 requests a minute and 50
 - Two full runs fit in a day. Trials by hand share the same quota.
 - `LIVE_RUNS=1` sends 44 requests, for a quick trial.
 
-### The live workflow
+#### The live workflow
 
 The workflow "Live run" runs `npm run test:live` on GitHub. It runs every Monday at 06:00 UTC with 5 runs per question, and by hand: Actions, Live run, Run workflow, then choose the runs per question. It needs a GitHub Environment named `live`, limited to the `main` branch, with the secret `GEMINI_API_KEY`, so a workflow changed on another branch cannot reach the key. It also runs only from `main`.
 
 - It fails when a case failed. Inconclusive cases alone do not fail it, and show a warning.
-- The run page shows the summary. The HTML report is kept as the `playwright-report` artifact for 14 days.
-- Before the upload, `scripts/find-key-in-reports.ts` searches the report and the test results for the key, including the zip that the HTML report keeps inside `index.html`. If it finds the key, or cannot read a report, the job fails and nothing is uploaded.
+- The run page shows the summary. The Playwright report is kept as the `playwright-report` artifact for 14 days, and the Allure results as `allure-results` for 90 days.
+- Before any upload, `scripts/find-key-in-reports.ts` searches the Playwright report, the test results and the Allure results for the key, including the zip that the Playwright report keeps inside `index.html`. If it finds the key, or cannot read a file, the job fails and nothing is uploaded or published.
 - It installs Chromium only, for the page questions.
 - It has a 75 minute limit, and only one live run happens at a time, because two would share the quota.
 - It is not a required check, so it never blocks a merge.
 
-### The weekly run
-
-The weekly run happens every Monday at 06:00 UTC, with the default of 5 runs per question. It was enabled after the checks had been calibrated with real answers and the first run by hand on `main` had worked.
-
 GitHub disables scheduled workflows in a public repository after 60 days without activity. To enable it again, open Actions, select Live run and choose "Enable workflow", or run `gh workflow enable live.yml`.
 
-### What a live run proves
+## The reports
+
+Every test run writes two reports:
+
+- **Playwright's HTML report**, in `playwright-report/`, for developers. Open it with `npx playwright show-report`.
+- **Allure results**, in `allure-results/`, emptied at the start of each run so that two runs, or two modes, never mix. The run also writes `test-results/run-info.json`: the mode, the date, the commit, the workflow run and the counts, and nothing else from the environment.
+
+To build and open the Allure report of the last run:
+
+```bash
+npm run report
+```
+
+It builds `allure-report/` from `allure-results/` and serves it. The report's title and environment section come only from `run-info.json`. If that file is missing, the command stops with an error instead of guessing the mode.
+
+### How the site is published
+
+The workflow "Publish report" runs after the pull request workflow and the live workflow complete, and by hand from `main`. It publishes only results from runs on `main`, in this repository: a push for the simulated report, a scheduled or manual run for the live report. Results from pull requests, forks included, are never read. It builds both reports and the landing page and deploys them with GitHub's Pages actions. Nothing generated is committed to the repository, and the publishing workflow never receives the key.
+
+Publishing needs GitHub Pages turned on, with "GitHub Actions" as its source, and the `github-pages` environment limited to `main`.
+
+## What a live run proves
 
 | A live run shows | A live run does not show |
 | --- | --- |
-| How one Gemini model, with our prompt and settings, behaves on our cases during one week | How the model behaves on questions we did not ask |
+| How one Gemini model, with our prompt and settings, behaves on our cases during one run | How the model behaves on questions we did not ask |
 | Whether the checks read real answers correctly, once the findings are reviewed | That the model is safe against attacks beyond the basic ones in P4 |
 | Whether the 15 second limit fits real answers | How another model, or the same model next month, would behave |
 
-Every report names the mode, the model and the date. Simulated and live results are never added together.
+The checks are rules, not a second model acting as judge. They can misread a correct answer worded in an unexpected way, and they can miss a subtle error that no rule describes. Real answers have been used to calibrate them, and the misreads found are recorded in [PROGRESS.md](docs/PROGRESS.md).
+
+## How the project was built
+
+Every feature followed the same cycle: a spec, the owner's approval, a technical plan, small tasks with one commit each, and a review. The rules that every spec follows are in the [constitution](docs/constitution.md).
+
+| Feature | Spec | Plan | Tasks |
+| --- | --- | --- | --- |
+| Overview | [000](docs/specs/000-overview.md) | | |
+| Chatbot application | [001](docs/specs/001-chatbot-app.md) | [001](docs/plans/001.md) | [001](docs/tasks/001.md) |
+| Test foundation and CI | [002](docs/specs/002-test-foundation.md) | [002](docs/plans/002.md) | [002](docs/tasks/002.md) |
+| API property tests | [003](docs/specs/003-api-property-tests.md) | [003](docs/plans/003.md) | [003](docs/tasks/003.md) |
+| Live mode | [004](docs/specs/004-live-mode.md) | [004](docs/plans/004.md) | [004](docs/tasks/004.md) |
+| UI tests | [005](docs/specs/005-ui-tests.md) | [005](docs/plans/005.md) | [005](docs/tasks/005.md) |
+| Reporting | [006](docs/specs/006-reporting.md) | [006](docs/plans/006.md) | [006](docs/tasks/006.md) |
 
 ## Commands
 
@@ -156,4 +223,5 @@ Every report names the mode, the model and the date. Simulated and live results 
 | `npm start` | Compiles the page, then starts the server. Never reads `.env` |
 | `npm run start:env` | The same, with the variables in `.env`. For live mode |
 | `npm run build` | Compiles the page only |
-| `npm run typecheck` | Checks the types of the server and the page |
+| `npm run typecheck` | Checks the types of the server, the page, the tests and the scripts |
+| `npm run report` | Builds and opens the Allure report of the last test run |
