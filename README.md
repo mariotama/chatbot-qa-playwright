@@ -205,8 +205,9 @@ k6 is a separate program, not an npm package. The project uses version 2.4.0:
 | System | Command |
 | --- | --- |
 | Windows | `winget install --id GrafanaLabs.k6 --version 2.4.0 --exact` |
-| macOS | `brew install k6`, then check that `k6 version` prints 2.4.0 |
+| macOS | `brew install k6` installs the latest version, which may differ |
 | Linux | See [Install k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) |
+| Any | The binaries of [k6 v2.4.0](https://github.com/grafana/k6/releases/tag/v2.4.0) on GitHub |
 
 Open a new terminal afterwards, so the `PATH` includes it. `npm test` does not need k6.
 
@@ -216,14 +217,14 @@ Open a new terminal afterwards, so the `PATH` includes it. `npm test` does not n
 npm run test:load
 ```
 
-Do not start the chatbot first. The command:
+You do not need to start the chatbot. The command:
 
 1. starts its own server in simulated mode on `127.0.0.1`, port 3200 (`LOAD_PORT` changes it), and stops if the port is in use;
 2. checks that the server reports simulated mode;
 3. runs k6 against it, and only against it: the script refuses any other address;
 4. stops the server, whatever the result.
 
-k6 gets only the variables it needs. Any `K6_*` variable in your terminal, a key included, does not reach it, and a k6 configuration file in your profile is ignored, because either could change the test. k6's anonymous usage report to Grafana is turned off.
+k6 gets only the variables it needs. No `K6_*` variable in your terminal reaches k6, and neither does any other variable, such as the key. A k6 configuration file in your profile is ignored too, because either could change the test. k6's anonymous usage report to Grafana is turned off.
 
 ### Read the result
 
@@ -236,7 +237,7 @@ k6 prints its summary at the end. Two thresholds decide the result:
 
 The checks show which rule failed and how often. A crossed threshold makes the command fail. `load-results/summary.json` keeps the numbers, the date, the commit and the thresholds.
 
-On this project's development machine, a run sent about 680,000 requests in the minute, with a 95th percentile of about 3 ms.
+The measurements of this project, with their dates, are in [PROGRESS.md](docs/PROGRESS.md).
 
 ### See a threshold fail
 
@@ -252,7 +253,7 @@ Any other value stops the command before it starts.
 
 ### The load test workflow
 
-The workflow "Load test" runs `npm run test:load` on GitHub after each push to `main`, and by hand: Actions, Load test, Run workflow. It writes the result to the run page and keeps `load-results/` as an artifact for 90 days. It is not a required check, and pull requests do not run it. A shared GitHub runner is slower and noisier than a quiet machine, and k6 and the server share it, so its numbers are a rough signal.
+The workflow "Load test" runs `npm run test:load` on GitHub after pushes to `main`, one run at a time, and by hand: Actions, Load test, Run workflow. It writes the result to the run page and keeps `load-results/` as an artifact for 90 days. It is not a required check, and pull requests do not run it. A shared GitHub runner is slower and noisier than a quiet machine, and k6 and the server share it, so its numbers are a rough signal.
 
 ## What a live run proves
 

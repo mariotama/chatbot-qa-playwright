@@ -11,7 +11,8 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch. A newer push waits, so every push to main is measured.
+# One run at a time per branch, and a running one is never cancelled. GitHub keeps only one run waiting
+# per group, so when several pushes arrive during a run, the ones in between are skipped.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
