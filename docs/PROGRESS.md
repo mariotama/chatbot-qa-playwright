@@ -16,7 +16,7 @@ Feature 006 (reporting) is done and reviewed. All 8 tasks are done, each stop re
 
 ## Next step
 
-1. The amendment "No third-party scripts" of 006, on `feature/006-no-tracking`: plan and task list for the owner's approval, then the work. It removes Allure's Google Analytics from the reports and adds a Content-Security-Policy.
+1. The amendment "No third-party scripts" of 006, on `feature/006-no-tracking`: plan and task list approved, next is task A1 of `docs/tasks/006.md`. It removes Allure's Google Analytics from the reports and adds a Content-Security-Policy.
 2. Spec 007 (load test: a basic k6 script), for the owner's approval. It needs k6 installed.
 3. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 
@@ -68,6 +68,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 006, with `allure-js-commons` as a third development dependency (2026-12-17)
 - [x] Approval of the task list for 006, with stops after tasks 3, 6 and 7, and the change to plan 006 in task 2 (2026-12-17)
 - [x] Turn on GitHub Pages with "GitHub Actions" as its source, and limit the `github-pages` environment to `main` (2026-12-17)
+- [x] Approval of the amendment to spec 006, with a Content-Security-Policy, and of its plan and task list, with a stop after task A2 (2026-12-17)
 - [ ] Install k6. Needed only for 007
 
 ### To be resolved in later specs
@@ -322,3 +323,4 @@ Dates show when each decision was recorded.
 - The owner merged closing pull request #10 (b25b3c8) and asked to deal with Google Analytics before 007. Compared the options: stripping the block keeps the modern awesome report, which suits the project's purpose of showing the work, at a small cost. The owner chose it. Checked first that the Allure command line sends no telemetry and that the report's own code never calls `gtag`.
 - Wrote the amendment to spec 006. The review session sent 4 points, all applied: a concrete check (HTML load elements, CSS `url()` and `@import`, and JavaScript only by analytics markers, because a minified bundle holds 112 harmless `w3.org` addresses); the trace viewer named as an action the reader starts; AC10 as a one-off check after the merge that opens a test's detail; and the command and document updates. The CSP was first proposed as left out, then included by the owner, with AC10 widened to console violations and the test's detail. The landing page gets a stricter CSP too.
 - The owner approved the amendment.
+- Wrote its plan and task list (A1 to A3). The review session sent 3 points, all applied: `allure open` injects a live-reload script that the landing page's CSP would block, so `check-in-browser.ts` serves a folder itself with `node:http`, unchanged; `chromium` comes from `@playwright/test`, which is declared, not `playwright-core`; and `npm run report` opens `allure-report` only after it is checked and has a `summary.json`, because `allure open` otherwise builds an unhardened report without saying so. The owner approved the plan and the tasks and paused the session. Next is task A1.
