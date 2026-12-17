@@ -79,7 +79,7 @@ The script is written in TypeScript, which k6 runs directly, and is checked by t
 
 ## CI
 
-See the open questions for where it runs. The proposal: a separate workflow, "Load test", that runs on each push to `main` and by hand.
+As the owner decided in question 1: a separate workflow, "Load test", that runs on each push to `main` and by hand.
 
 - It installs the pinned k6 version, runs `npm run test:load`, writes the summary to the job summary, and keeps `load-results/` as an artifact for 90 days.
 - It fails when a threshold is crossed. It is not a required check, so it never blocks a merge.
