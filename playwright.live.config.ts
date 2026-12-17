@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 import { ANSWER_TIME_LIMIT_MS } from './app/shared/api-contract.ts';
-import base, { allureReporter } from './playwright.config.ts';
+import base, { allureReporter, runInfoReporter } from './playwright.config.ts';
 import { requestsPerMinute, runsPerQuestion } from './tests/support/live-settings.ts';
 import { repeatedQuestions } from './tests/support/repeated-cases.ts';
 
@@ -33,7 +33,7 @@ export default defineConfig({
   globalTimeout,
   // runs.json already holds every run, so a trace adds only another zip to search for the key.
   use: { ...base.use, trace: 'off' },
-  reporter: [['list'], ['html', { open: 'never' }], allureReporter, ['./tests/support/repeated-reporter.ts']],
+  reporter: [['list'], ['html', { open: 'never' }], allureReporter, runInfoReporter, ['./tests/support/repeated-reporter.ts']],
   webServer: {
     ...baseServer,
     // The only test command that reads .env. A variable already set in the shell wins over the file.

@@ -14,6 +14,9 @@ const baseURL = `http://127.0.0.1:${port}`;
 const inCi = Boolean(process.env['CI']);
 
 // No environmentInfo option: without it the reporter writes no environment data of its own (plan 006).
+// Writes test-results/run-info.json, which names the mode, the run and its counts for the report and the site.
+export const runInfoReporter: ReporterDescription = ['./tests/support/run-info-reporter.ts'];
+
 export const allureReporter: ReporterDescription = ['allure-playwright', { resultsDir: ALLURE_RESULTS_DIR, detail: true, suiteTitle: true }];
 
 export default defineConfig({
@@ -27,7 +30,7 @@ export default defineConfig({
   // limit in CI, so the report is still uploaded.
   globalTimeout: 10 * 60_000,
   globalSetup: './tests/support/clear-allure-results.ts',
-  reporter: [['list'], ['html', { open: 'never' }], allureReporter],
+  reporter: [['list'], ['html', { open: 'never' }], allureReporter, runInfoReporter],
   use: {
     baseURL,
     trace: 'retain-on-first-failure',
