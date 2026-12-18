@@ -120,7 +120,7 @@ export const STYLE_RULES: readonly StyleRule[] = [
     text: { colour: 'text', on: 'tile', size: 'normal' },
     background: 'tile',
     border: { colour: 'border', on: 'page' },
-    layout: 'flex: 1 1 7rem; border-width: 1px; border-style: solid; border-radius: 6px; padding: 0.5rem 0.75rem',
+    layout: 'box-sizing: border-box; flex: 1 1 7rem; border-width: 1px; border-style: solid; border-radius: 6px; padding: 0.5rem 0.75rem',
   },
   { selector: '.tile.fail', border: { colour: 'failLine', on: 'page' }, layout: 'border-width: 2px' },
   { selector: '.tile.warn', border: { colour: 'warnLine', on: 'page' }, layout: 'border-width: 2px' },
