@@ -143,6 +143,7 @@ export const STYLE_RULES: readonly StyleRule[] = [
   { selector: '.details dt', text: { colour: 'muted', on: 'page', size: 'normal' } },
   { selector: '.details dd', layout: 'margin: 0' },
   { selector: 'footer', text: { colour: 'muted', on: 'page', size: 'normal' } },
+  { selector: '.date', layout: 'white-space: nowrap' },
 ];
 
 function variableName(colour: ColourName): string {

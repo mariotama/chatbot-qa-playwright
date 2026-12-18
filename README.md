@@ -49,7 +49,7 @@ In the report, each question lists its cases as steps, with their verdicts, and 
 
 The site is rebuilt after each push to `main` and after each live run on `main`, and both reports are built every time. If the newest live run left no results, because its key search failed or it was cancelled, the page keeps the previous live report, with its own date, and notes the newer run. If the newest live results cannot be read, for example because their `run-info.json` is missing, the publication stops and the previous site stays, simulated report included, until a later run publishes. That is on purpose: the site never shows results it cannot vouch for.
 
-The date of the last live run comes first among the page's dates. When the most recent live run, published or not, is more than 8 days older than the build, the page also notes that the weekly run may have stopped. The page is built only after a push to `main` or a live run, so the note appears at the next build. GitHub keeps the results for 90 days.
+Each block shows the date of its run. When a newer live run left no results, its note gives the date of that run and of the report that was kept, and the report's date is labelled "Published live run". When the most recent live run, published or not, is more than 8 days older than the build, the page also notes that the weekly run may have stopped. The page is built only after a push to `main` or a live run, so the note appears at the next build. GitHub keeps the results for 90 days.
 
 ## What is tested
 

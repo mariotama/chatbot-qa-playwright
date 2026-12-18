@@ -58,8 +58,12 @@ function link(url: string | undefined, text: string): string {
   return url !== undefined && url.startsWith('https://') ? `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>` : escapeHtml(text);
 }
 
+/**
+ * A date as escaped HTML. The day is kept on one line, so a narrow screen does not break it at a
+ * hyphen, while the line can still break before the time.
+ */
 function date(iso: string): string {
-  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+  return `<span class="date">${escapeHtml(iso.slice(0, 10))}</span> ${escapeHtml(iso.slice(11, 16))} UTC`;
 }
 
 interface Tile {
@@ -119,9 +123,11 @@ function names(info: RunInfo): string[] {
   ];
 }
 
-function details(mode: Mode, info: RunInfo): string {
+function details(mode: Mode, info: RunInfo, hasNewerRun: boolean): string {
+  // With a newer run that left no results, the published one is not the last live run.
+  const runLabel = mode === 'simulated' ? 'Run' : hasNewerRun ? 'Published live run' : 'Last live run';
   const rows: [string, string][] = [
-    [mode === 'live' ? 'Last live run' : 'Run', escapeHtml(date(info.finishedAt))],
+    [runLabel, date(info.finishedAt)],
     ['Commit', escapeHtml(info.commit ?? 'not recorded')],
     ['Workflow run', link(info.runUrl, info.runUrl ? 'open' : 'not recorded')],
     ...(info.live
@@ -140,12 +146,12 @@ function notes(mode: Mode, block: ModeBlock, builtAt: string): string[] {
   const { info, unpublished } = block;
   const lines: string[] = [];
   if (unpublished !== undefined) {
-    const when = escapeHtml(date(unpublished.createdAt));
+    const when = date(unpublished.createdAt);
     const run = link(unpublished.url, 'see that run');
     lines.push(
       info === undefined
         ? `<p class="note">The latest live run, on ${when}, left no results to publish: ${run}.</p>`
-        : `<p class="note">A newer live run, on ${when}, left no results to publish: ${run}. The report below is older.</p>`,
+        : `<p class="note">A newer live run, on ${when}, left no results to publish: ${run}. The report below, from ${date(info.finishedAt)}, is older.</p>`,
     );
   }
   if (mode === 'live' && hasOldLiveResults(block, builtAt)) {
@@ -171,7 +177,7 @@ function block(mode: Mode, modeBlock: ModeBlock, builtAt: string): string {
       ...notes(mode, modeBlock, builtAt),
       ...names(info),
       `<p class="report"><a href="${escapeHtml(reportPath)}">Open the ${mode} report</a></p>`,
-      details(mode, info),
+      details(mode, info, modeBlock.unpublished !== undefined),
       `<p>${MEANING[mode]}</p>`,
     );
   }
@@ -206,7 +212,7 @@ ${block('live', page.live, page.builtAt)}
 ${block('simulated', page.simulated, page.builtAt)}
 </main>
 <footer>
-<p>Built ${escapeHtml(date(page.builtAt))}.</p>
+<p>Built ${date(page.builtAt)}.</p>
 </footer>
 </body>
 </html>

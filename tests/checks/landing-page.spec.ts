@@ -55,12 +55,15 @@ test('shows the project, then the live block, then the simulated block', () => {
   expect(html).toMatch(/<ul class="tools"[^>]*>\s*<li>Playwright<\/li>\s*<li>TypeScript<\/li>\s*<li>Allure<\/li>\s*<li>k6<\/li>\s*<li>GitHub Actions<\/li>/);
 });
 
-test('shows the date of the last live run before any other date', () => {
+test('shows the date of the last live run before any other date, when no newer run left no results', () => {
   const html = page();
 
-  expect(section(html, 'live')).toContain('<dt>Last live run</dt><dd>2026-12-21 06:20 UTC</dd>');
-  expect(html.indexOf('2026-12-21 06:20 UTC')).toBeLessThan(html.indexOf('2026-12-20 10:00 UTC'));
-  expect(html.indexOf('2026-12-21 06:20 UTC')).toBeLessThan(html.indexOf('Built 2026-12-21 06:30 UTC'));
+  expect(section(html, 'live')).toContain('<dt>Last live run</dt><dd><span class="date">2026-12-21</span> 06:20 UTC</dd>');
+  const liveDate = '<span class="date">2026-12-21</span> 06:20 UTC';
+
+  expect(html.indexOf(liveDate)).toBeGreaterThan(-1);
+  expect(html.indexOf(liveDate)).toBeLessThan(html.indexOf('<span class="date">2026-12-20</span> 10:00 UTC'));
+  expect(html.indexOf(liveDate)).toBeLessThan(html.indexOf('Built <span class="date">2026-12-21</span> 06:30 UTC'));
 });
 
 test('shows what each mode proves, its run, its counts and its report', () => {
@@ -124,16 +127,18 @@ test('notes a newer live run that was not published', () => {
   const html = page({ live: { info: live, reportPath: 'live/', unpublished } });
 
   expect(section(html, 'live')).toContain(
-    '<p class="note">A newer live run, on 2026-12-28 06:20 UTC, left no results to publish: <a href="https://github.com/owner/repo/actions/runs/9">see that run</a>. The report below is older.</p>',
+    '<p class="note">A newer live run, on <span class="date">2026-12-28</span> 06:20 UTC, left no results to publish: <a href="https://github.com/owner/repo/actions/runs/9">see that run</a>. The report below, from <span class="date">2026-12-21</span> 06:20 UTC, is older.</p>',
   );
-  expect(section(html, 'live')).toContain('<dt>Last live run</dt><dd>2026-12-21 06:20 UTC</dd>');
+  // "Last live run" keeps one meaning: with a newer run, the published one is named as such.
+  expect(section(html, 'live')).toContain('<dt>Published live run</dt><dd><span class="date">2026-12-21</span> 06:20 UTC</dd>');
+  expect(section(html, 'live')).not.toContain('Last live run');
 });
 
 test('does not call a report older when there is none', () => {
   const html = page({ live: { reportPath: 'live/', unpublished } });
 
-  expect(section(html, 'live')).toContain('The latest live run, on 2026-12-28 06:20 UTC, left no results to publish');
-  expect(html).not.toContain('The report below is older');
+  expect(section(html, 'live')).toContain('The latest live run, on <span class="date">2026-12-28</span> 06:20 UTC, left no results to publish');
+  expect(html).not.toContain('The report below');
 });
 
 test('notes old live results only after 8 days from the most recent live run', () => {
