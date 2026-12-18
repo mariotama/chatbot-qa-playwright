@@ -27,7 +27,8 @@ Feature 009 (local server hardening) is done and reviewed, and every check, AC1 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
-4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. After the next merge, check that "Pull request checks", "Load test" and "Publish report" still run under the new action rules. A `SECURITY.md` would need a spec.
+4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
+5. Spec 010 (security policy, `SECURITY.md`) is approved, on `feature/010-security-policy`. Next: plan 010.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -423,3 +424,10 @@ Dates show when each decision was recorded.
 - The owner confirmed opening the pull request of 009.
 - Pull request #19 opened. Its `test` check passed in 2 min 17 s. The owner merged it (cc48adf). Feature 009 closed. Nothing needs checking on GitHub, because the change only affects the local server.
 - The code session explained to the owner how to change the pending GitHub settings. The owner changed them, and the code session read them back through the API: all as intended, with no open Dependabot alert. The first runs under the new action rules are the ones of the next merge.
+- The owner opened and merged the closing pull request #20 (664a436). Its runs all passed under the new action rules: "Pull request checks" (50301774877), "Load test" (50301775092), so `grafana/setup-k6-action` is allowed and pinned, and "Publish report" (50302144466). Confirmed by the review session too.
+
+### 2026-12-18 (spec 010)
+
+- The owner asked for a spec for `SECURITY.md` before Monday's live run, relayed by the review session and confirmed directly. Spec 010 drafted for review: the reporting form as the only channel, no personal detail, the scope (code, workflows, published site) and what is out of it, rules for testing, supported versions, a README link, and a check through GitHub's API (`isSecurityPolicyEnabled`), false before the merge. Open questions: the response time, a known limits section, credit and, after the review, a safe-harbour sentence.
+- The review session found 1 medium, 1 minor and 1 suggestion, all verified and applied: parts 4 and 5 contradicted each other (a flaw shown on the reporter's own live copy was out of scope), so the scope now excludes only the reporter's own environment; model behaviour (P1 to P5) goes in a normal issue, while script running in the page (P6) is in scope; the safe-harbour sentence became question 4.
+- The owner approved spec 010 with the four proposals: 14 days to read a report, no known limits section, credit if the reporter wants it, and the safe-harbour sentence.
