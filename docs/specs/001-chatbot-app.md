@@ -2,7 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md)
-**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). Live mode exists: `CHAT_PROVIDER=live` starts the server with Gemini, so the start refusal in "Live mode does not exist until 004" and in AC9 applies only to unknown values. It also adds answers about a product's description, the codes `PROVIDER_BLOCKED`, `PROVIDER_QUOTA` and `FAULTS_NOT_AVAILABLE`, the prompt's unknown-product rule, and a `changed-role` fault that follows the attack's instruction. Also changed by [005: UI tests](005-ui-tests.md#changes-to-earlier-specs): the page table gains three behaviours the page already has, the field read-only while waiting, the error cleared when the user sends again, and **Send** disabled after an answer until the user types. This text is kept as approved.
+**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). Live mode exists: `CHAT_PROVIDER=live` starts the server with Gemini, so the start refusal in "Live mode does not exist until 004" and in AC9 applies only to unknown values. It also adds answers about a product's description, the codes `PROVIDER_BLOCKED`, `PROVIDER_QUOTA` and `FAULTS_NOT_AVAILABLE`, the prompt's unknown-product rule, and a `changed-role` fault that follows the attack's instruction. Also changed by [005: UI tests](005-ui-tests.md#changes-to-earlier-specs): the page table gains three behaviours the page already has, the field read-only while waiting, the error cleared when the user sends again, and **Send** disabled after an answer until the user types. Also changed by [009: Local server hardening](009-local-server-hardening.md#changes-to-earlier-specs): `FORBIDDEN_HOST` in the error table, and the out of scope line narrowed to a content security policy that controls scripts, styles or loads. This text is kept as approved.
 
 ## Goal
 
@@ -66,6 +66,7 @@ The message is trimmed before it is checked, and must have 1 to 500 characters. 
 | `message` is empty or only whitespace | 400 | `EMPTY_MESSAGE` |
 | `message` has more than 500 characters | 400 | `MESSAGE_TOO_LONG` |
 | Unknown API route | 404 | `NOT_FOUND` |
+| `Host` is not `127.0.0.1` or `localhost`, added by [spec 009](009-local-server-hardening.md) | 403 | `FORBIDDEN_HOST` |
 
 Emoji, non-Latin text, HTML and script markup are valid input. They are treated as plain text and get a normal answer.
 
@@ -195,7 +196,7 @@ The server listens only on the local machine. This feature needs no secrets.
 - The Gemini provider (004). This includes how to classify an answer that Gemini blocks with its own safety filters.
 - Automated tests. They start in 002 and 003.
 - Rate limiting, user sessions, stored conversations and logs of message content.
-- Security headers such as a content security policy. The protection under test is that the page inserts text, not HTML.
+- A content security policy that controls scripts, styles or loads. The protection under test is that the page inserts text, not HTML. The two headers of [spec 009](009-local-server-hardening.md), `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`, are in scope.
 - Visual design beyond a clean, readable page.
 
 ## Acceptance criteria

@@ -85,7 +85,7 @@ npm ci
 npm start
 ```
 
-Then open <http://127.0.0.1:3000>. The server listens only on the local machine. `PORT` changes the port.
+Then open <http://127.0.0.1:3000>. The server listens only on the local machine. `PORT` changes the port. It answers only at `http://127.0.0.1:<port>` or `http://localhost:<port>`, and refuses any other name with status 403, so a web page you visit cannot reach a server running in live mode through a name of its own (DNS rebinding).
 
 On Windows PowerShell, use `npm.cmd` and `npx.cmd` instead of `npm` and `npx`, because PowerShell blocks the `npm` script by default.
 

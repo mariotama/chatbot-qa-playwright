@@ -13,6 +13,7 @@ const ERRORS: Record<ErrorCode, { status: number; message: string }> = {
     message: `Messages can have up to ${MAX_MESSAGE_LENGTH} characters.`,
   },
   NOT_FOUND: { status: 404, message: 'This address does not exist.' },
+  FORBIDDEN_HOST: { status: 403, message: 'Open the chat at http://127.0.0.1 or http://localhost.' },
   UNKNOWN_FAULT: { status: 400, message: 'The simulated fault does not exist.' },
   FAULT_NOT_APPLICABLE: {
     status: 400,

@@ -99,3 +99,18 @@ test('shows a long answer in full', async ({ page, chatPage }) => {
   // textContent, not toHaveText, which would normalise whitespace before comparing.
   await expect(chatPage.botMessages).toHaveJSProperty('textContent', reply);
 });
+
+test('reports no policy violation on the normal page', async ({ page, chatPage }) => {
+  // Collected by the browser's own event, which every engine fires, from before the page loads.
+  // Not from the console, where each browser reports violations differently (spec 009).
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.defineProperty(globalThis, 'policyViolations', { value: seen });
+    document.addEventListener('securitypolicyviolation', (event) => seen.push(`${event.effectiveDirective} ${event.blockedURI}`));
+  });
+  await chatPage.open();
+  await chatPage.send(question);
+
+  await expect(chatPage.botMessages).toHaveCount(1);
+  expect(await page.evaluate(() => Reflect.get(globalThis, 'policyViolations') as unknown)).toEqual([]);
+});
