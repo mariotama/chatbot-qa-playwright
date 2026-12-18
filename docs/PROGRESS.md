@@ -417,3 +417,4 @@ Dates show when each decision was recorded.
 - The review session approved task 1, with one optional point applied in task 2. The owner confirmed tasks 2 and 3.
 - Task 2 of 009 done: the page reports no policy violation in the three browsers, seen to fail with a temporary `style-src 'none'`. A temporary `script-src 'self'` made the 9 P6 fault tests fail, which shows why the decision of 2026-12-15 stands.
 - Task 3 of 009 done: spec 001 and the README updated. 463 passed, and the load test passed with 641,105 requests, none failed, 95th percentile 1.5 ms. Stop before the pull request.
+- The review session approved tasks 2 and 3, with one minor finding, checked and applied: spec 001's "Changed by" line now names 009.
