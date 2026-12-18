@@ -414,3 +414,5 @@ Dates show when each decision was recorded.
 - The review session sent 1 minor point on the task list for 009, checked and applied: the manual check starts `node app/server/main.ts` directly, stops it by its id, and uses `curl.exe`.
 - The owner approved the task list for 009.
 - Task 1 of 009 done: the host check, the two headers, the last 404, `FORBIDDEN_HOST`, `raw-http.ts` and 9 API tests, each fault seen to fail, and the refusal seen by hand with `curl.exe`. `npm.cmd test`: 460 passed. Stop for review.
+- The review session approved task 1, with one optional point applied in task 2. The owner confirmed tasks 2 and 3.
+- Task 2 of 009 done: the page reports no policy violation in the three browsers, seen to fail with a temporary `style-src 'none'`. A temporary `script-src 'self'` made the 9 P6 fault tests fail, which shows why the decision of 2026-12-15 stands.

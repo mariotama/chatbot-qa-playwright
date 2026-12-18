@@ -2,7 +2,7 @@ import type { APIResponse } from '@playwright/test';
 import { readErrorCode, readErrorMessage } from '../support/chat-api.ts';
 import { expect, test } from '../support/fixtures.ts';
 import { rawRequest } from '../support/raw-http.ts';
-import type { RawRequest, RawResponse } from '../support/raw-http.ts';
+import type { RawRequest } from '../support/raw-http.ts';
 import { firstProduct } from '../support/shop.ts';
 
 // The server answers only for this machine's names, and sends two headers on every response (spec 009).
@@ -33,12 +33,8 @@ function parse(body: string): unknown {
   }
 }
 
-function headersOf(response: RawResponse | APIResponse): Map<string, string> {
-  return 'headers' in response && response.headers instanceof Map ? response.headers : new Map(Object.entries((response as APIResponse).headers()));
-}
-
-function expectSecurityHeaders(response: RawResponse | APIResponse): void {
-  const headers = headersOf(response);
+/** Header names in lower case, as both raw-http and Playwright give them. */
+function expectSecurityHeaders(headers: ReadonlyMap<string, string>): void {
   expect(headers.get('x-content-type-options')).toBe(SECURITY_HEADERS['X-Content-Type-Options']);
   expect(headers.get('content-security-policy')).toBe(SECURITY_HEADERS['Content-Security-Policy']);
 }
@@ -76,7 +72,7 @@ test('refuses requests for any other name, without repeating it', async ({ baseU
       expect(readErrorCode(parse(response.body)), label).toBe('FORBIDDEN_HOST');
       // The message names the local addresses, so the check looks for the part that is not local.
       expect(readErrorMessage(parse(response.body)), label).not.toMatch(/example/);
-      expectSecurityHeaders(response);
+      expectSecurityHeaders(response.headers);
     }
   }
 });
@@ -122,7 +118,7 @@ test('sends both security headers on every response', async ({ request }) => {
 
   for (const [name, response, status] of responses) {
     expect(response.status(), name).toBe(status);
-    expectSecurityHeaders(response);
+    expectSecurityHeaders(new Map(Object.entries(response.headers())));
   }
   expect(readErrorCode(await responses[6]![1].json())).toBe('NOT_FOUND');
 });
