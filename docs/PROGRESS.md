@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ## Current state
 
@@ -22,7 +22,7 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
-3. Spec 008 (landing page design) was approved on 2026-12-18, each open question as proposed. Next: write plan 008 (`docs/plans/008.md`) on the branch `feature/008-landing-page`, send it to the review session, and wait for the owner's approval. No code yet. The plan must decide: the colour constants and how the style sheet and the contrast pairs are built from them; the status function and its examples; where the test names come from in each reporter and the limit of 10; how the screenshots of the four examples are taken (Playwright, already a dependency) and kept out of the repository.
+3. Spec 008 (landing page design) and plan 008 were approved on 2026-12-18. Next: write the task list for 008 (`docs/tasks/008.md`) on the branch `feature/008-landing-page`, send it to the review session, and wait for the owner's approval. No code yet.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -77,6 +77,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 007, with k6 2.4.0 and `@types/k6` 2.4.1 (2026-12-17)
 - [x] Approval of the task list for 007, with stops after tasks 3 and 4 (2026-12-17)
 - [x] Install k6 2.4.0 on the development machine (2026-12-17)
+- [x] Approval of spec 008, with its four open questions answered as proposed (2026-12-18)
+- [x] Approval of plan 008, with the old results note counted from the most recent live run (2026-12-18)
 
 ### To be resolved in later specs
 
@@ -186,6 +188,7 @@ Dates show when each decision was recorded.
 | 2026-12-17 | Spec 006 amended: the site loads nothing from another host. The analytics block of Allure's awesome report is removed after each build, a check of the files stops the publication if one remains, and each page gets a Content-Security-Policy | The awesome report sends every visitor's data to Google under Allure's id, with no switch to turn it off. The owner kept the awesome report, which suits the project's purpose, and chose the CSP as defence in depth after weighing it. Recommended and reviewed by the review session |
 | 2026-12-17 | Spec 007: `npm run test:load` starts its own simulated server and measures only it; a failed request breaks the status, the contract or a 5 second timeout, on the script's own metric; no pauses between requests; `LOAD_FAULT` shows each threshold failing; a separate "Load test" workflow on pushes to `main` and by hand, not required; results not on the site | Proposed in spec 007 and chosen by the owner. No pauses keeps principle 9 as it is. A pull request step would add time to every pull request and let a noisy runner block a merge |
 | 2026-12-18 | Spec 008: the landing page gets a project block, a status banner and count tiles per mode, from an ordered status table; colour is never the only signal, every colour pair meets WCAG AA by a check example, and the page keeps no script and its Content-Security-Policy. Failed and inconclusive test names are shown; no load test on the page; no change to Allure; a note for live results more than 8 days old | Visitors, such as recruiters, see the result and the failures first, without giving up the honesty and privacy rules of 006 |
+| 2026-12-18 | Plan 008 reads "the last live run" of AC7 as the most recent live run, published or not: the 8 days count from the later of the published run's end and the unpublished run's start | A newer run that left no results shows that the weekly run has not stopped, and its own note explains it. Counting from the published run only would show two notes that contradict each other. Found by the review session, chosen by the owner (option a) |
 
 ## Session log
 
@@ -367,3 +370,7 @@ Dates show when each decision was recorded.
 - The owner asked for a more visual landing page that shows the results and the failures first, for visitors such as recruiters. Spec 008 was drafted on the branch `feature/008-landing-page`: a project block, a status banner and count tiles per mode, colour never the only signal, a contrast check, a dark version, and no change to the page's Content-Security-Policy or to the rules of spec 006.
 - The review session sent 1 important and 5 minor findings on the draft, all applied: the status of a block follows an ordered table, and "All passed" never shows for a run that was cut short, a live run with a failed test outside the cases, or an empty run; runs from before 008 have no test names and show counts only; a new section lists the changes to spec 006; the note for old live results is decided at build time, so it cannot appear without a build; the contrast pairs come from the same constants as the style sheet; screenshots at 320 px.
 - The owner approved spec 008 as proposed (2026-12-18): test names shown, no load test on the page, no change to the Allure reports, and the old results note without a weekly build. The owner chose to stop here and start the plan in the next session.
+- Wrote plan 008 for review, not yet committed: the names of failed tests (title path without the file, project kept, because the UI tests run in three browsers) and of questions with an inconclusive case, written in full by the run-info reporter and optional when read; a pure `blockStatus` that follows the spec's table, with a last row that gives "Incomplete" and never "All passed" to a run whose status is not `passed`; colour constants close to GitHub's, a style sheet built from style rules that declare each text's background, and contrast pairs read from the same rules; the page with the banner, tiles, names (10 at most), details and meaning; four shared examples; and `preview-landing.ts`, run by hand, writing 12 screenshots into the git-ignored `site-preview/`. No dependency is added, and no workflow changes.
+- The review session sent 4 findings on plan 008 (1 medium, 2 minor, 1 nit), all checked and applied: the old results note counts from the most recent live run, unpublished included, as the owner chose (see Decisions), and example 3 now shows both notes only with an unpublished run itself more than 8 days old; rule 7 of the status is a guard, because a flaky test under `failOnFlakyTests` and a failed global setup are caught by rules 4 and 5, and its check example uses clean counts; a question's name is its test title, not the message; the names heading is "Tests to look at", and the named colours the check rejects are listed.
+- The review session sent 2 more details, both applied: named colours are matched as whole words inside declaration values only, and the first log line on plan 008 no longer contradicts the correction to rule 7.
+- The owner confirmed option (a) and approved plan 008.
