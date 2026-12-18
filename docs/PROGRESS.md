@@ -20,12 +20,14 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 Feature 008 (landing page design) is done and reviewed, and every check, AC1 to AC8, passed. All 6 tasks are done, with stops after tasks 3 and 5 reviewed by the review session. The owner accepted the design from the screenshots (AC5) and merged pull request #17 into `main` (d374e7a). The public site shows the new page, and the browser check on it saw no request to another host and no policy violation (AC4).
 
+Feature 009 (local server hardening) is done and reviewed, and every check, AC1 to AC7, passed. All 3 tasks are done, with stops after tasks 1 and 3 reviewed by the review session. The owner merged pull request #19 into `main` (cc48adf). The server answers only for `127.0.0.1` or `localhost`, and sends `nosniff` and `frame-ancestors 'none'` on every response, while the decision of 2026-12-15 on scripts stands.
+
 ## Next step
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
-4. Tasks 1 to 3 of 009 are done on `feature/009-local-server-hardening`. Stop for review, then the pull request after the owner confirms it. After 009: explain to the owner how to change the GitHub settings that are pending (see "To be resolved in later specs").
+4. Feature 009 is closed. Pending for the owner: the GitHub settings under "To be resolved in later specs", explained by the code session on 2026-12-18. A `SECURITY.md` would need a spec.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -419,3 +421,5 @@ Dates show when each decision was recorded.
 - Task 3 of 009 done: spec 001 and the README updated. 463 passed, and the load test passed with 641,105 requests, none failed, 95th percentile 1.5 ms. Stop before the pull request.
 - The review session approved tasks 2 and 3, with one minor finding, checked and applied: spec 001's "Changed by" line now names 009.
 - The owner confirmed opening the pull request of 009.
+- Pull request #19 opened. Its `test` check passed in 2 min 17 s. The owner merged it (cc48adf). Feature 009 closed. Nothing needs checking on GitHub, because the change only affects the local server.
+- The code session explained to the owner how to change the pending GitHub settings.
