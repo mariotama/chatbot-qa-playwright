@@ -17,13 +17,18 @@ powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandy
 slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke
 yellow yellowgreen`.split(/\s+/);
 
-const COLOUR_FUNCTIONS = ['rgb(', 'rgba(', 'hsl(', 'hsla(', 'color-mix('];
-const COLOUR_KEYWORDS = ['transparent', 'currentcolor', ...NAMED_COLOURS];
+// The system colours of CSS Color 4, lower-cased like the values they are compared with.
+const SYSTEM_COLOURS = `canvas canvastext linktext visitedtext activetext buttonface buttontext buttonborder field fieldtext
+highlight highlighttext selecteditem selecteditemtext mark marktext graytext accentcolor accentcolortext`.split(/\s+/);
+
+// Matched by whole function name, so `lch` is not found inside `oklch(`, nor `color` inside `color-mix(`.
+const COLOUR_FUNCTIONS = ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color', 'color-mix'];
+const COLOUR_KEYWORDS = ['transparent', 'currentcolor', ...SYSTEM_COLOURS, ...NAMED_COLOURS];
 const VARIABLE_NAMES = new Set(Object.keys(COLOURS.light).map((name) => `--${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`));
 
 /**
  * Every colour in a style sheet that does not come from the constants. The two blocks of variables
- * are removed first. Only declaration values are searched, and names as whole words, so a selector,
+ * are removed first. Only declaration values are searched, and names and functions as whole words, so a selector,
  * a property name or a word such as `!important`, which holds `tan`, is not mistaken for a colour.
  */
 function coloursOutsideConstants(css: string): string[] {
@@ -36,18 +41,20 @@ function coloursOutsideConstants(css: string): string[] {
   );
   return values.flatMap((value) => {
     const words = new Set(value.split(/[^a-z-]+/));
+    const functions = new Set([...value.matchAll(/([a-z-]+)\(/g)].map(([, name]) => name ?? ''));
     const variables = [...value.matchAll(/var\((--[a-z-]+)\)/g)].map(([, name]) => name ?? '');
     return [
       ...(value.includes('#') ? [`a hex colour in "${value}"`] : []),
-      ...COLOUR_FUNCTIONS.filter((name) => value.includes(name)).map((name) => `${name} in "${value}"`),
+      ...COLOUR_FUNCTIONS.filter((name) => functions.has(name)).map((name) => `${name}( in "${value}"`),
       ...COLOUR_KEYWORDS.filter((name) => words.has(name)).map((name) => `${name} in "${value}"`),
       ...variables.filter((name) => !VARIABLE_NAMES.has(name)).map((name) => `the unknown variable ${name} in "${value}"`),
     ];
   });
 }
 
-test('lists the 148 named colours of CSS once each', () => {
+test('lists the 148 named colours and the 19 system colours of CSS once each', () => {
   expect(new Set(NAMED_COLOURS).size).toBe(148);
+  expect(new Set(SYSTEM_COLOURS).size).toBe(19);
 });
 
 test('computes the contrast ratio of WCAG 2.2', () => {
@@ -86,6 +93,10 @@ test('finds a colour written outside the constants, but not a word that holds a 
   expect(coloursOutsideConstants(rule('color: #999'))).toHaveLength(1);
   expect(coloursOutsideConstants(rule('color: tan'))).toEqual(['tan in "tan"']);
   expect(coloursOutsideConstants(rule('outline: 1px solid currentColor'))).toHaveLength(1);
+  expect(coloursOutsideConstants(rule('color: oklch(0.7 0.1 20)'))).toEqual(['oklch( in "oklch(0.7 0.1 20)"']);
+  expect(coloursOutsideConstants(rule('color: color(srgb 1 0 0)'))).toEqual(['color( in "color(srgb 1 0 0)"']);
+  expect(coloursOutsideConstants(rule('background: Canvas'))).toEqual(['canvas in "canvas"']);
+  expect(coloursOutsideConstants(rule('border-color: AccentColor'))).toEqual(['accentcolor in "accentcolor"']);
   expect(coloursOutsideConstants(rule('color: var(--brand)'))).toEqual(['the unknown variable --brand in "var(--brand)"']);
   expect(coloursOutsideConstants(rule('font-weight: 700 !important'))).toEqual([]);
 });
