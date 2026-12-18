@@ -31,6 +31,8 @@ The [results site](https://mariotama.github.io/chatbox-qa-playwright/) has a lan
 | Live | The live workflow on `main`, every Monday and by hand | How one Gemini model, with our prompt and settings, behaved on our cases during one run |
 | Simulated | The pull request workflow, after each push to `main` | That the application and the checks work. It says nothing about a real model |
 
+The landing page says in a few lines what the project is, then shows each mode in its own block: a status (all passed, failures, incomplete, needs attention or no report, each with a word and a symbol as well as a colour), its counts, the names of up to 10 failed or inconclusive tests, the link to its report, and the run's details. Runs from before the names were recorded show counts only. It follows the visitor's light or dark setting, and reads from 320 px wide.
+
 Simulated and live results are kept apart and never added together. Every test in a report carries its mode as a label, and each report's title names its mode, and for live also the model. Its environment section names the mode, the date, the commit and the workflow run, and for live also the model, the runs per question and the requests per minute.
 
 ### Reading a live report
@@ -47,7 +49,7 @@ In the report, each question lists its cases as steps, with their verdicts, and 
 
 The site is rebuilt after each push to `main` and after each live run on `main`, and both reports are built every time. If the newest live run left no results, because its key search failed or it was cancelled, the page keeps the previous live report, with its own date, and notes the newer run. If the newest live results cannot be read, for example because their `run-info.json` is missing, the publication stops and the previous site stays, simulated report included, until a later run publishes. That is on purpose: the site never shows results it cannot vouch for.
 
-The date of the last live run comes first on the landing page, so old results are noticed. GitHub keeps the results for 90 days.
+Each block shows the date of its run. When a newer live run left no results, its note gives the date of that run and of the report that was kept, and the report's date is labelled "Published live run". When the most recent live run, published or not, is more than 8 days older than the build, the page also notes that the weekly run may have stopped. The page is built only after a push to `main` or a live run, so the note appears at the next build. GitHub keeps the results for 90 days.
 
 ## What is tested
 
@@ -305,3 +307,4 @@ Every feature followed the same cycle: a spec, the owner's approval, a technical
 | `npm run typecheck` | Checks the types of the server, the page, the tests and the scripts |
 | `npm run report` | Builds and opens the Allure report of the last test run |
 | `npm run test:load` | Runs the k6 load test against its own simulated server. Needs k6 |
+| `node scripts/site/preview-landing.ts [run-info.json]` | Writes the four example landing pages, and one with the given run, with screenshots in light, dark and 320 px wide, into `site-preview/`, which git ignores |

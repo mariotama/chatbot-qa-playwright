@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 
 ## Current state
 
@@ -22,6 +22,7 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
+3. Tasks 1 to 5 of 008 are done and the owner accepted the design (AC5). The pull request of `feature/008-landing-page` is open. After the merge: task 6, the browser check on the public site (AC4).
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -76,6 +77,9 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 007, with k6 2.4.0 and `@types/k6` 2.4.1 (2026-12-17)
 - [x] Approval of the task list for 007, with stops after tasks 3 and 4 (2026-12-17)
 - [x] Install k6 2.4.0 on the development machine (2026-12-17)
+- [x] Approval of spec 008, with its four open questions answered as proposed (2026-12-18)
+- [x] Approval of plan 008, with the old results note counted from the most recent live run (2026-12-18)
+- [x] Approval of the task list for 008, with stops after tasks 3 and 5 (2026-12-18)
 
 ### To be resolved in later specs
 
@@ -184,6 +188,8 @@ Dates show when each decision was recorded.
 | 2026-12-17 | ESLint ignores `allure-results/`, `allure-report/` and `site/` (outside plan 006, task 3) | ESLint read the generated Allure report and failed with 3895 errors in Allure's own code. The folders join the other generated ones, and no rule changes. Recommended by the review session and approved by the owner |
 | 2026-12-17 | Spec 006 amended: the site loads nothing from another host. The analytics block of Allure's awesome report is removed after each build, a check of the files stops the publication if one remains, and each page gets a Content-Security-Policy | The awesome report sends every visitor's data to Google under Allure's id, with no switch to turn it off. The owner kept the awesome report, which suits the project's purpose, and chose the CSP as defence in depth after weighing it. Recommended and reviewed by the review session |
 | 2026-12-17 | Spec 007: `npm run test:load` starts its own simulated server and measures only it; a failed request breaks the status, the contract or a 5 second timeout, on the script's own metric; no pauses between requests; `LOAD_FAULT` shows each threshold failing; a separate "Load test" workflow on pushes to `main` and by hand, not required; results not on the site | Proposed in spec 007 and chosen by the owner. No pauses keeps principle 9 as it is. A pull request step would add time to every pull request and let a noisy runner block a merge |
+| 2026-12-18 | Spec 008: the landing page gets a project block, a status banner and count tiles per mode, from an ordered status table; colour is never the only signal, every colour pair meets WCAG AA by a check example, and the page keeps no script and its Content-Security-Policy. Failed and inconclusive test names are shown; no load test on the page; no change to Allure; a note for live results more than 8 days old | Visitors, such as recruiters, see the result and the failures first, without giving up the honesty and privacy rules of 006 |
+| 2026-12-18 | Plan 008 reads "the last live run" of AC7 as the most recent live run, published or not: the 8 days count from the later of the published run's end and the unpublished run's start | A newer run that left no results shows that the weekly run has not stopped, and its own note explains it. Counting from the published run only would show two notes that contradict each other. Found by the review session, chosen by the owner (option a) |
 
 ## Session log
 
@@ -359,3 +365,25 @@ Dates show when each decision was recorded.
 - With the owner's confirmation, pull request #15 was opened. Its `test` check passed in 2 min 12 s. While waiting, the code session watched the wrong pull request number (#13, one of the owner's README changes) for about 8 minutes, then found that #15 had passed and been merged. The owner merged #15 (b0957ad).
 - Task 5 of 007: "Load test" ran for the merge and passed (run 50175485950, 874,510 requests, 95th percentile 1.21 ms), its artifact holds the summary, it is not a required check, and it started no publication.
 - Noted on the way: a publication at 22:23 UTC (run 50172189285), after the owner's README pull requests #13 and #14, failed at `deploy-pages` with "Fetching artifact metadata failed", an error on GitHub's side. The next publication, after the merge of #15 (run 50175926712), deployed, so the site is current.
+
+### 2026-12-18 (spec 008)
+
+- The owner asked for a more visual landing page that shows the results and the failures first, for visitors such as recruiters. Spec 008 was drafted on the branch `feature/008-landing-page`: a project block, a status banner and count tiles per mode, colour never the only signal, a contrast check, a dark version, and no change to the page's Content-Security-Policy or to the rules of spec 006.
+- The review session sent 1 important and 5 minor findings on the draft, all applied: the status of a block follows an ordered table, and "All passed" never shows for a run that was cut short, a live run with a failed test outside the cases, or an empty run; runs from before 008 have no test names and show counts only; a new section lists the changes to spec 006; the note for old live results is decided at build time, so it cannot appear without a build; the contrast pairs come from the same constants as the style sheet; screenshots at 320 px.
+- The owner approved spec 008 as proposed (2026-12-18): test names shown, no load test on the page, no change to the Allure reports, and the old results note without a weekly build. The owner chose to stop here and start the plan in the next session.
+- Wrote plan 008 for review, not yet committed: the names of failed tests (title path without the file, project kept, because the UI tests run in three browsers) and of questions with an inconclusive case, written in full by the run-info reporter and optional when read; a pure `blockStatus` that follows the spec's table, with a last row that gives "Incomplete" and never "All passed" to a run whose status is not `passed`; colour constants close to GitHub's, a style sheet built from style rules that declare each text's background, and contrast pairs read from the same rules; the page with the banner, tiles, names (10 at most), details and meaning; four shared examples; and `preview-landing.ts`, run by hand, writing 12 screenshots into the git-ignored `site-preview/`. No dependency is added, and no workflow changes.
+- The review session sent 4 findings on plan 008 (1 medium, 2 minor, 1 nit), all checked and applied: the old results note counts from the most recent live run, unpublished included, as the owner chose (see Decisions), and example 3 now shows both notes only with an unpublished run itself more than 8 days old; rule 7 of the status is a guard, because a flaky test under `failOnFlakyTests` and a failed global setup are caught by rules 4 and 5, and its check example uses clean counts; a question's name is its test title, not the message; the names heading is "Tests to look at", and the named colours the check rejects are listed.
+- The review session sent 2 more details, both applied: named colours are matched as whole words inside declaration values only, and the first log line on plan 008 no longer contradicts the correction to rule 7.
+- The owner confirmed option (a) and approved plan 008.
+- Wrote the task list for 008 for review, not yet committed: six tasks (names in run-info, status and notes, colours, the page, preview with screenshots and README, and the check of the public site after the merge), with stops after tasks 3 and 5.
+- The review session sent 4 points on the task list for 008 (2 minor, 2 nits), all checked and applied: the temporary fault of task 1 is `invented-fact` on the trail mug price question only, failing on P2, because the fault answers 400 on a question without facts; task 4 checks that every class in the four examples has a style rule and every rule matches the page; task 5 regenerates the run-info file if the scratchpad lost it; and the pull request of task 6 waits for the owner's confirmation.
+- The owner approved the task list for 008.
+- Task 1 of 008 done: the names of failed tests and of questions with an inconclusive case in `run-info.json`. A temporary `invented-fact` in the trail mug price question failed it on P2 and wrote its name alone. `npm.cmd test`: 416 passed.
+- Task 2 of 008 done: `blockStatus` and `hasOldLiveResults`, with 16 check examples, each condition seen to fail. 432 passed.
+- Task 3 of 008 done: the colour constants, the style rules, the style sheet and the contrast check, 52 pairs, the lowest 5.19 to 1 for text and 3.45 to 1 for a border. 440 passed. Stop for review.
+- The review session approved tasks 1 to 3, with 1 minor finding and 1 optional nit. The minor one, applied: the colour check also rejects the CSS Color 4 functions and the system colours, matched by whole name. The nit asked for a "published 10 days, unpublished 2 days" example, which the first line of "counts from a newer run that was not published" already is, so nothing changed.
+- The owner gave the go-ahead for tasks 4 and 5.
+- Task 4 of 008 done: the new page, the four examples and the repository link. Every class has a rule and every rule matches the page. The site built locally from runs 50047832402 and 50178385512 passed `check-in-browser.ts`. Three small deviations are recorded in the task list: "The report below is older", consistent counts in the live failures example, and no class on the meaning sentence. 452 passed.
+- Task 5 of 008 done: `preview-landing.ts`, the README and `/site-preview/` in `.gitignore`. 12 screenshots of the examples and 3 of the run from task 1's fault. `.tile` got `box-sizing: border-box`, so tiles wrap two per row at 320 px. Stop: the owner sees the screenshots (AC5) before the pull request.
+- The review session approved tasks 4 and 5, with 1 minor finding and 1 nit, both checked and applied: the unpublished note names the kept report's date, the detail row says "Published live run" when a newer run left no results, the README says so, and the day of each date stays on one line. Screenshots made again.
+- The owner accepted the design shown in the screenshots (AC5), and confirmed opening the pull request.

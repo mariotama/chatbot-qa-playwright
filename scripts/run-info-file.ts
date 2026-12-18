@@ -30,6 +30,15 @@ function optionalString(fields: Map<string, unknown>, key: string): string | und
   return typeof value === 'string' ? value : null;
 }
 
+/** A list of text, nothing when the field is absent (files from before spec 008), or null when invalid. */
+function optionalNames(fields: Map<string, unknown>, key: string): string[] | undefined | null {
+  if (!fields.has(key)) {
+    return undefined;
+  }
+  const value = fields.get(key);
+  return Array.isArray(value) && value.every((name): name is string => typeof name === 'string') ? [...value] : null;
+}
+
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0;
 }
@@ -80,6 +89,14 @@ export function parseRunInfo(value: unknown): RunInfo | string {
     }
     live = { model, runsPerQuestion, requestsPerMinute };
   }
+  const failedTests = optionalNames(fields, 'failedTests');
+  if (failedTests === null) {
+    return 'its failed test names are not a list of text';
+  }
+  const inconclusiveQuestions = optionalNames(fields, 'inconclusiveQuestions');
+  if (inconclusiveQuestions === null) {
+    return 'its inconclusive question names are not a list of text';
+  }
   return {
     mode,
     finishedAt,
@@ -89,6 +106,8 @@ export function parseRunInfo(value: unknown): RunInfo | string {
     tests,
     ...(cases === undefined ? {} : { cases }),
     ...(live === undefined ? {} : { live }),
+    ...(failedTests === undefined ? {} : { failedTests }),
+    ...(inconclusiveQuestions === undefined ? {} : { inconclusiveQuestions }),
   };
 }
 

@@ -118,7 +118,8 @@ function main(): void {
   try {
     const live = siteBlock('live');
     const simulated = siteBlock('simulated');
-    writeFileSync(join(output, 'index.html'), renderLandingPage({ live, simulated, builtAt: new Date().toISOString() }));
+    const repositoryUrl = `${process.env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}`;
+    writeFileSync(join(output, 'index.html'), renderLandingPage({ live, simulated, builtAt: new Date().toISOString(), repositoryUrl }));
     // A finding throws, so the workflow deploys nothing and the previous site stays.
     checkFolder(output);
   } finally {
