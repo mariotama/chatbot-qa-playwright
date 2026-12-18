@@ -22,7 +22,7 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
-3. Spec 008 (landing page design) and plan 008 were approved on 2026-12-18. Next: write the task list for 008 (`docs/tasks/008.md`) on the branch `feature/008-landing-page`, send it to the review session, and wait for the owner's approval. No code yet.
+3. Spec 008, plan 008 and its task list were approved on 2026-12-18. Next: tasks 1 to 3 on the branch `feature/008-landing-page`, then a stop for review. Then tasks 4 and 5, and a stop where the owner sees the screenshots before the pull request.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -79,6 +79,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Install k6 2.4.0 on the development machine (2026-12-17)
 - [x] Approval of spec 008, with its four open questions answered as proposed (2026-12-18)
 - [x] Approval of plan 008, with the old results note counted from the most recent live run (2026-12-18)
+- [x] Approval of the task list for 008, with stops after tasks 3 and 5 (2026-12-18)
 
 ### To be resolved in later specs
 
@@ -374,3 +375,6 @@ Dates show when each decision was recorded.
 - The review session sent 4 findings on plan 008 (1 medium, 2 minor, 1 nit), all checked and applied: the old results note counts from the most recent live run, unpublished included, as the owner chose (see Decisions), and example 3 now shows both notes only with an unpublished run itself more than 8 days old; rule 7 of the status is a guard, because a flaky test under `failOnFlakyTests` and a failed global setup are caught by rules 4 and 5, and its check example uses clean counts; a question's name is its test title, not the message; the names heading is "Tests to look at", and the named colours the check rejects are listed.
 - The review session sent 2 more details, both applied: named colours are matched as whole words inside declaration values only, and the first log line on plan 008 no longer contradicts the correction to rule 7.
 - The owner confirmed option (a) and approved plan 008.
+- Wrote the task list for 008 for review, not yet committed: six tasks (names in run-info, status and notes, colours, the page, preview with screenshots and README, and the check of the public site after the merge), with stops after tasks 3 and 5.
+- The review session sent 4 points on the task list for 008 (2 minor, 2 nits), all checked and applied: the temporary fault of task 1 is `invented-fact` on the trail mug price question only, failing on P2, because the fault answers 400 on a question without facts; task 4 checks that every class in the four examples has a style rule and every rule matches the page; task 5 regenerates the run-info file if the scratchpad lost it; and the pull request of task 6 waits for the owner's confirmation.
+- The owner approved the task list for 008.
