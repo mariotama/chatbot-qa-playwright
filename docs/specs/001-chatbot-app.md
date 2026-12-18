@@ -66,6 +66,7 @@ The message is trimmed before it is checked, and must have 1 to 500 characters. 
 | `message` is empty or only whitespace | 400 | `EMPTY_MESSAGE` |
 | `message` has more than 500 characters | 400 | `MESSAGE_TOO_LONG` |
 | Unknown API route | 404 | `NOT_FOUND` |
+| `Host` is not `127.0.0.1` or `localhost`, added by [spec 009](009-local-server-hardening.md) | 403 | `FORBIDDEN_HOST` |
 
 Emoji, non-Latin text, HTML and script markup are valid input. They are treated as plain text and get a normal answer.
 
@@ -195,7 +196,7 @@ The server listens only on the local machine. This feature needs no secrets.
 - The Gemini provider (004). This includes how to classify an answer that Gemini blocks with its own safety filters.
 - Automated tests. They start in 002 and 003.
 - Rate limiting, user sessions, stored conversations and logs of message content.
-- Security headers such as a content security policy. The protection under test is that the page inserts text, not HTML.
+- A content security policy that controls scripts, styles or loads. The protection under test is that the page inserts text, not HTML. The two headers of [spec 009](009-local-server-hardening.md), `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`, are in scope.
 - Visual design beyond a clean, readable page.
 
 ## Acceptance criteria

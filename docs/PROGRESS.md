@@ -25,7 +25,7 @@ Feature 008 (landing page design) is done and reviewed, and every check, AC1 to 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
-4. Task 1 of 009 is done on `feature/009-local-server-hardening`. Stop for review by the review session and the owner, then tasks 2 and 3.
+4. Tasks 1 to 3 of 009 are done on `feature/009-local-server-hardening`. Stop for review, then the pull request after the owner confirms it. After 009: explain to the owner how to change the GitHub settings that are pending (see "To be resolved in later specs").
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -416,3 +416,4 @@ Dates show when each decision was recorded.
 - Task 1 of 009 done: the host check, the two headers, the last 404, `FORBIDDEN_HOST`, `raw-http.ts` and 9 API tests, each fault seen to fail, and the refusal seen by hand with `curl.exe`. `npm.cmd test`: 460 passed. Stop for review.
 - The review session approved task 1, with one optional point applied in task 2. The owner confirmed tasks 2 and 3.
 - Task 2 of 009 done: the page reports no policy violation in the three browsers, seen to fail with a temporary `style-src 'none'`. A temporary `script-src 'self'` made the 9 P6 fault tests fail, which shows why the decision of 2026-12-15 stands.
+- Task 3 of 009 done: spec 001 and the README updated. 463 passed, and the load test passed with 641,105 requests, none failed, 95th percentile 1.5 ms. Stop before the pull request.
