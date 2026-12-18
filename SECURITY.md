@@ -35,13 +35,13 @@ So that a report never costs anyone anything:
 - never run load tests or automated scans against the published site; reading its pages is fine;
 - never attack third-party services, prompt injection included: only this project's own chatbot.
 
-Good-faith research that follows these rules is welcome, and the owner will take no action against the reporter.
+Good-faith research that follows these rules is welcome, and the owner will take no action against you.
 
 ## What to expect
 
 This is a personal project, maintained in spare time. Reports are read within 14 days, and fixed as time allows.
 
-If you want, you are credited in the published advisory.
+If you wish, you will be credited in the published advisory.
 
 ## Supported versions
 
