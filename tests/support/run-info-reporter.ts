@@ -3,17 +3,19 @@ import { join } from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
 import type { Annotation } from './repeated-reporter.ts';
 import { casesOf, repeatedQuestions } from './repeated-cases.ts';
-import { countCases, countOutcomes, workflowFields } from './run-info.ts';
+import { REPEATED_PROJECT, caseSummary, countCases, countOutcomes, failedTestNames, inconclusiveQuestionNames, workflowFields } from './run-info.ts';
 import type { RunInfo } from './run-info.ts';
 import { requestsPerMinute, runsPerQuestion } from './live-settings.ts';
 import { runMode } from './run-mode.ts';
 
-const REPEATED_PROJECT = 'repeated';
 // Playwright empties this folder when a run starts, so the file always belongs to the last run, and
 // it stays outside allure-results/, which Allure reads as results.
 const RUN_INFO_PATH = join('test-results', 'run-info.json');
 
-/** Writes `test-results/run-info.json`: the mode, the run's metadata and its counts (spec 006). */
+/**
+ * Writes `test-results/run-info.json`: the mode, the run's metadata, its counts (spec 006) and the
+ * names of its failed and inconclusive tests (spec 008).
+ */
 export default class RunInfoReporter implements Reporter {
   private suite: Suite | undefined;
   private readonly annotations = new Map<string, readonly Annotation[]>();
@@ -41,7 +43,10 @@ export default class RunInfoReporter implements Reporter {
 
   onEnd(result: FullResult): void {
     const tests = this.suite?.allTests() ?? [];
-    const cases = countCases(casesOf(repeatedQuestions), this.annotations);
+    const summary = caseSummary(casesOf(repeatedQuestions), this.annotations);
+    const cases = countCases(summary);
+    // Titles only, never an answer or an error text (principle 13).
+    const failedTests = failedTestNames(tests.map((test) => ({ titlePath: test.titlePath(), outcome: test.outcome() })));
     const info: RunInfo = {
       mode: runMode,
       finishedAt: new Date().toISOString(),
@@ -52,6 +57,8 @@ export default class RunInfoReporter implements Reporter {
       ...(runMode === 'live'
         ? { live: { model: this.model ?? 'not reported', runsPerQuestion: runsPerQuestion(), requestsPerMinute: requestsPerMinute() } }
         : {}),
+      failedTests,
+      inconclusiveQuestions: inconclusiveQuestionNames(summary, failedTests),
     };
     mkdirSync('test-results', { recursive: true });
     writeFileSync(RUN_INFO_PATH, `${JSON.stringify(info, null, 2)}\n`);
