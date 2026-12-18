@@ -299,6 +299,9 @@ Every feature followed the same cycle: a spec, the owner's approval, a technical
 | UI tests | [005](docs/specs/005-ui-tests.md) | [005](docs/plans/005.md) | [005](docs/tasks/005.md) |
 | Reporting | [006](docs/specs/006-reporting.md) | [006](docs/plans/006.md) | [006](docs/tasks/006.md) |
 | Load test | [007](docs/specs/007-load-test.md) | [007](docs/plans/007.md) | [007](docs/tasks/007.md) |
+| Landing page design | [008](docs/specs/008-landing-page.md) | [008](docs/plans/008.md) | [008](docs/tasks/008.md) |
+| Local server hardening | [009](docs/specs/009-local-server-hardening.md) | [009](docs/plans/009.md) | [009](docs/tasks/009.md) |
+| Security policy | [010](docs/specs/010-security-policy.md) | [010](docs/plans/010.md) | [010](docs/tasks/010.md) |
 
 ## Commands
 
