@@ -281,6 +281,10 @@ The workflow "Load test" runs `npm run test:load` on GitHub after pushes to `mai
 
 The checks are rules, not a second model acting as judge. They can misread a correct answer worded in an unexpected way, and they can miss a subtle error that no rule describes. Real answers have been used to calibrate them, and the misreads found are recorded in [PROGRESS.md](docs/PROGRESS.md).
 
+## Security
+
+To report a security problem, follow [SECURITY.md](SECURITY.md): report it privately, not in a public issue.
+
 ## How the project was built
 
 Every feature followed the same cycle: a spec, the owner's approval, a technical plan, small tasks with one commit each, and a review. The rules that every spec follows are in the [constitution](docs/constitution.md).
