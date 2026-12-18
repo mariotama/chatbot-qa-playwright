@@ -18,11 +18,13 @@ The amendment to 006, "No third-party scripts", is done and reviewed: AC9 to AC1
 
 Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passed. All 5 tasks are done, with stops after tasks 3 and 4 reviewed by the review session. The owner merged pull request #15 into `main` (b0957ad). The "Load test" workflow passed on `main` (run 50175485950): 874,510 requests in 1 minute, none failed, 95th percentile 1.21 ms. Locally, 639,195 to 688,130 requests and a 95th percentile of 1.24 to 4.27 ms. Both are far below the targets of spec 000, which stay as they are.
 
+Feature 008 (landing page design) is done and reviewed, and every check, AC1 to AC8, passed. All 6 tasks are done, with stops after tasks 3 and 5 reviewed by the review session. The owner accepted the design from the screenshots (AC5) and merged pull request #17 into `main` (d374e7a). The public site shows the new page, and the browser check on it saw no request to another host and no policy violation (AC4).
+
 ## Next step
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
-3. Tasks 1 to 5 of 008 are done and the owner accepted the design (AC5). The pull request of `feature/008-landing-page` is open. After the merge: task 6, the browser check on the public site (AC4).
+3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -387,3 +389,5 @@ Dates show when each decision was recorded.
 - Task 5 of 008 done: `preview-landing.ts`, the README and `/site-preview/` in `.gitignore`. 12 screenshots of the examples and 3 of the run from task 1's fault. `.tile` got `box-sizing: border-box`, so tiles wrap two per row at 320 px. Stop: the owner sees the screenshots (AC5) before the pull request.
 - The review session approved tasks 4 and 5, with 1 minor finding and 1 nit, both checked and applied: the unpublished note names the kept report's date, the detail row says "Published live run" when a newer run left no results, the README says so, and the day of each date stays on one line. Screenshots made again.
 - The owner accepted the design shown in the screenshots (AC5), and confirmed opening the pull request.
+- Pull request #17 opened. Its `test` check passed in 2 min 26 s. The owner merged it (d374e7a).
+- Task 6 of 008: "Publish report" deployed the site (run 50285568925), and `check-in-browser.ts` passed on the public site: 48 requests, only to `mariotama.github.io`, and no policy violation. Feature 008 closed.
