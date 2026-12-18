@@ -25,7 +25,7 @@ Feature 008 (landing page design) is done and reviewed, and every check, AC1 to 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
-4. Spec 009, plan 009 and its task list were approved on 2026-12-18. Next: task 1, then a stop for review.
+4. Task 1 of 009 is done on `feature/009-local-server-hardening`. Stop for review by the review session and the owner, then tasks 2 and 3.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -413,3 +413,4 @@ Dates show when each decision was recorded.
 - Wrote the task list for 009 for review, not yet committed: three tasks (the host check, headers and API tests; the page test and P6; docs and the full checks, the load test included), with stops after tasks 1 and 3.
 - The review session sent 1 minor point on the task list for 009, checked and applied: the manual check starts `node app/server/main.ts` directly, stops it by its id, and uses `curl.exe`.
 - The owner approved the task list for 009.
+- Task 1 of 009 done: the host check, the two headers, the last 404, `FORBIDDEN_HOST`, `raw-http.ts` and 9 API tests, each fault seen to fail, and the refusal seen by hand with `curl.exe`. `npm.cmd test`: 460 passed. Stop for review.
