@@ -28,7 +28,7 @@ Feature 009 (local server hardening) is done and reviewed, and every check, AC1 
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
-5. Spec 010 (security policy, `SECURITY.md`) is approved, on `feature/010-security-policy`. Task 1 of 010 is done on `feature/010-security-policy`. Next: the review session, then the pull request after the owner confirms it.
+5. Spec 010 (security policy, `SECURITY.md`) is approved, on `feature/010-security-policy`. Task 1 of 010 is done on `feature/010-security-policy`, and its pull request is open. Next: the owner's merge, then task 2 on `feature/010-close`.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -436,3 +436,4 @@ Dates show when each decision was recorded.
 - Task list 010 drafted for review: (1) `SECURITY.md` and the README section, with the checks of AC1, AC2, AC3 and AC5 and AC4 seen to fail before the merge; (2) the close on `feature/010-close`, with AC4 after the merge and AC6. Stops after each task.
 - The owner approved task list 010.
 - Task 1 done: `SECURITY.md` at the root and a `## Security` section in the README. Every check of the task passed, and GraphQL still reports no policy, as expected before the merge. The site's policy lives in `scripts/site/harden-report.ts`, not in `landing-page.ts` as the plan said; the claim in `SECURITY.md` is unaffected. Found outside the scope of 010: the README's "How the project was built" table stops at 007, without rows for 008 and 009.
+- The review session approved task 1 with a wording nit, verified and applied (28012f7): two sentences of `SECURITY.md` now address the reader as "you". The owner decided, confirmed directly, that the closing task completes the README table with rows for 008, 009 and 010; spec 010 (a new AC7) and task 2 now say so.

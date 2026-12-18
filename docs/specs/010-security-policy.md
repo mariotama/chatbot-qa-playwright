@@ -39,7 +39,7 @@ The file never names the owner's email address or any other personal detail: the
 
 ## Other changes
 
-- **README:** one line in a fitting section, linking to `SECURITY.md` for security reports.
+- **README:** one line in a fitting section, linking to `SECURITY.md` for security reports. Added by the owner on 2026-12-18, after task 1: in the closing task, the table "How the project was built", which stops at 007, gets rows for 008, 009 and 010.
 - **PROGRESS.md:** the GitHub settings item under "To be resolved in later specs" says that a `SECURITY.md` still needs a spec. When 010 closes, that note says it was added by 010. On the same branch, PROGRESS also records that the three workflows of the merge of #20 passed under the new action rules, as agreed at the close of 009.
 
 ## Checks
@@ -87,3 +87,4 @@ The owner approved the spec on 2026-12-18 and chose each proposal:
 | AC4 | GitHub's API reports `isSecurityPolicyEnabled: false` before the merge, and `true` after it, with `securityPolicyUrl` pointing to the file |
 | AC5 | `npm test`, the type check and the linter pass, and no code, test, script or workflow changes |
 | AC6 | PROGRESS.md records the close of 010, updates the note on `SECURITY.md`, and records the runs of the merge of #20 |
+| AC7 | The README table "How the project was built" has rows for 008, 009 and 010, and every link in them exists |
