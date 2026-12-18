@@ -25,7 +25,7 @@ Feature 008 (landing page design) is done and reviewed, and every check, AC1 to 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
-4. Spec 009 (local server hardening) was approved on 2026-12-18. Next: plan 009 on `feature/009-local-server-hardening`, sent to the review session, then the owner's approval. No code yet.
+4. Spec 009 and plan 009 (local server hardening) were approved on 2026-12-18. Next: the task list for 009, sent to the review session, then the owner's approval. No code yet.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -84,6 +84,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 008, with the old results note counted from the most recent live run (2026-12-18)
 - [x] Approval of the task list for 008, with stops after tasks 3 and 5 (2026-12-18)
 - [x] Approval of spec 009, with its three open questions answered as proposed (2026-12-18)
+- [x] Approval of plan 009 (2026-12-18)
 
 ### To be resolved in later specs
 
@@ -405,3 +406,6 @@ Dates show when each decision was recorded.
 - Spec 009 (local server hardening) drafted for review on the branch `feature/009-local-server-hardening`.
 - The review session sent 3 findings on spec 009 (2 medium, 1 minor), all checked and applied: Node.js answers an HTTP/1.1 request without `Host` with its own 400 before the application, so the 403 applies to an HTTP/1.0 one and the headers cover the responses the application sends; Express's final handler replaces the policy on a 404 of a page path, so the application answers those itself; and the whole host name is compared, with more refusal cases.
 - The owner approved spec 009, with its three open questions answered as proposed.
+- Wrote plan 009 for review, not yet committed: `securityHeaders` and `requireLocalHost` mounted first, with an anchored regex on the raw `Host` header; a last 404 so Express's final handler never replaces the policy, and static files without redirects for the same reason; `FORBIDDEN_HOST` in the contract; a raw HTTP helper over `node:net` for chosen `Host` values; a UI test that the normal page reports no policy violation; and a temporary `script-src 'self'` that shows the P6 fault tests would fail under a policy on scripts. No dependency.
+- The review session sent 1 medium finding on plan 009, checked and applied: the UI test collects violations with the `securitypolicyviolation` event instead of the console, and is seen to fail in each browser with a temporary `style-src 'none'`, which keeps the page working (the review session proposed `script-src 'none'`, which would stop the page's own script).
+- The owner approved plan 009.
