@@ -22,7 +22,7 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
-3. Spec 008, plan 008 and its task list were approved on 2026-12-18. Next: tasks 1 to 3 on the branch `feature/008-landing-page`, then a stop for review. Then tasks 4 and 5, and a stop where the owner sees the screenshots before the pull request.
+3. Tasks 1 to 3 of 008 are done, on the branch `feature/008-landing-page`. Stop for review by the review session and the owner. Then tasks 4 and 5, and a stop where the owner sees the screenshots before the pull request.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -378,3 +378,6 @@ Dates show when each decision was recorded.
 - Wrote the task list for 008 for review, not yet committed: six tasks (names in run-info, status and notes, colours, the page, preview with screenshots and README, and the check of the public site after the merge), with stops after tasks 3 and 5.
 - The review session sent 4 points on the task list for 008 (2 minor, 2 nits), all checked and applied: the temporary fault of task 1 is `invented-fact` on the trail mug price question only, failing on P2, because the fault answers 400 on a question without facts; task 4 checks that every class in the four examples has a style rule and every rule matches the page; task 5 regenerates the run-info file if the scratchpad lost it; and the pull request of task 6 waits for the owner's confirmation.
 - The owner approved the task list for 008.
+- Task 1 of 008 done: the names of failed tests and of questions with an inconclusive case in `run-info.json`. A temporary `invented-fact` in the trail mug price question failed it on P2 and wrote its name alone. `npm.cmd test`: 416 passed.
+- Task 2 of 008 done: `blockStatus` and `hasOldLiveResults`, with 16 check examples, each condition seen to fail. 432 passed.
+- Task 3 of 008 done: the colour constants, the style rules, the style sheet and the contrast check, 52 pairs, the lowest 5.19 to 1 for text and 3.45 to 1 for a border. 440 passed. Stop for review.
