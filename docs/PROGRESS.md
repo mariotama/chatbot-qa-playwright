@@ -22,7 +22,7 @@ Feature 007 (load test) is done and reviewed, and every check, AC1 to AC7, passe
 
 1. After the first weekly live runs, check the share of inconclusive cases (see "To be resolved in later specs"). The first one is on Monday 2026-12-21 at 06:00 UTC and spends about 220 of the day's 500 requests: 44 questions with 5 runs each, now that 005 added the 3 page questions.
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
-3. Tasks 1 to 5 of 008 are done, on the branch `feature/008-landing-page`. Stop: the owner looks at the screenshots in `site-preview/` and accepts the design (AC5), or asks for changes. Then the pull request, after the owner confirms it, and task 6 after the merge.
+3. Tasks 1 to 5 of 008 are done and the owner accepted the design (AC5). The pull request of `feature/008-landing-page` is open. After the merge: task 6, the browser check on the public site (AC4).
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -386,3 +386,4 @@ Dates show when each decision was recorded.
 - Task 4 of 008 done: the new page, the four examples and the repository link. Every class has a rule and every rule matches the page. The site built locally from runs 50047832402 and 50178385512 passed `check-in-browser.ts`. Three small deviations are recorded in the task list: "The report below is older", consistent counts in the live failures example, and no class on the meaning sentence. 452 passed.
 - Task 5 of 008 done: `preview-landing.ts`, the README and `/site-preview/` in `.gitignore`. 12 screenshots of the examples and 3 of the run from task 1's fault. `.tile` got `box-sizing: border-box`, so tiles wrap two per row at 320 px. Stop: the owner sees the screenshots (AC5) before the pull request.
 - The review session approved tasks 4 and 5, with 1 minor finding and 1 nit, both checked and applied: the unpublished note names the kept report's date, the detail row says "Published live run" when a newer run left no results, the README says so, and the day of each date stays on one line. Screenshots made again.
+- The owner accepted the design shown in the screenshots (AC5), and confirmed opening the pull request.
