@@ -28,7 +28,7 @@ Feature 009 (local server hardening) is done and reviewed, and every check, AC1 
 2. Every feature of spec 000 exists. Any further work needs a new spec and the owner's approval.
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
-5. Spec 010 (security policy, `SECURITY.md`) is approved, on `feature/010-security-policy`. Next: plan 010.
+5. Spec 010 (security policy, `SECURITY.md`) is approved, on `feature/010-security-policy`. Plan 010 is approved. Next: the task list.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -431,3 +431,5 @@ Dates show when each decision was recorded.
 - The owner asked for a spec for `SECURITY.md` before Monday's live run, relayed by the review session and confirmed directly. Spec 010 drafted for review: the reporting form as the only channel, no personal detail, the scope (code, workflows, published site) and what is out of it, rules for testing, supported versions, a README link, and a check through GitHub's API (`isSecurityPolicyEnabled`), false before the merge. Open questions: the response time, a known limits section, credit and, after the review, a safe-harbour sentence.
 - The review session found 1 medium, 1 minor and 1 suggestion, all verified and applied: parts 4 and 5 contradicted each other (a flaw shown on the reporter's own live copy was out of scope), so the scope now excludes only the reporter's own environment; model behaviour (P1 to P5) goes in a normal issue, while script running in the page (P6) is in scope; the safe-harbour sentence became question 4.
 - The owner approved spec 010 with the four proposals: 14 days to read a report, no known limits section, credit if the reporter wants it, and the safe-harbour sentence.
+- Plan 010 drafted for review: `SECURITY.md` at the root with six headings, a `## Security` section in the README before "How the project was built", and the checks of each criterion. AC4's `true` can only be seen after the merge, so it is a closing task. The review session found one nit, verified and applied: the in-scope example named spec 009, which means nothing to a reporter; the file now cites no internal number, the properties P1 to P6 included.
+- The owner approved plan 010.
