@@ -1,8 +1,8 @@
 # Chatbox QA with Playwright
 
-[![Pull request](https://github.com/mariotama/chatbox-qa-playwright/actions/workflows/pull-request.yml/badge.svg)](https://github.com/mariotama/chatbox-qa-playwright/actions/workflows/pull-request.yml) [![Live run](https://github.com/mariotama/chatbox-qa-playwright/actions/workflows/live.yml/badge.svg)](https://github.com/mariotama/chatbox-qa-playwright/actions/workflows/live.yml)
+[![Pull request](https://github.com/mariotama/chatbot-qa-playwright/actions/workflows/pull-request.yml/badge.svg)](https://github.com/mariotama/chatbot-qa-playwright/actions/workflows/pull-request.yml) [![Live run](https://github.com/mariotama/chatbot-qa-playwright/actions/workflows/live.yml/badge.svg)](https://github.com/mariotama/chatbot-qa-playwright/actions/workflows/live.yml)
 
-**[See the latest test results →](https://mariotama.github.io/chatbox-qa-playwright/)**
+**[See the latest test results →](https://mariotama.github.io/chatbot-qa-playwright/)**
 
 ## Highlights
 
@@ -18,13 +18,13 @@ A test framework for an AI chatbot. The system under test is a small customer su
 
 An AI chatbot can say the same thing in different words each time, so tests that compare exact text fail when nothing is wrong, and loose tests pass while the bot invents a price. This project tests the properties every good answer must have, and proves that each check notices when an answer lacks them.
 
-**Results:** <https://mariotama.github.io/chatbox-qa-playwright/>
+**Results:** <https://mariotama.github.io/chatbot-qa-playwright/>
 
 The framework is built in stages. Every feature of the plan exists, the load test included. See the [project overview](docs/specs/000-overview.md) for the plan and [PROGRESS.md](docs/PROGRESS.md) for the current state.
 
 ## The results
 
-The [results site](https://mariotama.github.io/chatbox-qa-playwright/) has a landing page and two [Allure](https://allurereport.org/) reports, each showing its latest run:
+The [results site](https://mariotama.github.io/chatbot-qa-playwright/) has a landing page and two [Allure](https://allurereport.org/) reports, each showing its latest run:
 
 | Report | Comes from | What it shows |
 | --- | --- | --- |

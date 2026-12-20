@@ -4,7 +4,7 @@ This repository is a test framework for the customer support chatbot of a fictio
 
 ## Reporting a vulnerability
 
-Report it privately through GitHub's form: <https://github.com/mariotama/chatbox-qa-playwright/security/advisories/new>.
+Report it privately through GitHub's form: <https://github.com/mariotama/chatbot-qa-playwright/security/advisories/new>.
 
 Please do not report it in a public issue, a pull request or a discussion. Never include a real secret, such as an API key, in a report, even one of your own.
 
@@ -14,7 +14,7 @@ In scope:
 
 - the code in this repository: the chatbot's server and page, the tests and the scripts;
 - the GitHub Actions workflows, and how they handle the Gemini key and the published results;
-- the published results site, <https://mariotama.github.io/chatbox-qa-playwright/>;
+- the published results site, <https://mariotama.github.io/chatbot-qa-playwright/>;
 - a flaw in this code shown on a local copy you started, live mode with your own key included, such as the DNS rebinding of the local server, now closed;
 - a message that makes code run in the chat page.
 
