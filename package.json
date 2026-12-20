@@ -1,5 +1,5 @@
 {
-  "name": "chatbox-qa-playwright",
+  "name": "chatbot-qa-playwright",
   "version": "0.1.0",
   "description": "Test framework for a non-deterministic AI chatbot, with Playwright and TypeScript",
   "private": true,
