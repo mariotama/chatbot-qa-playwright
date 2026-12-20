@@ -3,17 +3,14 @@
 //
 // Variables: LOAD_PORT (3200 by default) and LOAD_FAULT (one of the three faults of spec 007).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import type { ChildProcess } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readLoadFault } from '../load/judge-response.ts';
 import type { LoadFault } from '../load/judge-response.ts';
+import { HOST, StopError, checkPortIsFree, checkSimulatedMode, startSimulatedServer, stopServer } from './local-server.ts';
 
-const HOST = '127.0.0.1';
 const RESULTS = 'load-results';
-const START_LIMIT_MS = 30_000;
 
 /**
  * The only variables k6 inherits: what a program needs to run on Windows, macOS and Linux. Every K6_*
@@ -39,8 +36,6 @@ const INSTALL_HELP = `k6 is not installed, or not on the PATH. Install k6 2.4.0,
   macOS:   brew install k6
   Linux:   see https://grafana.com/docs/k6/latest/set-up/install-k6/`;
 
-class StopError extends Error {}
-
 function readPort(): number {
   const value = process.env['LOAD_PORT'] ?? '3200';
   const port = Number(value);
@@ -56,67 +51,6 @@ function checkK6(): void {
     throw new StopError(INSTALL_HELP);
   }
   console.log(result.stdout.trim());
-}
-
-async function checkPortIsFree(port: number): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    const probe = createServer();
-    probe.once('error', () => reject(new StopError(`Port ${port} is already in use, so nothing is measured. Free it, or set LOAD_PORT.`)));
-    probe.listen(port, HOST, () => probe.close(() => resolve()));
-  });
-}
-
-/**
- * Starts the server and waits for its own start line, not for any answer on the port, so another process
- * that took the port meanwhile cannot be measured. No --env-file: .env is never read.
- */
-async function startServer(port: number): Promise<ChildProcess> {
-  const server = spawn(process.execPath, ['app/server/main.ts'], {
-    env: { ...process.env, CHAT_PROVIDER: 'simulated', PORT: String(port) },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  const expected = `Larkfield chatbot (simulated mode): http://${HOST}:${port}`;
-  let output = '';
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new StopError(`The server did not start within ${START_LIMIT_MS / 1000} seconds.`)), START_LIMIT_MS);
-      const read = (chunk: Buffer): void => {
-        output += chunk.toString();
-        if (output.includes(expected)) {
-          clearTimeout(timer);
-          resolve();
-        }
-      };
-      server.stdout?.on('data', read);
-      server.stderr?.on('data', read);
-      server.once('exit', (code) => {
-        clearTimeout(timer);
-        reject(new StopError(`The server stopped before it started listening, with code ${String(code)}.`));
-      });
-    });
-  } catch (error) {
-    await stopServer(server);
-    throw new StopError(`${error instanceof Error ? error.message : String(error)}\nThe server's output:\n${output.trim() || '(none)'}`);
-  }
-  return server;
-}
-
-async function stopServer(server: ChildProcess): Promise<void> {
-  if (server.exitCode !== null || server.signalCode !== null) {
-    return;
-  }
-  const exited = new Promise<void>((resolve) => server.once('exit', () => resolve()));
-  server.kill();
-  await exited;
-}
-
-async function checkMode(baseUrl: string): Promise<void> {
-  const response = await fetch(`${baseUrl}/api/health`);
-  const body: unknown = await response.json();
-  const mode = typeof body === 'object' && body !== null && 'mode' in body ? body.mode : undefined;
-  if (mode !== 'simulated') {
-    throw new StopError(`The load test measures simulated mode only, but the server reports ${String(mode)}.`);
-  }
 }
 
 function commitOf(): string {
@@ -252,13 +186,13 @@ async function main(): Promise<number> {
   const fault = readFault();
   const port = readPort();
   checkK6();
-  await checkPortIsFree(port);
+  await checkPortIsFree(port, `Port ${port} is already in use, so nothing is measured. Free it, or set LOAD_PORT.`);
   const baseUrl = `http://${HOST}:${port}`;
   const commit = commitOf();
   const work = mkdtempSync(join(tmpdir(), 'load-test-'));
-  const server = await startServer(port);
+  const server = await startSimulatedServer(port);
   try {
-    await checkMode(baseUrl);
+    await checkSimulatedMode(baseUrl, (mode) => `The load test measures simulated mode only, but the server reports ${mode}.`);
     const exitCode = await runK6(baseUrl, fault, commit, work);
     // k6 writes no summary when it stops before the load, for example on a script error.
     if (existsSync(join(work, 'k6-summary.json'))) {
