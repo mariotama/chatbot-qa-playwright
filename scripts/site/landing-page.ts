@@ -201,7 +201,7 @@ ${styleSheet()}
 <body>
 <header>
 <h1>Larkfield chatbot test results</h1>
-<p>A test framework for the customer support chatbot of a fictional online shop. It checks the chatbot's API and its page, asks a real model the same questions every week, and runs a load test. Simulated and live results are kept apart, and never added together.</p>
+<p>A test framework for the customer support chatbot of a fictional online shop. It checks the chatbot's API and its page, asks a real model the same questions every week while the project is maintained, and runs a load test. Simulated and live results are kept apart, and never added together.</p>
 <ul class="tools" aria-label="Main tools">
 ${TOOLS.map((tool) => `<li>${tool}</li>`).join('\n')}
 </ul>
