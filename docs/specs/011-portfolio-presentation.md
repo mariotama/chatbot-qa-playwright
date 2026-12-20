@@ -1,6 +1,6 @@
 # 011: Portfolio presentation
 
-**Status:** Approved on 2026-12-20
+**Status:** Approved on 2026-12-20. Amendment "Shared local server" (part 7) approved on 2026-12-20
 **Depends on:** [000: Project overview](000-overview.md), [006: Reporting](006-reporting.md), [008: Landing page design](008-landing-page.md), [010: Security policy](010-security-policy.md)
 
 ## Goal
@@ -13,7 +13,7 @@ Every feature of spec 000 exists. The project is meant as a portfolio piece for 
 - The weekly live run stops by itself after 60 days without activity in the repository, and Google retires models. Months from now, the site may show an old run with no explanation.
 - The repository has no licence and no website address, and its name, "chatbox", can read as a typo for "chatbot".
 
-This spec changes how the project is presented, not what it does. It adds no test property, no check and no threshold, and changes the workflows only as listed below.
+This spec changes how the project is presented, not what it does. It adds no test property, no check and no threshold, and changes the workflows only as listed below. Its one change to existing code beyond the landing page sentence is the amendment of part 7, which shares the load test's server start with the screenshot script instead of copying it.
 
 ## Readers
 
@@ -100,6 +100,18 @@ The topics already set stay as they are.
 
 No file in the repository links to an anchor of the README today, apart from the landing page's link to `#readme`, so moving sections breaks no outside link. Links inside the moved sections are updated.
 
+### 7. Shared local server (amendment of 2026-12-20)
+
+The code review of 2026-12-20, asked for by the owner, found that `scripts/load-test.ts` holds the code that checks a port, starts the server in simulated mode, checks its mode and stops it, and that the screenshot script of this spec would copy it a third time; `tests/support/live-server.ts` has its own version for the live provider tests. A third copy written on purpose is the opposite of what a portfolio should show.
+
+So this code moves, once, to a module that both scripts use:
+
+- **`scripts/local-server.ts`** starts `app/server/main.ts` in simulated mode on `127.0.0.1` and a given port, waits for its own start line, checks `/api/health`, and stops it. It never reads `.env`.
+- **The server never receives `GEMINI_API_KEY`**, even if it is set in the terminal. This is the one change of behaviour for the load test: in simulated mode the server never used the key, and now it cannot.
+- **Every message a user of the load test sees stays the same**, such as the busy port message that names `LOAD_PORT`. Each script passes its own words where they differ.
+- **`tests/support/live-server.ts` does not change.** It starts the server in live mode against a stand-in for Gemini, and keeps its output for the tests, so it has other needs.
+- The load test's k6 part, its thresholds, its summary and its workflow do not change.
+
 ## Screenshots
 
 - Taken in simulated mode, from a local server, with the fictional shop only. No key, no personal data and no browser bookmarks or tabs appear (principles 13 and 15).
@@ -122,11 +134,12 @@ No file in the repository links to an anchor of the README today, apart from the
 | Licence | GitHub's API reports the MIT licence after the merge, and nothing before it, which is its proof |
 | Website | GitHub's API reports the results site as the website |
 | Rename, if chosen | No link in the README, the guide or `SECURITY.md`, and not the website field, points to `https://mariotama.github.io/chatbox-qa-playwright/`. After a new publication, the site is served at the new address and the landing page's repository link uses the new name. The badge uses the new name, and the git remote is updated |
-| Nothing else moves | `npm test`, the type check and the linter pass. No file under `app/` or `.github/` changes, and under `tests/` and `scripts/` only the landing page test, the landing page sentence and the screenshot script change |
+| Shared local server | `npm run test:load` passes as before. With `LOAD_FAULT=provider-error` it fails as before, and with its port taken it stops with the same message. The screenshot script starts its server through the same module. The server's environment, read in the module, has no `GEMINI_API_KEY` |
+| Nothing else moves | `npm test`, the type check and the linter pass. No file under `app/` or `.github/` changes, and under `tests/` and `scripts/` only the landing page test, the landing page sentence, the screenshot script, `scripts/local-server.ts`, `scripts/load-test.ts` and a check example for the server's environment change |
 
 ## Out of scope
 
-- New tests, properties, checks or thresholds.
+- New tests, properties, checks or thresholds. No new property test is added; the only new check examples are those of the landing page sentence and of the server's environment.
 - Hosting the chatbot publicly (decision of 2026-12-15).
 - A video or animated demo.
 - A Spanish README.
@@ -181,3 +194,4 @@ The owner answered the open questions and approved the spec on 2026-12-20, after
 | AC11 | Every link in the README and the guide works, every figure is true, and simulated and live figures are kept apart |
 | AC12 | The check "Nothing else moves" passes |
 | AC13 | PROGRESS.md records the close of 011, and the README table "How the project was built" has a row for 011 |
+| AC14 | `scripts/local-server.ts` holds the one copy of the simulated server's start and stop for scripts, used by the load test and the screenshot script. The load test passes, fails with a fault and stops on a busy port as before, and its server never receives `GEMINI_API_KEY` |
