@@ -31,7 +31,7 @@ Feature 010 (security policy) is done and reviewed, and every check, AC1 to AC7,
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
-6. Spec 011 (portfolio presentation) was drafted on 2026-12-20, at the owner's request. The review session, Revisión (desktop), reviewed the draft the same day: its 9 findings held up and were applied, among them that a renamed repository's Pages address is not redirected, that simulated and live figures are kept apart, and that the maintenance routine re-enables the live run but cannot keep it from stopping. The owner answered its seven open questions the same day, a second review followed, and the owner approved the spec on 2026-12-20. It is on the branch `feature/011-portfolio-presentation`. Next: plan 011, for the owner's approval.
+6. Spec 011 (portfolio presentation) was drafted on 2026-12-20, at the owner's request. The review session, Revisión (desktop), reviewed the draft the same day: its 9 findings held up and were applied, among them that a renamed repository's Pages address is not redirected, that simulated and live figures are kept apart, and that the maintenance routine re-enables the live run but cannot keep it from stopping. The owner answered its seven open questions the same day, a second review followed, and the owner approved the spec on 2026-12-20. It is on the branch `feature/011-portfolio-presentation`. Plan 011 was reviewed twice by the review session and approved by the owner on 2026-12-20, with the seven decisions of the README as proposed. Next: the task list for 011. The owner also asked for a general code review of the project before 011 closes; anything it finds that needs a change goes to a spec of its own.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -93,6 +93,9 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of plan 009 (2026-12-18)
 - [x] Approval of the task list for 009, with stops after tasks 1 and 3 (2026-12-18)
 - [x] Approval of spec 011, with its seven open questions answered by the owner, after two reviews (2026-12-20)
+- [x] Approval of plan 011, with the seven decisions of the README as proposed, after two reviews (2026-12-20)
+- [ ] Approval of the task list for 011
+- [ ] General code review of the project, before 011 closes (owner's request, 2026-12-20)
 
 ### To be resolved in later specs
 
