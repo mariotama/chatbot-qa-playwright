@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-20
 
 ## Current state
 
@@ -31,6 +31,7 @@ Feature 010 (security policy) is done and reviewed, and every check, AC1 to AC7,
 3. Feature 008 is closed. The first weekly live run after the merge, on 2026-12-21, is the first live run to write test names, and the page will show them if any test fails or is inconclusive.
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
+6. Spec 011 (portfolio presentation) was drafted on 2026-12-20, at the owner's request. The review session, Revisión (desktop), reviewed the draft the same day: its 9 findings held up and were applied, among them that a renamed repository's Pages address is not redirected, that simulated and live figures are kept apart, and that the maintenance routine re-enables the live run but cannot keep it from stopping. The owner answered its seven open questions the same day, a second review followed, and the owner approved the spec on 2026-12-20. It is on the branch `feature/011-portfolio-presentation`. Next: plan 011, for the owner's approval.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -91,6 +92,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 009, with its three open questions answered as proposed (2026-12-18)
 - [x] Approval of plan 009 (2026-12-18)
 - [x] Approval of the task list for 009, with stops after tasks 1 and 3 (2026-12-18)
+- [x] Approval of spec 011, with its seven open questions answered by the owner, after two reviews (2026-12-20)
 
 ### To be resolved in later specs
 
@@ -204,6 +206,7 @@ Dates show when each decision was recorded.
 | 2026-12-18 | Spec 008: the landing page gets a project block, a status banner and count tiles per mode, from an ordered status table; colour is never the only signal, every colour pair meets WCAG AA by a check example, and the page keeps no script and its Content-Security-Policy. Failed and inconclusive test names are shown; no load test on the page; no change to Allure; a note for live results more than 8 days old | Visitors, such as recruiters, see the result and the failures first, without giving up the honesty and privacy rules of 006 |
 | 2026-12-18 | Plan 008 reads "the last live run" of AC7 as the most recent live run, published or not: the 8 days count from the later of the published run's end and the unpublished run's start | A newer run that left no results shows that the weekly run has not stopped, and its own note explains it. Counting from the published run only would show two notes that contradict each other. Found by the review session, chosen by the owner (option a) |
 | 2026-12-18 | Spec 009: the server accepts only a `Host` of `127.0.0.1` or `localhost` (403 `FORBIDDEN_HOST` otherwise), and every response it sends carries `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`. The decision of 2026-12-15, no content security policy that controls scripts, styles or loads, is kept | Closes DNS rebinding of the local server in live mode and framing by another site, found in the security review. `frame-ancestors` says nothing about scripts, so the P6 checks can still fail. Proposed in spec 009 and chosen by the owner |
+| 2026-12-20 | Spec 011: a short first-person README for recruiters, with the detail moved unchanged to `docs/guide.md`; the repository renamed to `chatbot-qa-playwright`; the live status badge replaced by a fixed line, "Live results against Google Gemini →"; an MIT licence held by Mario Tamarit; a manual maintenance routine instead of automation | The project is a portfolio piece, read first by recruiters in under a minute. The rename breaks the results site address with no redirect, accepted because it has not been shared yet. A red badge without context reads as a broken project. A scheduled workflow could not keep the live run alive, since it is under the same 60 day rule. Proposed in spec 011, reviewed twice by the review session, and chosen by the owner |
 
 ## Session log
 
