@@ -33,7 +33,7 @@ Feature 011 (portfolio presentation) is done and reviewed. All 10 tasks are done
 3. Feature 008 is closed. The live run by hand of 2026-12-21 (see point 1), which replaced the scheduled one, is the first live run to write test names, and the landing page lists its three questions with inconclusive cases by name.
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
-6. Feature 011 is closed, once the owner merges the closing pull request from `feature/011-close`. The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
+6. Feature 011 is closed: the owner merged the closing pull request #26 (8bc1d6e). The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -97,7 +97,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 011, with its seven open questions answered by the owner, after two reviews (2026-12-20)
 - [x] Approval of plan 011, with the seven decisions of the README as proposed, after two reviews (2026-12-20)
 - [x] Approval of the task list for 011, with stops before the rename, after tasks 1, 6, 9 and 10, and the landing picture taken again at the close (2026-12-20)
-- [x] General code review of the project, before 011 closes (owner's request, 2026-12-20). Done on 2026-12-20: its findings are the four items for spec 012 under "To be resolved in later specs", and the shared local server became the amendment of 011
+- [x] General code review of the project, before 011 closes (owner's request, 2026-12-20). Done on 2026-12-20: its findings are the five items for spec 012 under "To be resolved in later specs", and the shared local server became the amendment of 011
 
 ### To be resolved in later specs
 
@@ -495,3 +495,5 @@ Dates show when each decision was recorded.
 - The owner merged pull request #25 into `main` (ffc17f8). Its runs passed: "Pull request checks" (50775973666), "Load test" (50775973550) and "Publish report" (50776395714). GitHub reports the MIT licence, and the site answers at the new address with both reports and the new sentence.
 - Task 10 on `feature/011-close`: `landing.png` and `report.png` taken again, now in UTC, from the same live run; `chat.png` restored; PROGRESS records the close. Stop for the owner before the closing pull request.
 - The review session reviewed task 10: no blocker. With the owner's approval, the cut last row of the landing picture is kept, and the general code review item in Pending is ticked. The owner confirmed the closing pull request.
+- The owner merged the closing pull request #26 into `main` (8bc1d6e). Its runs passed: "Pull request checks" (50777833096), "Load test" (50777833118) and "Publish report" (50778235517).
+- The review session found one nit after the merge, checked and applied: the general code review item in Pending said "four" items for spec 012, while "To be resolved in later specs" lists five.
