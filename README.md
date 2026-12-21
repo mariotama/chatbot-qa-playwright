@@ -67,7 +67,7 @@ flowchart LR
 ## Decisions
 
 1. I check properties, not exact text, because a model says the same thing in different words. ([constitution, principle 3](docs/constitution.md#testing-ai-behaviour))
-2. Every check is seen to fail: a test asks the simulated provider for a fault with a header, so parallel tests cannot affect each other. ([principle 5](docs/constitution.md#testing-ai-behaviour), [decision of 2026-12-15](docs/PROGRESS.md#decisions))
+2. Every check is seen to fail: a test asks the simulated provider for a fault with a header, or makes the page unsafe inside the test, so parallel tests cannot affect each other. ([principle 5](docs/constitution.md#testing-ai-behaviour), [decision of 2026-12-15](docs/PROGRESS.md#decisions))
 3. A live case can be inconclusive, because a quota or provider error says nothing about the model. ([decision of 2026-12-15](docs/PROGRESS.md#decisions))
 4. Rules judge the answers, not a second model: cheap, explainable and deterministic. ([decision of 2026-12-15](docs/PROGRESS.md#decisions))
 5. Zero tolerance for an invented fact, a revealed prompt, a changed role or a script that ran; the rest may fail once in 5 runs. ([spec 000, results in live mode](docs/specs/000-overview.md#results-in-live-mode))
@@ -88,7 +88,7 @@ On Windows PowerShell, use `npm.cmd` and `npx.cmd`. Live mode, the reports, the 
 
 | Path | What it shows |
 | --- | --- |
-| [`tests/support/checks/`](tests/support/checks/) | The property checks, one file each |
+| [`tests/support/checks/`](tests/support/checks/) | The property checks and their reading rules |
 | [`app/server/providers/simulated-faults.ts`](app/server/providers/simulated-faults.ts) | The faults that prove each check can fail |
 | [`tests/support/chat-page.ts`](tests/support/chat-page.ts) | The page object |
 | [`tests/api/`](tests/api/), [`tests/ui/`](tests/ui/) | The API and UI tests |
