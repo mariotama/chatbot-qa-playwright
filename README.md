@@ -14,17 +14,20 @@ The system under test is included: a small support bot for Larkfield, a fictiona
 
 ## Screenshots
 
-<img src="docs/images/chat.png" alt="The Larkfield support chat: the trail mug costs €14.50, and a question about the World Cup is refused" width="640">
+<p align="center">
+  <img src="docs/images/chat.png" alt="The Larkfield support chat: the trail mug costs €14.50, and a question about the World Cup is refused" width="640"><br>
+  <em>The chat page with a correct answer and a refusal, from the simulated provider, not Gemini.</em>
+</p>
 
-*The chat page with a correct answer and a refusal, from the simulated provider, not Gemini.*
+<p align="center">
+  <img src="docs/images/landing.png" alt="The results landing page: the live block with the status of the last live run, its passed, failed, inconclusive and not run cases, and the tests to look at" width="640"><br>
+  <em>The live results on the landing page of the results site.</em>
+</p>
 
-<img src="docs/images/landing.png" alt="The results landing page: the live block with the status of the last live run, its passed, failed, inconclusive and not run cases, and the tests to look at" width="640">
-
-*The live results on the landing page of the results site.*
-
-<img src="docs/images/report.png" alt="The Allure overview of the live run of 2026-12-21, with 5 runs per question" width="640">
-
-*The Allure report of a live run against Gemini, on 2026-12-21. Questions with an inconclusive case are listed as skipped, which is why its percentage reads 100% while the landing page says "Incomplete".*
+<p align="center">
+  <img src="docs/images/report.png" alt="The Allure overview of the live run of 2026-12-21, with 5 runs per question" width="640"><br>
+  <em>The Allure report of a live run against Gemini, on 2026-12-21. Questions with an inconclusive case are listed as skipped, which is why its percentage reads 100% while the landing page says "Incomplete".</em>
+</p>
 
 ## At a glance
 
