@@ -1,6 +1,6 @@
 # 011: Portfolio presentation
 
-**Status:** Approved on 2026-12-20. Amendment "Shared local server" (part 7) approved on 2026-12-20
+**Status:** Approved on 2026-12-20. Amendment "Shared local server" (part 7) approved on 2026-12-20. The sentence on Claude Code (owner's decision 4) changed with the owner's approval on 2026-12-21
 **Depends on:** [000: Project overview](000-overview.md), [006: Reporting](006-reporting.md), [008: Landing page design](008-landing-page.md), [010: Security policy](010-security-policy.md)
 
 ## Goal
@@ -172,7 +172,7 @@ The owner answered the open questions and approved the spec on 2026-12-20, after
 1. **Repository name:** rename it to `chatbot-qa-playwright`, as proposed, knowing that the results site address changes with no redirect.
 2. **Author section:** "Mario Tamarit", "QA Automation Engineer", with links to <https://www.linkedin.com/in/mario-tamarit-iborra-b53345286/> and the GitHub profile. No email address.
 3. **Licence holder:** Mario Tamarit.
-4. **Voice:** the README in the first person, the guide impersonal. The draft sentence was corrected, because the specs are drafted by Claude Code and defined, corrected and approved by the owner. After the second review, whose check of PROGRESS showed that the owner reviewed 001 and the review session reviewed from 002 on, at agreed stops, the owner accepted this sentence: "I set the scope, made the decisions below, and approved every spec, plan and task before any code was written. Claude Code drafted the documents and wrote the code, one approved task at a time, while a second Claude session reviewed the specs, plans and work at agreed stops."
+4. **Voice:** the README in the first person, the guide impersonal. The draft sentence was corrected, because the specs are drafted by Claude Code and defined, corrected and approved by the owner. After the second review, whose check of PROGRESS showed that the owner reviewed 001 and the review session reviewed from 002 on, at agreed stops, the owner accepted this sentence: "I set the scope, made the decisions below, and approved every spec, plan and task before any code was written. Claude Code drafted the documents and wrote the code, one approved task at a time, while a second Claude session reviewed the specs, plans and work at agreed stops." On 2026-12-21 the owner changed "below" to "above" in that sentence, because the decisions come before it in the README.
 5. **Live badge:** the middle option. The status badge leaves the README, replaced by a fixed text line that links to the results site (part 3). Its wording, "Live results against Google Gemini →", was set after the second review, so it promises no weekly schedule.
 6. **Staying current:** as proposed (part 4).
 7. **Screenshots:** taken by a script, as proposed.

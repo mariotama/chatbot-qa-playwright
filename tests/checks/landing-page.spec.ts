@@ -55,6 +55,13 @@ test('shows the project, then the live block, then the simulated block', () => {
   expect(html).toMatch(/<ul class="tools"[^>]*>\s*<li>Playwright<\/li>\s*<li>TypeScript<\/li>\s*<li>Allure<\/li>\s*<li>k6<\/li>\s*<li>GitHub Actions<\/li>/);
 });
 
+test('says the weekly live run lasts while the project is maintained', () => {
+  // The schedule stops after 60 days without activity in the repository (spec 011, part 4).
+  const header = page().split('</header>')[0];
+
+  expect(header).toContain('asks a real model the same questions every week while the project is maintained');
+});
+
 test('shows the date of the last live run before any other date, when no newer run left no results', () => {
   const html = page();
 
