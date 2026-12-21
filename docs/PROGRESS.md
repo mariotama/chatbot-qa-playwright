@@ -97,7 +97,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 011, with its seven open questions answered by the owner, after two reviews (2026-12-20)
 - [x] Approval of plan 011, with the seven decisions of the README as proposed, after two reviews (2026-12-20)
 - [x] Approval of the task list for 011, with stops before the rename, after tasks 1, 6, 9 and 10, and the landing picture taken again at the close (2026-12-20)
-- [ ] General code review of the project, before 011 closes (owner's request, 2026-12-20)
+- [x] General code review of the project, before 011 closes (owner's request, 2026-12-20). Done on 2026-12-20: its findings are the four items for spec 012 under "To be resolved in later specs", and the shared local server became the amendment of 011
 
 ### To be resolved in later specs
 
@@ -229,6 +229,7 @@ Dates show when each decision was recorded.
 | 2026-12-21 | The first screen of the README at 390 px, with the heading of the problem and its first lines, is accepted for AC1 | The title, the line and the results link show in full, and the problem starts on that screen |
 | 2026-12-21 | The README shows its three pictures 640 px wide, and decision 2 says "proved able to fail" | At full width the pictures filled about three screens before the figures, which a reader with a minute may not reach; the wording matches the figures table |
 | 2026-12-21 | No dark versions of the README pictures, and no shorter chat picture | The chat page has no dark theme, so dark versions would mix light and dark pictures; at 640 px the chat picture's empty space matters little |
+| 2026-12-21 | The landing picture of the README keeps its last row cut in half | The picture is an introduction for a reader of the README; a reader who wants every detail opens the page itself |
 
 ## Session log
 
@@ -493,3 +494,4 @@ Dates show when each decision was recorded.
 
 - The owner merged pull request #25 into `main` (ffc17f8). Its runs passed: "Pull request checks" (50775973666), "Load test" (50775973550) and "Publish report" (50776395714). GitHub reports the MIT licence, and the site answers at the new address with both reports and the new sentence.
 - Task 10 on `feature/011-close`: `landing.png` and `report.png` taken again, now in UTC, from the same live run; `chat.png` restored; PROGRESS records the close. Stop for the owner before the closing pull request.
+- The review session reviewed task 10: no blocker. With the owner's approval, the cut last row of the landing picture is kept, and the general code review item in Pending is ticked. The owner confirmed the closing pull request.
