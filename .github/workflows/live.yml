@@ -10,10 +10,10 @@ on:
         type: choice
         options: ['1', '2', '3', '4', '5']
         default: '5'
-  # Every Monday at 06:00 UTC, enabled after calibration and the first run by hand on main (spec 004).
+  # Every Wednesday at 06:17 UTC, off the top of the hour, enabled after calibration and the first run by hand on main (spec 004).
   # A scheduled run has no inputs, so LIVE_RUNS is empty and the suite uses its default of 5 runs.
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '17 6 * * 3'
 
 permissions:
   contents: read

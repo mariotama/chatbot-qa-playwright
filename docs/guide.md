@@ -8,7 +8,7 @@ The [results site](https://mariotama.github.io/chatbot-qa-playwright/) has a lan
 
 | Report | Comes from | What it shows |
 | --- | --- | --- |
-| Live | The live workflow on `main`, every Monday and by hand | How one Gemini model, with our prompt and settings, behaved on our cases during one run |
+| Live | The live workflow on `main`, every Wednesday and by hand | How one Gemini model, with our prompt and settings, behaved on our cases during one run |
 | Simulated | The pull request workflow, after each push to `main` | That the application and the checks work. It says nothing about a real model |
 
 The landing page says in a few lines what the project is, then shows each mode in its own block: a status (all passed, failures, incomplete, needs attention or no report, each with a word and a symbol as well as a colour), its counts, the names of up to 10 failed or inconclusive tests, the link to its report, and the run's details. Runs from before the names were recorded show counts only. It follows the visitor's light or dark setting, and reads from 320 px wide.
@@ -156,7 +156,7 @@ The free tier of Gemini 3.5 Flash Lite allowed about 15 requests a minute and 50
 
 #### The live workflow
 
-The workflow "Live run" runs `npm run test:live` on GitHub. It runs every Monday at 06:00 UTC with 5 runs per question, and by hand: Actions, Live run, Run workflow, then choose the runs per question. It needs a GitHub Environment named `live`, limited to the `main` branch, with the secret `GEMINI_API_KEY`, so a workflow changed on another branch cannot reach the key. It also runs only from `main`.
+The workflow "Live run" runs `npm run test:live` on GitHub. It runs every Wednesday at 06:17 UTC with 5 runs per question, and by hand: Actions, Live run, Run workflow, then choose the runs per question. It needs a GitHub Environment named `live`, limited to the `main` branch, with the secret `GEMINI_API_KEY`, so a workflow changed on another branch cannot reach the key. It also runs only from `main`.
 
 - It fails when a case failed. Inconclusive cases alone do not fail it, and show a warning.
 - The run page shows the summary. The Playwright report is kept as the `playwright-report` artifact for 14 days, and the Allure results as `allure-results` for 90 days.
