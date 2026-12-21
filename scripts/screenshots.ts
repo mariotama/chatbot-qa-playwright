@@ -41,7 +41,9 @@ function checkImagesAreCommitted(): void {
 
 /** Opens a page that may load only from `allowedOrigin`, and lists every other request. */
 async function openPage(browser: Browser, width: number, height: number, allowedOrigin: string, problems: string[]): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'light' });
+  // A fixed time zone and locale, so that every picture shows UTC, as the landing page does, and none
+  // shows the time zone of the machine that took it.
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'light', timezoneId: 'UTC', locale: 'en-US' });
   context.on('request', (request) => {
     const url = request.url();
     if (!url.startsWith('data:') && new URL(url).origin !== allowedOrigin) {
