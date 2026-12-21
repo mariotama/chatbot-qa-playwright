@@ -60,7 +60,7 @@ flowchart LR
 flowchart LR
   PR[Pull request or push to main] --> CHECKS[Pull request checks<br>simulated mode]
   PUSH[Push to main] --> LOAD[Load test<br>k6]
-  WEEK[Every Monday] --> LIVE[Live run<br>Gemini]
+  WEEK[Every Wednesday] --> LIVE[Live run<br>Gemini]
   LIVE --> KEY[Key search<br>in every report]
   CHECKS -->|push to main| PUB[Publish report]
   KEY --> PUB
