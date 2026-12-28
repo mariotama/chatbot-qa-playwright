@@ -9,8 +9,11 @@ export function pacingIntervalMs(): number {
   return runMode === 'live' ? 60_000 / requestsPerMinute() : 0;
 }
 
-// The live configuration uses one worker, so the state of this module paces the whole run.
-let lastStart: number | undefined;
+// The live configuration uses one worker at a time, so the state of this module paces the run. A test
+// that fails ends its worker, and a new process loses this state. It then counts from its own start,
+// which is 0 for performance.now() and always later than the last request of the previous worker
+// (spec 012).
+let lastStart = 0;
 
 /**
  * Waits until the next request may start. It is awaited before the request is sent, and the client
@@ -21,11 +24,9 @@ export async function nextSlot(): Promise<void> {
   if (interval === 0) {
     return;
   }
-  if (lastStart !== undefined) {
-    const wait = lastStart + interval - performance.now();
-    if (wait > 0) {
-      await sleep(wait);
-    }
+  // A loop, because a Node.js timer can fire slightly early.
+  for (let wait = lastStart + interval - performance.now(); wait > 0; wait = lastStart + interval - performance.now()) {
+    await sleep(Math.ceil(wait));
   }
   lastStart = performance.now();
 }
