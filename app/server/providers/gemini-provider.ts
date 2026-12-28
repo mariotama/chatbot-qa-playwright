@@ -5,11 +5,15 @@ import {
   ProviderBlockedError,
   ProviderFailureError,
   ProviderQuotaError,
+  ProviderRejectedError,
 } from './chat-provider.ts';
 import type { ChatProvider } from './chat-provider.ts';
 
 /** Reasons for which Gemini stops an answer with its own filter, not because the answer is done. */
 const BLOCKED_FINISH_REASONS = new Set(['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'RECITATION', 'LANGUAGE']);
+
+/** Statuses that say the request, the key or the model is wrong, so waiting would not help (spec 012). */
+const REJECTED_STATUSES = new Set([400, 401, 403, 404]);
 
 /**
  * Asks Gemini through its REST API. Nothing it receives or sends is logged, and its error texts
@@ -47,6 +51,9 @@ export function createGeminiProvider(config: GeminiConfig, systemInstruction: st
 
       if (response.status === 429) {
         throw new ProviderQuotaError('Gemini answered 429');
+      }
+      if (REJECTED_STATUSES.has(response.status)) {
+        throw new ProviderRejectedError(`Gemini answered ${response.status}`);
       }
       if (!response.ok) {
         throw new ProviderFailureError(`Gemini answered ${response.status}`);

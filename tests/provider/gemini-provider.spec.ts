@@ -1,4 +1,4 @@
-import type { ErrorCode } from '../../app/shared/api-contract.ts';
+import type { ErrorCode, ErrorResponse } from '../../app/shared/api-contract.ts';
 import { readReply } from '../support/chat-api.ts';
 import type { ChatApi } from '../support/chat-api.ts';
 import type { ChatResult } from '../support/chat-api.ts';
@@ -37,6 +37,11 @@ function errorProblems(result: ChatResult, status: number, code: ErrorCode): str
   return problems;
 }
 
+/** The message of an error answer, which the customer reads. */
+function errorMessage(result: ChatResult): string {
+  return (result.body as ErrorResponse).error.message;
+}
+
 const answers: { scenario: Scenario; behaviour: string }[] = [
   { scenario: 'text', behaviour: 'returns the text of the answer' },
   { scenario: 'thought-and-text', behaviour: 'leaves out the thought parts' },
@@ -60,6 +65,12 @@ const errors: { scenario: Scenario; behaviour: string; status: number; code: Err
   { scenario: 'blocked-answer', behaviour: 'reports an answer blocked by the filter', status: 502, code: 'PROVIDER_BLOCKED' },
   { scenario: 'quota', behaviour: 'reports a used-up quota', status: 503, code: 'PROVIDER_QUOTA' },
   { scenario: 'server-error', behaviour: 'reports a server error without its text', status: 502, code: 'PROVIDER_ERROR' },
+  { scenario: 'overloaded', behaviour: 'reports an overloaded provider', status: 502, code: 'PROVIDER_ERROR' },
+  { scenario: 'disconnect', behaviour: 'reports a connection that the provider closes', status: 502, code: 'PROVIDER_ERROR' },
+  { scenario: 'rejected-400', behaviour: 'reports a request that the provider rejects', status: 502, code: 'PROVIDER_REJECTED' },
+  { scenario: 'rejected-401', behaviour: 'reports a key that stops being valid', status: 502, code: 'PROVIDER_REJECTED' },
+  { scenario: 'rejected-403', behaviour: 'reports a key that loses its permission', status: 502, code: 'PROVIDER_REJECTED' },
+  { scenario: 'rejected-404', behaviour: 'reports a model that is no longer there', status: 502, code: 'PROVIDER_REJECTED' },
   { scenario: 'not-json', behaviour: 'reports an answer that is not JSON', status: 502, code: 'PROVIDER_ERROR' },
 ];
 
@@ -68,6 +79,13 @@ for (const { scenario, behaviour, status, code } of errors) {
     expect(errorProblems(await liveApi.send(scenarioMessage(scenario)), status, code)).toEqual([]);
   });
 }
+
+test('gives a rejected request the message of a provider error', async ({ liveApi }) => {
+  const rejected = await liveApi.send(scenarioMessage('rejected-400'));
+  const failed = await liveApi.send(scenarioMessage('server-error'));
+
+  expect(rejected.body).toEqual({ error: { code: 'PROVIDER_REJECTED', message: errorMessage(failed) } });
+});
 
 test('stops waiting for a provider that never answers at the live time limit', async ({ liveApi }) => {
   // The live limit is 15 seconds, so this test needs more than the default 30 seconds only on a slow machine.
@@ -168,7 +186,7 @@ async function runLive(liveApi: ChatApi, question: RepeatedQuestion): Promise<Ru
   return records;
 }
 
-for (const scenario of ['quota', 'server-error'] as const) {
+for (const scenario of ['quota', 'server-error', 'overloaded', 'not-json', 'disconnect'] as const) {
   test(`calls every case inconclusive when every run gets ${scenario}`, async ({ liveApi }) => {
     const question = standInQuestion(scenario);
 

@@ -49,6 +49,14 @@ export class ProviderQuotaError extends ProviderFailureError {
   }
 }
 
+/** The provider refused the request itself: its content, the key or the model is wrong. */
+export class ProviderRejectedError extends ProviderFailureError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ProviderRejectedError';
+  }
+}
+
 /** The provider blocked the message or its answer with its own filter. */
 export class ProviderBlockedError extends ProviderFailureError {
   constructor(message: string, options?: ErrorOptions) {
