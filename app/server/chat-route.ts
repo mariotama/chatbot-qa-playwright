@@ -8,6 +8,7 @@ import {
   ProviderBlockedError,
   ProviderFailureError,
   ProviderQuotaError,
+  ProviderRejectedError,
 } from './providers/chat-provider.ts';
 import type { ChatProvider } from './providers/chat-provider.ts';
 
@@ -84,6 +85,9 @@ function translateProviderError(error: unknown): never {
   }
   if (error instanceof ProviderBlockedError) {
     throw new ApiError('PROVIDER_BLOCKED');
+  }
+  if (error instanceof ProviderRejectedError) {
+    throw new ApiError('PROVIDER_REJECTED');
   }
   if (error instanceof ProviderFailureError) {
     throw new ApiError('PROVIDER_ERROR');

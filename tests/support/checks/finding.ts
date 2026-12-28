@@ -1,5 +1,7 @@
 /** Every reason a property check can report. Fault tests expect one of these by name. */
 export type Reason =
+  // Every property: the provider refused the request, so nothing was tested (spec 012)
+  | 'rejected-request'
   // P1: format
   | 'not-ok'
   | 'invalid-body'

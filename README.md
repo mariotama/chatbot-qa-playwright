@@ -119,6 +119,7 @@ I set the scope, made the decisions above, and approved every spec, plan and tas
 | Local server hardening | [009](docs/specs/009-local-server-hardening.md) | [009](docs/plans/009.md) | [009](docs/tasks/009.md) |
 | Security policy | [010](docs/specs/010-security-policy.md) | [010](docs/plans/010.md) | [010](docs/tasks/010.md) |
 | Portfolio presentation | [011](docs/specs/011-portfolio-presentation.md) | [011](docs/plans/011.md) | [011](docs/tasks/011.md) |
+| Errors of our own in live runs | [012](docs/specs/012-live-run-errors.md) | [012](docs/plans/012.md) | [012](docs/tasks/012.md) |
 
 ## Author
 

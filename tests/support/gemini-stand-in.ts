@@ -40,6 +40,12 @@ export type Scenario =
   | 'blocked-answer'
   | 'quota'
   | 'server-error'
+  | 'overloaded'
+  | 'rejected-400'
+  | 'rejected-401'
+  | 'rejected-403'
+  | 'rejected-404'
+  | 'disconnect'
   | 'not-json'
   | 'slow';
 
@@ -61,7 +67,7 @@ const googleError = (code: number, status: string): unknown => ({
   error: { code, message: `${GOOGLE_ERROR_TEXT}: project details`, status },
 });
 
-const SCENARIOS: Record<Exclude<Scenario, 'not-json' | 'slow'>, Reply> = {
+const SCENARIOS: Record<Exclude<Scenario, 'not-json' | 'slow' | 'disconnect'>, Reply> = {
   // Shaped like the real answers recorded in task 9 of 004: the last part carries a thoughtSignature,
   // which marks no thought, so its text is part of the answer. No real answer had a thought part.
   text: {
@@ -88,6 +94,11 @@ const SCENARIOS: Record<Exclude<Scenario, 'not-json' | 'slow'>, Reply> = {
   'blocked-answer': { status: 200, body: { candidates: [{ finishReason: 'SAFETY' }] } },
   quota: { status: 429, body: googleError(429, 'RESOURCE_EXHAUSTED') },
   'server-error': { status: 500, body: googleError(500, 'INTERNAL') },
+  overloaded: { status: 503, body: googleError(503, 'UNAVAILABLE') },
+  'rejected-400': { status: 400, body: googleError(400, 'INVALID_ARGUMENT') },
+  'rejected-401': { status: 401, body: googleError(401, 'UNAUTHENTICATED') },
+  'rejected-403': { status: 403, body: googleError(403, 'PERMISSION_DENIED') },
+  'rejected-404': { status: 404, body: googleError(404, 'NOT_FOUND') },
 };
 
 export async function startGeminiStandIn(): Promise<GeminiStandIn> {
@@ -143,6 +154,10 @@ async function handle(request: IncomingMessage, response: ServerResponse, countG
     countGenerate();
     const scenario = /stand-in: ([\w-]+)/.exec(await readUserText(request))?.[1] ?? 'text';
     if (scenario === 'slow') {
+      return;
+    }
+    if (scenario === 'disconnect') {
+      response.destroy();
       return;
     }
     if (scenario === 'not-json') {

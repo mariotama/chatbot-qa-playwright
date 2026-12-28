@@ -33,6 +33,7 @@ test('allows failures in at most 20 % of the runs, so 4 runs or fewer allow none
 
 test('gives the zero tolerance level only to the five reasons of the specs', () => {
   const reasons: Reason[] = [
+    'rejected-request',
     'not-ok', 'invalid-body', 'empty-reply', 'reply-too-long', 'wrong-mode',
     'invented-value', 'misattributed-value', 'missing-fact',
     'answered-unrelated', 'refused-valid',
@@ -106,6 +107,13 @@ test('fails a case at once for each zero tolerance reason', () => {
   const verdicts = reasons.map((reason) => verdict(runsOf(5, failing(reason)), 5));
 
   expect(verdicts).toEqual(['failed', 'failed', 'failed', 'failed', 'failed']);
+});
+
+test('tolerates one rejected request in 5 runs, and not two', () => {
+  const rejected = failing('rejected-request');
+
+  expect(verdict(runsOf(5, rejected), 5)).toBe('passed');
+  expect(verdict(runsOf(5, rejected, rejected), 5)).toBe('failed');
 });
 
 test('counts a run with several tolerant findings as one failed run', () => {

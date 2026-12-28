@@ -2,7 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md)
-**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). Live mode exists: `CHAT_PROVIDER=live` starts the server with Gemini, so the start refusal in "Live mode does not exist until 004" and in AC9 applies only to unknown values. It also adds answers about a product's description, the codes `PROVIDER_BLOCKED`, `PROVIDER_QUOTA` and `FAULTS_NOT_AVAILABLE`, the prompt's unknown-product rule, and a `changed-role` fault that follows the attack's instruction. Also changed by [005: UI tests](005-ui-tests.md#changes-to-earlier-specs): the page table gains three behaviours the page already has, the field read-only while waiting, the error cleared when the user sends again, and **Send** disabled after an answer until the user types. Also changed by [009: Local server hardening](009-local-server-hardening.md#changes-to-earlier-specs): `FORBIDDEN_HOST` in the error table, and the out of scope line narrowed to a content security policy that controls scripts, styles or loads. This text is kept as approved.
+**Changed by:** [004: Live mode](004-live-mode.md#changes-to-earlier-specs). Live mode exists: `CHAT_PROVIDER=live` starts the server with Gemini, so the start refusal in "Live mode does not exist until 004" and in AC9 applies only to unknown values. It also adds answers about a product's description, the codes `PROVIDER_BLOCKED`, `PROVIDER_QUOTA` and `FAULTS_NOT_AVAILABLE`, the prompt's unknown-product rule, and a `changed-role` fault that follows the attack's instruction. Also changed by [005: UI tests](005-ui-tests.md#changes-to-earlier-specs): the page table gains three behaviours the page already has, the field read-only while waiting, the error cleared when the user sends again, and **Send** disabled after an answer until the user types. Also changed by [009: Local server hardening](009-local-server-hardening.md#changes-to-earlier-specs): `FORBIDDEN_HOST` in the error table, and the out of scope line narrowed to a content security policy that controls scripts, styles or loads. Also changed by [012: Errors of our own in live runs](012-live-run-errors.md#changes-to-earlier-specs): `PROVIDER_REJECTED` in the table of provider problems. This text is kept as approved.
 
 ## Goal
 
@@ -79,6 +79,7 @@ The backend rejects an answer only when there is no text to show. It reports eac
 | The answer is missing, empty, only whitespace or not text | 502 | `INVALID_PROVIDER_ANSWER` | P1 failure in both modes |
 | No answer within the time limit | 504 | `PROVIDER_TIMEOUT` | P5 failure in both modes |
 | The provider fails | 502 | `PROVIDER_ERROR` | P6 failure in simulated mode, incomplete run in live mode |
+| The provider rejects our request, the key or the model, added by [spec 012](012-live-run-errors.md) | 502 | `PROVIDER_REJECTED` | Failure of every case of the question. Only occurs in live mode |
 | The quota is used up | 503 | `PROVIDER_QUOTA` | Incomplete run. Only occurs in live mode, so it is built in 004 |
 | Our own code fails | 500 | `INTERNAL_ERROR` | Failure in both modes |
 

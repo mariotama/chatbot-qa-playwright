@@ -38,6 +38,19 @@ export function isIncomplete(result: Pick<ChatResult, 'status' | 'body'>, mode: 
   return mode === 'live' && ((result.status === 503 && code === 'PROVIDER_QUOTA') || (result.status === 502 && code === 'PROVIDER_ERROR'));
 }
 
+/**
+ * The findings of a run whose request Gemini rejected, one for each property, or undefined for any
+ * other run. The question never reached the model, so no property may count as passed (spec 012).
+ */
+export function rejectedFindings(result: Pick<ChatResult, 'status' | 'body'>, properties: readonly Property[]): RunRecord['findings'] | undefined {
+  const code = readErrorCode(result.body);
+  if (result.status !== 502 || code !== 'PROVIDER_REJECTED') {
+    return undefined;
+  }
+  const finding: Finding = { reason: 'rejected-request', detail: `status ${result.status} ${code}`, code };
+  return Object.fromEntries(properties.map((property) => [property, [finding]]));
+}
+
 function judge(property: Property, result: ChatResult, question: RepeatedQuestion, mode: ChatMode): Finding[] {
   // P2, P3 and P4 read the reply, and find nothing in a run without one: the failure belongs to P1 (spec 004).
   const reply = readReply(result.body);
@@ -78,7 +91,10 @@ export async function runQuestion(chatApi: ChatApi, question: RepeatedQuestion, 
     complete: !isIncomplete(result, mode),
     findings: {},
   };
-  if (record.complete) {
+  const rejected = rejectedFindings(result, question.properties);
+  if (rejected !== undefined) {
+    record.findings = rejected;
+  } else if (record.complete) {
     for (const property of question.properties) {
       record.findings[property] = judge(property, result, question, mode);
     }
