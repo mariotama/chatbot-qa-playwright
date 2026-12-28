@@ -34,6 +34,7 @@ Feature 011 (portfolio presentation) is done and reviewed. All 10 tasks are done
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
 6. Feature 011 is closed: the owner merged the closing pull request #26 (8bc1d6e). The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
+7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is a draft that waits for the owner's approval and three decisions. It covers the two correctness findings only. No plan or code before that.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -511,3 +512,4 @@ Dates show when each decision was recorded.
 - Its publication failed (51350109670): `deploy-pages` found no `github-pages` artifact, less than a second after the same job had uploaded it. It looks like a passing fault of GitHub, so nothing changed in the workflow. With the owner's confirmation, "Publish report" ran by hand on `main` and passed (52304216515), and the site shows the live run of 2026-12-23. If it happens again, look for a cause in the workflow.
 - At the owner's request, a review of the whole project before showing it to recruiters: type check, lint and the 467 simulated tests pass, `npm audit` finds 0 vulnerabilities, a pattern search of the Git history found no keys, and the README links work, except LinkedIn, which refuses automated checks. The two correctness findings for spec 012 stay open.
 - The owner confirmed the pull request of `feature/004-schedule-records`.
+- At the owner's request, spec 012 is drafted on `feature/012-live-run-errors`, for the two correctness findings only; the three quality findings stay open. The branch starts from `feature/004-schedule-records`, because both change this file, so #28 is merged first.
