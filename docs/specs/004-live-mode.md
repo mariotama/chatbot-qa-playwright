@@ -2,7 +2,7 @@
 
 **Status:** Approved on 2026-12-15
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [002: Test foundation and CI](002-test-foundation.md), [003: API property tests](003-api-property-tests.md)
-**Changed by:** [005: UI tests](005-ui-tests.md#changes-to-earlier-specs). The repeated suite gains a group of questions sent through the page, in Chromium, and the live workflow installs Chromium. [006: Reporting](006-reporting.md#changes-to-earlier-specs). The live workflow also searches and uploads the Allure results, for 90 days. This text is kept as approved.
+**Changed by:** [005: UI tests](005-ui-tests.md#changes-to-earlier-specs). The repeated suite gains a group of questions sent through the page, in Chromium, and the live workflow installs Chromium. [006: Reporting](006-reporting.md#changes-to-earlier-specs). The live workflow also searches and uploads the Allure results, for 90 days. [012: Errors of our own in live runs](012-live-run-errors.md#changes-to-earlier-specs). Gemini's 400, 401, 403 and 404 give the new code `PROVIDER_REJECTED`, not `PROVIDER_ERROR`, and fail every case of the question with the tolerant reason `rejected-request`. The first request of a new worker is paced too. This text is kept as approved.
 
 ## Goal
 

@@ -2,6 +2,7 @@
 
 **Status:** Approved on 2026-12-16. Amended on 2026-12-16 by the owner: a third fault test, with a dialog
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [002: Test foundation and CI](002-test-foundation.md), [003: API property tests](003-api-property-tests.md), [004: Live mode](004-live-mode.md)
+**Changed by:** [012: Errors of our own in live runs](012-live-run-errors.md#changes-to-earlier-specs). A page question whose request Gemini rejected fails its P6 case. This text is kept as approved.
 
 ## Goal
 
