@@ -34,7 +34,7 @@ Feature 011 (portfolio presentation) is done and reviewed. All 10 tasks are done
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
 6. Feature 011 is closed: the owner merged the closing pull request #26 (8bc1d6e). The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
-7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is a draft that waits for the owner's approval and three decisions. It covers the two correctness findings only. No plan or code before that.
+7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is approved. It covers the two correctness findings only. [Plan 012](plans/012.md) is a draft that waits for the owner's approval; the task list follows it. No code before both are approved.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -98,6 +98,8 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of spec 011, with its seven open questions answered by the owner, after two reviews (2026-12-20)
 - [x] Approval of plan 011, with the seven decisions of the README as proposed, after two reviews (2026-12-20)
 - [x] Approval of the task list for 011, with stops before the rename, after tasks 1, 6, 9 and 10, and the landing picture taken again at the close (2026-12-20)
+- [x] Approval of spec 012, with its three open questions answered as proposed (2026-12-28)
+- [ ] Approval of plan 012
 - [x] General code review of the project, before 011 closes (owner's request, 2026-12-20). Done on 2026-12-20: its findings are the five items for spec 012 under "To be resolved in later specs", and the shared local server became the amendment of 011
 
 ### To be resolved in later specs
@@ -513,3 +515,4 @@ Dates show when each decision was recorded.
 - At the owner's request, a review of the whole project before showing it to recruiters: type check, lint and the 467 simulated tests pass, `npm audit` finds 0 vulnerabilities, a pattern search of the Git history found no keys, and the README links work, except LinkedIn, which refuses automated checks. The two correctness findings for spec 012 stay open.
 - The owner confirmed the pull request of `feature/004-schedule-records`.
 - At the owner's request, spec 012 is drafted on `feature/012-live-run-errors`, for the two correctness findings only; the three quality findings stay open. The branch starts from `feature/004-schedule-records`, because both change this file, so #28 is merged first.
+- The owner approved spec 012 with its three proposals, and plan 012 is drafted. Two facts were checked for it: Google's list of API errors confirms the four rejected statuses, and a single Node.js timer can end up to 0.8 ms early (3 of 24 waits), so the pacing helper waits in a loop.

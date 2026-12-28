@@ -1,6 +1,6 @@
 # 012: Errors of our own in live runs
 
-**Status:** Draft, waiting for the owner's approval
+**Status:** Approved on 2026-12-28
 **Depends on:** [000: Project overview](000-overview.md), [001: Chatbot application](001-chatbot-app.md), [004: Live mode](004-live-mode.md), [005: UI tests](005-ui-tests.md)
 
 ## Goal
@@ -89,6 +89,14 @@ The first live run after the merge is then read for `PROVIDER_REJECTED`. One the
 1. **Which cases a rejected run fails.** Proposed: every case of the question, because none was tested. The alternative is P1 only, as for a blocked answer. It is a smaller change, but the other cases would show as passed without an answer, and the page questions would pass completely.
 2. **The level.** Proposed: tolerant, so a single odd rejection in 5 runs does not turn the workflow red. The alternative is zero tolerance: stricter, since a rejection is never the model's doing, but one passing error on Google's side with one of these statuses would fail the run.
 3. **How a new worker learns when to send.** Proposed: it always waits one interval from its own start. The alternative is to keep the time of the last request in a file, which saves up to 5 seconds for each worker but shares state between processes.
+
+## Owner's decisions
+
+The owner approved the spec on 2026-12-28 and chose each proposal:
+
+1. **Which cases a rejected run fails:** every case of the question.
+2. **The level:** tolerant.
+3. **How a new worker learns when to send:** it waits one interval from its own start.
 
 ## Acceptance criteria
 
