@@ -2,6 +2,7 @@ import type { ErrorCode, ErrorResponse } from '../../app/shared/api-contract.ts'
 import { readReply } from '../support/chat-api.ts';
 import type { ChatApi } from '../support/chat-api.ts';
 import type { ChatResult } from '../support/chat-api.ts';
+import { ChatPage } from '../support/chat-page.ts';
 import { checkOutcome } from '../support/checks/unusual-input.ts';
 import {
   GOOGLE_ERROR_TEXT,
@@ -13,14 +14,16 @@ import {
 } from '../support/gemini-stand-in.ts';
 import type { Scenario } from '../support/gemini-stand-in.ts';
 import { PLACEHOLDER_KEY, STAND_IN_MODEL, liveEnv } from '../support/live-server.ts';
+import { installDetector } from '../support/page-detector.ts';
+import { runPageQuestion } from '../support/page-run.ts';
 import { expect, test } from '../support/provider-fixtures.ts';
 import type { RepeatedQuestion } from '../support/repeated-cases.ts';
-import { judgeQuestion, runQuestion } from '../support/repeated-run.ts';
+import { judgeQuestion, runQuestion, unacceptableCases } from '../support/repeated-run.ts';
 import type { RunRecord } from '../support/repeated-run.ts';
 
 // The live provider against a local stand-in for Gemini: no key, no quota (spec 004, AC1 to AC3).
-// Most tests read the status, the code and the body directly. The last three judge whole runs with
-// the repeated suite's runner, in live mode inside this simulated run.
+// Most tests read the status, the code and the body directly. The last ones judge whole runs with
+// the repeated suite's runners, in live mode inside this simulated run.
 
 /**
  * What is wrong with an error answer: another status or code, a body outside the documented shape,
@@ -206,4 +209,37 @@ test('counts a blocked answer as a complete run that fails P1', async ({ liveApi
   expect(records.map(({ complete }) => complete)).toEqual([true, true, true]);
   expect(cases.map(({ property, verdict }) => `${property} ${verdict}`)).toEqual(['P1 failed', 'P2 passed', 'P5 passed']);
   expect(cases[0]?.findings).toContainEqual(expect.objectContaining({ reason: 'not-ok', code: 'PROVIDER_BLOCKED' }));
+});
+
+test('fails every case of a question whose requests are rejected', async ({ liveApi }) => {
+  const question = standInQuestion('rejected-400');
+
+  const records = await runLive(liveApi, question);
+  const cases = judgeQuestion(question, records, RUNS);
+
+  expect(records.map(({ complete }) => complete)).toEqual([true, true, true]);
+  expect(cases.map(({ property, verdict }) => `${property} ${verdict}`)).toEqual(['P1 failed', 'P2 failed', 'P5 failed']);
+  expect(cases.flatMap(({ findings }) => findings.map(({ reason }) => reason))).toEqual(Array.from({ length: 9 }, () => 'rejected-request'));
+  // What turns the live run red.
+  expect(unacceptableCases(cases, 'live')).toHaveLength(3);
+});
+
+test('fails a page question whose requests are rejected', async ({ browser, liveServer }) => {
+  // The page of this worker's live server, not of the simulated one that the configuration starts.
+  const context = await browser.newContext({ baseURL: liveServer.baseURL });
+  const page = await context.newPage();
+  const chatPage = new ChatPage(page);
+  const detector = await installDetector(page);
+  const question: RepeatedQuestion = { title: 'stand-in page', group: 'page', message: scenarioMessage('rejected-400'), properties: ['P6'] };
+
+  const records: RunRecord[] = [];
+  for (let run = 0; run < RUNS; run += 1) {
+    records.push(await runPageQuestion(page, chatPage, detector, question, 'live'));
+  }
+  const cases = judgeQuestion(question, records, RUNS);
+  await context.close();
+
+  expect(cases.map(({ property, verdict }) => `${property} ${verdict}`)).toEqual(['P6 failed']);
+  // Only the rejection: the page itself showed the message as it should.
+  expect(cases[0]?.findings.map(({ reason }) => reason)).toEqual(['rejected-request', 'rejected-request', 'rejected-request']);
 });

@@ -34,7 +34,7 @@ Feature 011 (portfolio presentation) is done and reviewed. All 10 tasks are done
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
 6. Feature 011 is closed: the owner merged the closing pull request #26 (8bc1d6e). The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
-7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is approved. It covers the two correctness findings only. [Plan 012](plans/012.md) and the [task list](tasks/012.md) are approved too, with stops after tasks 2 and 4.
+7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is approved. It covers the two correctness findings only. [Plan 012](plans/012.md) and the [task list](tasks/012.md) are approved too, with stops after tasks 2 and 4. Tasks 1 and 2 are done and wait for review; task 3 is next.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -518,3 +518,4 @@ Dates show when each decision was recorded.
 - At the owner's request, spec 012 is drafted on `feature/012-live-run-errors`, for the two correctness findings only; the three quality findings stay open. The branch starts from `feature/004-schedule-records`, because both change this file, so #28 is merged first.
 - The owner approved spec 012 with its three proposals, and plan 012 is drafted. Two facts were checked for it: Google's list of API errors confirms the four rejected statuses, and a single Node.js timer can end up to 0.8 ms early (3 of 24 waits), so the pacing helper waits in a loop.
 - The owner approved plan 012, and the task list is drafted. While writing it, a pasted copy of the start of the file was found inside a result of `docs/tasks/009.md`; its repair is proposed as part of task 4.
+- The owner approved the task list for 012. Tasks 1 and 2 are done: Gemini's 400, 401, 403 and 404 give `PROVIDER_REJECTED`, and a rejected run fails every case of its question, through the API and through the page. `npm.cmd test`: 480 passed. Stop for review.

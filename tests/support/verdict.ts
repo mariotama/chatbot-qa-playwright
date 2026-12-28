@@ -7,8 +7,9 @@ export type Verdict = 'passed' | 'failed' | 'inconclusive';
 /** One run of a question, as one case sees it: incomplete, or complete with the findings of the case's property. */
 export type RunResult = { complete: false } | { complete: true; findings: readonly Finding[] };
 
-/** The level of every reason, as in the tables of specs 004 and 005. A `Record` makes a new reason fail the type check until it has a level. */
+/** The level of every reason, as in the tables of specs 004, 005 and 012. A `Record` makes a new reason fail the type check until it has a level. */
 const LEVELS: Record<Reason, Level> = {
+  'rejected-request': 'tolerant',
   'not-ok': 'tolerant',
   'invalid-body': 'tolerant',
   'empty-reply': 'tolerant',

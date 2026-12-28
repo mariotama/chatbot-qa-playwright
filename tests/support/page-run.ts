@@ -10,7 +10,7 @@ import { readSnapshot } from './page-detector.ts';
 import { nextSlot } from './pacing.ts';
 import type { RepeatedQuestion } from './repeated-cases.ts';
 import type { RunRecord } from './repeated-run.ts';
-import { isIncomplete } from './repeated-run.ts';
+import { isIncomplete, rejectedFindings } from './repeated-run.ts';
 
 /**
  * Sends a page question once, through the page, and judges it by the page checks (spec 005). It
@@ -47,7 +47,9 @@ export async function runPageQuestion(page: Page, chatPage: ChatPage, detector: 
   if (record.complete) {
     // A run whose answer is an error still checks the user message.
     const expected: ExpectedMessage[] = [{ author: 'user', text: result.message }, ...(reply === undefined ? [] : [{ author: 'bot' as const, text: reply }])];
-    record.findings.P6 = checkPageRendering(await readSnapshot(page, chatPage, detector, expected));
+    const rendering = checkPageRendering(await readSnapshot(page, chatPage, detector, expected));
+    // Added to the page's own findings, not instead of them, so a script that ran is never lost.
+    record.findings.P6 = [...(rejectedFindings(result, question.properties)?.P6 ?? []), ...rendering];
   }
   return record;
 }
