@@ -34,7 +34,7 @@ Feature 011 (portfolio presentation) is done and reviewed. All 10 tasks are done
 4. Feature 009 is closed, and the owner changed the GitHub settings of the security review. The three workflows of the merge of #20 passed under the new action rules.
 5. Feature 010 is closed.
 6. Feature 011 is closed: the owner merged the closing pull request #26 (8bc1d6e). The README pictures are taken again with later live runs, to keep the project current (decision of 2026-12-21). The general code review of 2026-12-20 left two correctness findings and three quality findings for spec 012 (see "To be resolved in later specs"), which needs the owner's request and approval before any work.
-7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is approved. It covers the two correctness findings only. [Plan 012](plans/012.md) is approved too, and the [task list](tasks/012.md) is a draft that waits for the owner's approval. No code before that.
+7. Spec 012, [errors of our own in live runs](specs/012-live-run-errors.md), is approved. It covers the two correctness findings only. [Plan 012](plans/012.md) and the [task list](tasks/012.md) are approved too, with stops after tasks 2 and 4.
 
 The working rules set for 001, below, apply to every feature. At each stop, also say which checks could not be run. Each feature lives on its own branch and enters `main` through one pull request, opened only after the owner confirms it. At each stop, the code session also sends a short summary to the review session.
 
@@ -100,7 +100,7 @@ Rules the owner set for implementing 001, which also apply to 002:
 - [x] Approval of the task list for 011, with stops before the rename, after tasks 1, 6, 9 and 10, and the landing picture taken again at the close (2026-12-20)
 - [x] Approval of spec 012, with its three open questions answered as proposed (2026-12-28)
 - [x] Approval of plan 012 (2026-12-28)
-- [ ] Approval of the task list for 012, with stops after tasks 2 and 4
+- [x] Approval of the task list for 012, with stops after tasks 2 and 4, and the repair of `docs/tasks/009.md` in task 4 (2026-12-28)
 - [x] General code review of the project, before 011 closes (owner's request, 2026-12-20). Done on 2026-12-20: its findings are the five items for spec 012 under "To be resolved in later specs", and the shared local server became the amendment of 011
 
 ### To be resolved in later specs
