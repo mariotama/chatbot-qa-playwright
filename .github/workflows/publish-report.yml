@@ -11,13 +11,8 @@ on:
   # Rebuilds the site from the latest eligible runs.
   workflow_dispatch:
 
-permissions:
-  contents: read
-  # To list runs and download their artifacts.
-  actions: read
-  pages: write
-  # Required by deploy-pages.
-  id-token: write
+# Each job names its own, so the job that runs the project's code cannot write to Pages.
+permissions: {}
 
 # One publication at a time. A newer one waits, and every publication reads the latest runs anyway.
 concurrency:
@@ -25,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     # Only runs on main, from this repository, with an event whose results are published. A manual
     # dispatch from another branch uses that branch's copy of this file, so this is not the real guard
     # there: the github-pages environment, limited to main, refuses it.
@@ -39,9 +34,10 @@ jobs:
             (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch'))))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      # To list runs and download their artifacts.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,5 +54,20 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
+
+  # A job of its own, not a last step: right after an upload, GitHub sometimes does not list the artifact
+  # yet, and deploy-pages does not retry (plan 006). If it still fails, re-run only this job.
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      # Required by deploy-pages.
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

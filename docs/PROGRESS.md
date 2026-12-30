@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-30
 
 ## Current state
 
@@ -234,6 +234,7 @@ Dates show when each decision was recorded.
 | 2026-12-21 | The README shows its three pictures 640 px wide, and decision 2 says "proved able to fail" | At full width the pictures filled about three screens before the figures, which a reader with a minute may not reach; the wording matches the figures table |
 | 2026-12-21 | No dark versions of the README pictures, and no shorter chat picture | The chat page has no dark theme, so dark versions would mix light and dark pictures; at 640 px the chat picture's empty space matters little |
 | 2026-12-21 | The landing picture of the README keeps its last row cut in half | The picture is an introduction for a reader of the README; a reader who wants every detail opens the page itself |
+| 2026-12-30 | "Publish report" builds and deploys in two jobs, a change to plan 006 | `deploy-pages` did not find an artifact uploaded less than a second earlier in 3 of 28 publications. A separate job gives GitHub some seconds, can be re-run alone, and is the only one with permission to write to Pages. A fixed pause was the alternative, and gives neither of the last two |
 
 ## Session log
 
@@ -520,3 +521,9 @@ Dates show when each decision was recorded.
 - The owner approved plan 012, and the task list is drafted. While writing it, a pasted copy of the start of the file was found inside a result of `docs/tasks/009.md`; its repair is proposed as part of task 4.
 - The owner approved the task list for 012. Tasks 1 and 2 are done: Gemini's 400, 401, 403 and 404 give `PROVIDER_REJECTED`, and a rejected run fails every case of its question, through the API and through the page. `npm.cmd test`: 480 passed. Stop for review.
 - The owner accepted tasks 1 and 2. Tasks 3 and 4 are done: a new worker waits one interval from its own start before its first live request, specs 001, 004 and 005 link to 012, the README lists it, and the pasted copy inside `docs/tasks/009.md` is gone. The three quality findings stay open, left out of 012. `npm.cmd test`: 482 passed. Stop before the pull request.
+
+### 2026-12-30 (failed publications)
+
+- The second scheduled live run passed (52767399090, started at 14:13 UTC instead of 06:17), and its publication failed (52772326897) with the same error as on 2026-12-23. "Publish report" ran by hand on `main` afterwards and passed (52781616866).
+- At the owner's request, the cause was investigated in the logs of all 28 publications that ran. Three failed because `deploy-pages` found 0 artifacts less than a second after the upload: 50172189285, after a push, and the two after scheduled live runs. So the schedule is not the cause. Successful runs had similar gaps, with the same actions and permissions. The likely cause is a delay in GitHub's artifact list, which GitHub has not confirmed.
+- With the owner's approval, plan 006 changed and `publish-report.yml` now has a `build` job and a `deploy` job. Spec 006 does not change. The new workflow can only be tried after the merge, because Pages accepts deployments from `main` only: check that the publication of the merge passes, and then the one after the next weekly live run.
